@@ -1,0 +1,26 @@
+{
+  "name": "odin-gram",
+  "version": "1.0.0",
+  "description": "A clone of a social media site, in this case instagram - odin-gram. This project focuses on the the core features of the platform like users, profiles, posts, following, and liking. It also implements some form of authentication, passport.js to support authenticating via username and password with passport-local or via Github with passport-github2.",
+  "main": "index.js",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev:backend": "npm run dev --workspace=backend",
+    "dev:frontend": "npm run dev --workspace=frontend"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GGihan/odin-gram.git"
+  },
+  "keywords": [],
+  "author": "GGihan",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/GGihan/odin-gram/issues"
+  },
+  "homepage": "https://github.com/GGihan/odin-gram#readme"
+}

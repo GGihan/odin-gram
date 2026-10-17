@@ -147,3 +147,10 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Prisma
+backend/generated/prisma
+
+# Test files
+*.http
+backend/scripts
