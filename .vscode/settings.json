@@ -1,0 +1,30 @@
+{
+  // VS Code to inspect subfolders for separate ESLint configs
+  "eslint.workingDirectories": [
+    { "pattern": "./frontend" },
+    { "pattern": "./backend" }
+  ],
+
+  // Formatting engine configuration
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.formatOnSave": true,
+
+  // Automatically fix ESLint logic errors on save
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+
+  // Explicit formatter binding for TS/JS ecosystems
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  }
+}

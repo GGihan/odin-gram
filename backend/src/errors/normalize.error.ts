@@ -1,6 +1,6 @@
-import { AppError } from "./app.error";
-import { handleMulterError } from "./multer.error";
-import { handlePrismaError } from "./prisma.error";
+import { AppError } from './app.error';
+import { handleMulterError } from './multer.error';
+import { handlePrismaError } from './prisma.error';
 export type ErrorTransformer = (err: unknown) => AppError | null;
 
 const errorTransformers: ErrorTransformer[] = [
@@ -18,7 +18,7 @@ export function normalizeError(err: unknown): AppError {
   // Run through transformers until one converts it
   for (const transform of errorTransformers) {
     const transformed = transform(err);
-  
+
     if (transformed) {
       return transformed;
     }
@@ -33,6 +33,6 @@ export function normalizeError(err: unknown): AppError {
 
   return new AppError(
     typeof err === 'string' ? err : 'An unexpected internal error occurred.',
-    500
+    500,
   );
-};
+}

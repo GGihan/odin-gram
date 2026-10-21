@@ -5,9 +5,10 @@ import { createTestMessageSchema } from '../schemas/test-message.schema';
 
 const testRouter = Router();
 
-testRouter.post('/message/:messageId',
+testRouter.post(
+  '/message/:messageId',
   handleValidation(createTestMessageSchema),
-  createTestMessage
+  createTestMessage,
 );
 
 export default testRouter;

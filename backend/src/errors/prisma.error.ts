@@ -1,5 +1,10 @@
-import { Prisma } from "../../generated/prisma/client";
-import { AppError, BadRequestError, ConflictError, NotFoundError } from "./app.error";
+import { Prisma } from '../../generated/prisma/client';
+import {
+  AppError,
+  BadRequestError,
+  ConflictError,
+  NotFoundError,
+} from './app.error';
 
 export function handlePrismaError(err: unknown): AppError | null {
   if (!(err instanceof Prisma.PrismaClientKnownRequestError)) {
@@ -16,4 +21,4 @@ export function handlePrismaError(err: unknown): AppError | null {
     default:
       return new AppError('Database operation failed');
   }
-};
+}

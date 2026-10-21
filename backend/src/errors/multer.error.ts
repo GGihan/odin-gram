@@ -8,9 +8,13 @@ export function handleMulterError(err: unknown): AppError | null {
 
   switch (err.code) {
     case 'LIMIT_FILE_SIZE':
-      return new BadRequestError('File is too large. Maximum size allowed is 10MB.');
+      return new BadRequestError(
+        'File is too large. Maximum size allowed is 10MB.',
+      );
     case 'LIMIT_UNEXPECTED_FILE':
-      return new BadRequestError(`Unexpected field "${err.field}" in form data.`);
+      return new BadRequestError(
+        `Unexpected field "${err.field}" in form data.`,
+      );
     default:
       return new BadRequestError(`File upload error: ${err.message}`);
   }

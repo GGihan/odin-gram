@@ -1,5 +1,4 @@
-import type { RequestHandler } from "express";
-
+import type { RequestHandler } from 'express';
 
 export const createTestMessage: RequestHandler = async (req, res) => {
   const { message, count, bodyId } = req.body;

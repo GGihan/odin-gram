@@ -1,9 +1,9 @@
-import bcrypt from "bcryptjs";
-import { prisma } from "../lib/prisma";
-import { ConflictError } from "../errors/app.error";
+import bcrypt from 'bcryptjs';
+import { prisma } from '../lib/prisma';
+import { ConflictError } from '../errors/app.error';
 
 export const authService = {
-  async createUser( username: string, password: string) {
+  async createUser(username: string, password: string) {
     const hashedPassword = await bcrypt.hash(password, 10);
     // const displayName = username;
 
@@ -13,7 +13,7 @@ export const authService = {
 
     if (existingUser) {
       throw new ConflictError('Username is already taken');
-    };
+    }
 
     const newUser = await prisma.user.create({
       data: {
@@ -29,4 +29,4 @@ export const authService = {
 
     return newUser;
   },
-}
+};

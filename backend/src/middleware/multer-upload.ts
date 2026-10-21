@@ -1,5 +1,5 @@
-import multer from "multer";
-import { BadRequestError } from "../errors/app.error";
+import multer from 'multer';
+import { BadRequestError } from '../errors/app.error';
 
 // Configure Multer to hold files in temporary RAM first
 const storage = multer.memoryStorage();
@@ -14,5 +14,5 @@ export const uploadImage = multer({
     } else {
       cb(new BadRequestError(`Only image files are allowed!`));
     }
-  }
+  },
 });

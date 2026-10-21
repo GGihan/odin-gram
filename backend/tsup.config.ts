@@ -1,10 +1,10 @@
-import { defineConfig } from "tsup";
+import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: ["src/server.ts"],
-  format: ["esm"],
-  target: "node20",
-  outDir: "dist",
+  entry: ['src/server.ts'],
+  format: ['esm'],
+  target: 'node20',
+  outDir: 'dist',
   clean: true,
   sourcemap: true,
   bundle: true,

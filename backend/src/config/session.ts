@@ -1,12 +1,12 @@
 import session from 'express-session';
 import { PrismaSessionStore } from '@quixo3/prisma-session-store';
-import { prisma } from '../lib/prisma'; 
+import { prisma } from '../lib/prisma';
 import { env } from './env';
 
 const secret = env.SESSION_SECRET;
 
 if (!secret) {
-  throw new Error("Missing required environment variable: SESSION_SECRET");
+  throw new Error('Missing required environment variable: SESSION_SECRET');
 }
 
 export const sessionMiddleware = session({

@@ -1,0 +1,70 @@
+# ==========================================
+# Dependencies & Package Managers
+# ==========================================
+node_modules/
+.pnp/
+.pnp.js
+
+# ==========================================
+# Package Manager Lockfiles
+# (Formatting lockfiles can break checksums and tooling)
+# ==========================================
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+bun.lockb
+bun.lock
+
+# ==========================================
+# Production & Compiler Builds
+# ==========================================
+dist/
+build/
+out/
+.next/
+.astro/
+.output/
+.turbo/
+
+# ==========================================
+# Cache & Temporary Files
+# ==========================================
+.cache/
+*.tsbuildinfo
+.eslintcache
+.stylelintcache
+
+# ==========================================
+# Testing & Code Coverage
+# ==========================================
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# ==========================================
+# Environment Variables & Secrets
+# (Never let tools touch or format sensitive files)
+# ==========================================
+.env
+.env.*
+!.env.example
+
+# ==========================================
+# Generated Code & Third-Party Schemas
+# (Prettier will fight ORMs/schema codegen tools)
+# ==========================================
+Prisma generated client
+prisma/generated/
+GraphQL / OpenAPI / gRPC codegen files
+src/generated/
+*.generated.ts
+
+# ==========================================
+# Public Static Assets
+# (Minified libraries, vendor scripts, raw media)
+# ==========================================
+public/
+vendor/
+*.min.js
+*.min.css

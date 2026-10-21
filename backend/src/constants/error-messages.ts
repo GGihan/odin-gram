@@ -1,22 +1,20 @@
 export const VMSG = {
   REQUIRED: (field: string) => `${field} is required`,
-  INVALID_TYPE: (field: string, expectedType: string) => 
+  INVALID_TYPE: (field: string, expectedType: string) =>
     `${field} must be a valid ${expectedType}`,
-  
+
   // String constraints
   EMPTY: (field: string) => `${field} cannot be empty`,
-  MIN_LENGTH: (field: string, min: number) => 
+  MIN_LENGTH: (field: string, min: number) =>
     `${field} must be at least ${min} characters long`,
-  MAX_LENGTH: (field: string, max: number) => 
+  MAX_LENGTH: (field: string, max: number) =>
     `${field} cannot exceed ${max} characters`,
   EXACT_LENGTH: (field: string, len: number) =>
     `${field} must be exactly ${len} characters`,
 
   // Numbers (Comparison & Bounds)
-  MIN_VALUE: (field: string, min: number) =>
-    `${field} must be at least ${min}`,
-  MAX_VALUE: (field: string, max: number) =>
-    `${field} cannot exceed ${max}`,
+  MIN_VALUE: (field: string, min: number) => `${field} must be at least ${min}`,
+  MAX_VALUE: (field: string, max: number) => `${field} cannot exceed ${max}`,
   RANGE: (field: string, min: number, max: number) =>
     `${field} must be between ${min} and ${max}`,
   GREATER_THAN: (field: string, val: number) =>
@@ -32,7 +30,7 @@ export const VMSG = {
   NEGATIVE: (field: string) => `${field} must be a negative number`,
   MULTIPLE_OF: (field: string, step: number) =>
     `${field} must be a multiple of ${step}`,
-  
+
   // Format constraints
   INVALID_UUID: (field = 'ID') => `${field} must be a valid UUID`,
   INVALID_EMAIL: 'Invalid email address format',

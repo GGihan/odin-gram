@@ -35,7 +35,7 @@ app.use('/api/test', testRouter);
 app.get('*path', (req, res) => {
   res.status(404).json({
     success: false,
-    message: `Cannot ${req.method} ${req.originalUrl} - Route not found.`
+    message: `Cannot ${req.method} ${req.originalUrl} - Route not found.`,
   });
 });
 

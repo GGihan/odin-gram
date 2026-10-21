@@ -1,12 +1,12 @@
-import type { Request, Response, NextFunction } from "express";
-import { normalizeError } from "./normalize.error";
-import { env } from "../config/env";
+import type { Request, Response, NextFunction } from 'express';
+import { normalizeError } from './normalize.error';
+import { env } from '../config/env';
 
 export function handleError(
   err: unknown,
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): void {
   const normalized = normalizeError(err);
 
@@ -33,4 +33,4 @@ export function handleError(
     statusCode: normalized.statusCode,
     ...(env.isProduction ? {} : { stack: normalized.stack }),
   });
-};
+}

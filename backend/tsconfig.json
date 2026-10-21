@@ -20,9 +20,5 @@
     "tsup.config.ts",
     "prisma7.config.ts"
   ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "coverage"
-  ]
+  "exclude": ["node_modules", "dist", "coverage"]
 }

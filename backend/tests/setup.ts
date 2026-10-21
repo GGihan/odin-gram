@@ -1,5 +1,5 @@
-import "dotenv/config";
-import { vi, beforeAll, afterAll, beforeEach } from "vitest";
+import 'dotenv/config';
+import { vi, beforeAll, afterAll, beforeEach } from 'vitest';
 // import { resetDb } from "./helpers/resetDb.js";
 // import { setIO } from "../src/sockets/socket.js";
 // import { resetMockIO } from "./helpers/resetMockIO.js";

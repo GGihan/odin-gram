@@ -1,13 +1,14 @@
-import js from "@eslint/js";
-import globals from "globals";
-import { defineConfig } from "eslint/config";
-import tseslint from "typescript-eslint";
-import vitest from "@vitest/eslint-plugin";
+import js from '@eslint/js';
+import globals from 'globals';
+import { defineConfig } from 'eslint/config';
+import tseslint from 'typescript-eslint';
+import vitest from '@vitest/eslint-plugin';
+import eslintConfigPrettier from 'eslint-config-prettier';
 
 export default defineConfig([
   // Global Ignores
   {
-    ignores: ["dist/**", "build/**", "coverage/**", "node_modules/**"],
+    ignores: ['dist/**', 'build/**', 'coverage/**', 'node_modules/**'],
   },
 
   //  Base ESLint Recommended Rules
@@ -18,21 +19,21 @@ export default defineConfig([
 
   // Project-wide JavaScript & TypeScript Settings
   {
-    files: ["**/*.{js,mjs,cjs,ts,mts,cts}"],
+    files: ['**/*.{js,mjs,cjs,ts,mts,cts}'],
     languageOptions: {
-      ecmaVersion: "latest",
-      sourceType: "module",
+      ecmaVersion: 'latest',
+      sourceType: 'module',
       globals: {
         ...globals.node,
       },
     },
     rules: {
-      "no-unused-vars": "off",
-      "@typescript-eslint/no-unused-vars": [
-        "warn",
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
         {
-          argsIgnorePattern: "^req|^res|^next|_",
-          varsIgnorePattern: "^_",
+          argsIgnorePattern: '^req|^res|^next|_',
+          varsIgnorePattern: '^_',
         },
       ],
     },
@@ -40,13 +41,16 @@ export default defineConfig([
 
   // Vitest Test Files Configuration
   {
-    files: ["tests/**/*.{js,ts}", "**/*.test.{js,ts}", "**/*.spec.{js,ts}"],
+    files: ['tests/**/*.{js,ts}', '**/*.test.{js,ts}', '**/*.spec.{js,ts}'],
     plugins: {
       vitest,
     },
     rules: {
       ...vitest.configs.recommended.rules,
-      "vitest/consistent-test-it": ["error", { fn: "test" }],
+      'vitest/consistent-test-it': ['error', { fn: 'test' }],
     },
   },
+
+  // Prettier Config (MUST BE ABSOLUTE LAST)
+  eslintConfigPrettier,
 ]);
