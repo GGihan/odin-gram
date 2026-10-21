@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { uuidField, uuidSchema, idSchema, idField } from './common.schema';
+import { uuidSchema, idField } from './common.schema';
 import { VMSG } from '../constants/error-messages';
 
 export const createTestMessageSchema = {
