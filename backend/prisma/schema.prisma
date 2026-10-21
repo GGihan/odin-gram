@@ -18,3 +18,11 @@ model Session {
   data      String
   expiresAt DateTime
 }
+
+model User {
+  id        String   @id @default(uuid())
+  username  String   @unique @db.VarChar(30)
+  password  String   @db.VarChar(255)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

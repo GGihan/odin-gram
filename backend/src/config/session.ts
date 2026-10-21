@@ -3,7 +3,7 @@ import { PrismaSessionStore } from '@quixo3/prisma-session-store';
 import { prisma } from '../lib/prisma'; 
 import { env } from './env';
 
-const secret = process.env.SESSION_SECRET;
+const secret = env.SESSION_SECRET;
 
 if (!secret) {
   throw new Error("Missing required environment variable: SESSION_SECRET");
