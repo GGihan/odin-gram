@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { vi, beforeAll, afterAll, beforeEach } from 'vitest';
-// import { resetDb } from "./helpers/resetDb.js";
+import { resetDb } from './helpers/reset-db';
 // import { setIO } from "../src/sockets/socket.js";
 // import { resetMockIO } from "./helpers/resetMockIO.js";
 
@@ -19,8 +19,8 @@ export const mockIO = {
 //   setIO(null);
 // });
 
-// // Wipe the database test data before each test to guarantee test isolation
-// beforeEach(async () => {
-//   await resetDb();
-//   resetMockIO();
-// });
+// Wipe the database test data before each test to guarantee test isolation
+beforeEach(async () => {
+  await resetDb();
+  // resetMockIO();
+});

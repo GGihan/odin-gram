@@ -1,5 +1,6 @@
-import type { User as PrismaUser } from '../generated/prisma/client.js';
+import type { Prisma } from '../../generated/prisma/client';
 
+export type PrismaUser = Prisma.UserGetPayload<Record<string, never>>;
 export type SessionUser = Omit<PrismaUser, 'password'>;
 
 declare global {

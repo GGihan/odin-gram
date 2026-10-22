@@ -48,8 +48,8 @@ export const loginUser: RequestHandler = (req, res, next) => {
             user: {
               id: user.id,
               username: user.username,
-              password: user.password,
               createdAt: user.createdAt,
+              // profile: user.profile,
             },
           },
         });
