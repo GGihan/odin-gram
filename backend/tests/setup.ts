@@ -11,13 +11,13 @@ export const mockIO = {
   fetchSockets: vi.fn().mockResolvedValue([]),
 };
 
-// beforeAll(() => {
-//   setIO(mockIO as any);
-// });
+beforeAll(() => {
+  // setIO(mockIO as any);
+});
 
-// afterAll(() => {
-//   setIO(null);
-// });
+afterAll(() => {
+  // setIO(null);
+});
 
 // Wipe the database test data before each test to guarantee test isolation
 beforeEach(async () => {
