@@ -12,10 +12,14 @@ const envSchema = z
     SESSION_SECRET: z.string().min(1, 'SESSION_SECRET is required'),
     FRONTEND_URL: z.url().optional(),
 
-    // CLOUDINARY_CLOUD_NAME: z.string().min(1, "CLOUDINARY_CLOUD_NAME is required"),
-    // CLOUDINARY_API_KEY: z.string().min(1, "CLOUDINARY_API_KEY is required"),
-    // CLOUDINARY_API_SECRET: z.string().min(1, "CLOUDINARY_CLOUD_NAME is required"),
-    // CLOUDINARY_URL: z.string().min(1, 'CLOUDINARY_URL is required'),
+    CLOUDINARY_CLOUD_NAME: z
+      .string()
+      .min(1, 'CLOUDINARY_CLOUD_NAME is required'),
+    CLOUDINARY_API_KEY: z.string().min(1, 'CLOUDINARY_API_KEY is required'),
+    CLOUDINARY_API_SECRET: z
+      .string()
+      .min(1, 'CLOUDINARY_CLOUD_NAME is required'),
+    CLOUDINARY_URL: z.string().min(1, 'CLOUDINARY_URL is required'),
   })
   .transform((data) => ({
     ...data,
