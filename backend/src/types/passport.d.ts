@@ -1,7 +1,10 @@
 import type { Prisma } from '../../generated/prisma/client';
 
-export type PrismaUser = Prisma.UserGetPayload<Record<string, never>>;
-export type SessionUser = Omit<PrismaUser, 'password'>;
+export type PrismaUserWithProfile = Prisma.UserGetPayload<{
+  include: { profile: true };
+}>;
+
+export type SessionUser = Omit<PrismaUserWithProfile, 'password'>;
 
 declare global {
   namespace Express {

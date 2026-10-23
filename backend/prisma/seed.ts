@@ -3,6 +3,11 @@ import { prisma } from '../src/lib/prisma';
 async function main() {
   console.log('Start seeding...');
 
+  await prisma.user.deleteMany();
+  await prisma.session.deleteMany();
+
+  console.log('Cleared existing data.');
+
   console.log('Seeding finished.');
 }
 

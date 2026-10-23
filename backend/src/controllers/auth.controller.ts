@@ -49,7 +49,8 @@ export const loginUser: RequestHandler = (req, res, next) => {
               id: user.id,
               username: user.username,
               createdAt: user.createdAt,
-              // profile: user.profile,
+              updatedAt: user.updatedAt,
+              profile: user.profile,
             },
           },
         });

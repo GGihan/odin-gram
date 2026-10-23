@@ -37,7 +37,7 @@ model User {
 
 model Profile {
   id          String  @id @default(uuid())
-  displayName String? @db.VarChar(30)
+  displayName String  @db.VarChar(30)
   avatarUrl   String? @db.Text
   bio         String? @db.VarChar(100)
 

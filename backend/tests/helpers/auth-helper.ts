@@ -6,27 +6,28 @@ import app from '../../src/app';
 import { env } from '../../src/config/env';
 
 const COOKIE_NAME = 'sid';
+const DUMMY_AVATAR_URL = 'https://www.dummy.com';
 
 export async function createAuthenticatedAgent(
   userOverrides = {},
-  // profileOverrides = {},
+  profileOverrides = {},
 ) {
   const user = await prisma.user.create({
     data: {
       username: `test_user_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
       password: 'pre_hashed_dummy_password',
-      // profile: {
-      //   create: {
-      //     displayName: 'Test User',
-      //     bio: 'Hey, I am new here!',
-      //     ...profileOverrides,
-      //   },
-      // },
+      profile: {
+        create: {
+          displayName: 'Test User',
+          avatarUrl: DUMMY_AVATAR_URL,
+          ...profileOverrides,
+        },
+      },
       ...userOverrides,
     },
-    // include: {
-    //   profile: true,
-    // },
+    include: {
+      profile: true,
+    },
   });
 
   // Generate a session ID and construct the Passport session payload
@@ -68,7 +69,7 @@ export async function createAuthenticatedAgent(
 
 export async function createTestUser(
   userOverrides = {},
-  // profileOverrides = {},
+  profileOverrides = {},
 ) {
   const rawPassword = 'Password123!';
   const hashedPassword = await bcrypt.hash(rawPassword, 1);
@@ -77,18 +78,18 @@ export async function createTestUser(
     data: {
       username: `test_user_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
       password: hashedPassword,
-      // profile: {
-      //   create: {
-      //     displayName: 'Test User',
-      //     bio: 'Hey, I am new here!',
-      //     ...profileOverrides,
-      //   },
-      // },
+      profile: {
+        create: {
+          displayName: 'Test User',
+          avatarUrl: DUMMY_AVATAR_URL,
+          ...profileOverrides,
+        },
+      },
       ...userOverrides,
     },
-    // include: {
-    //   profile: true,
-    // },
+    include: {
+      profile: true,
+    },
   });
 
   return { testUser, rawPassword };

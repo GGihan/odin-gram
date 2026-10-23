@@ -31,10 +31,11 @@ describe('Auth Routes Integration Tests', () => {
           id: expect.any(String),
           username: newUser.username,
           createdAt: expect.any(String),
-          // profile: expect.objectContaining({
-          //   displayName: newUser.username,
-          //   bio: expect.any(String),
-          // }),
+          profile: expect.objectContaining({
+            displayName: newUser.username,
+            avatarUrl: expect.any(String),
+            bio: null,
+          }),
         }),
       );
 
@@ -118,10 +119,11 @@ describe('Auth Routes Integration Tests', () => {
           id: testUser.id,
           username: testUser.username,
           createdAt: expect.any(String),
-          // profile: expect.objectContaining({
-          //   displayName: testUser.profile.displayName,
-          //   bio: testUser.profile.bio,
-          // }),
+          profile: expect.objectContaining({
+            displayName: testUser.profile?.displayName,
+            avatarUrl: testUser.profile?.avatarUrl,
+            bio: expect.toBeOneOf([expect.any(String), null]),
+          }),
         }),
       );
 
@@ -187,10 +189,11 @@ describe('Auth Routes Integration Tests', () => {
           id: user.id,
           username: user.username,
           createdAt: expect.any(String),
-          // profile: expect.objectContaining({
-          //   displayName: user.profile.displayName,
-          //   bio: user.profile.bio,
-          // }),
+          profile: expect.objectContaining({
+            displayName: user.profile?.displayName,
+            avatarUrl: user.profile?.avatarUrl,
+            bio: expect.toBeOneOf([expect.any(String), null]),
+          }),
         }),
       );
 

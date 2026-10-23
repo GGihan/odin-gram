@@ -1,11 +1,13 @@
 import bcrypt from 'bcryptjs';
 import { prisma } from '../lib/prisma';
 import { ConflictError } from '../errors/app.error';
+import { profileService } from './profile.service';
 
 export const authService = {
   async createUser(username: string, password: string) {
     const hashedPassword = await bcrypt.hash(password, 10);
     const displayName = username;
+    const avatarUrl = profileService.getDefaultAvatarUrl(username);
 
     const existingUser = await prisma.user.findUnique({
       where: { username },
@@ -19,9 +21,12 @@ export const authService = {
       data: {
         username,
         password: hashedPassword,
-        // profile: {
-        //   displayName,
-        // }
+        profile: {
+          create: {
+            displayName,
+            avatarUrl,
+          },
+        },
       },
       select: {
         id: true,

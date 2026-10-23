@@ -8,7 +8,7 @@ passport.use(
     try {
       const user = await prisma.user.findUnique({
         where: { username: username },
-        // include: { profile: true },
+        include: { profile: true },
       });
       if (!user || !user.password) {
         return done(null, false, { message: 'Incorrect credentials' });
@@ -38,6 +38,8 @@ passport.deserializeUser(async (id: string, done) => {
         id: true,
         username: true,
         createdAt: true,
+        updatedAt: true,
+        profile: true,
       },
     });
     if (!user) {
