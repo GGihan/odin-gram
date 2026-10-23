@@ -5,7 +5,7 @@ import { ConflictError } from '../errors/app.error';
 export const authService = {
   async createUser(username: string, password: string) {
     const hashedPassword = await bcrypt.hash(password, 10);
-    // const displayName = username;
+    const displayName = username;
 
     const existingUser = await prisma.user.findUnique({
       where: { username },
@@ -19,11 +19,15 @@ export const authService = {
       data: {
         username,
         password: hashedPassword,
+        // profile: {
+        //   displayName,
+        // }
       },
       select: {
         id: true,
         username: true,
         createdAt: true,
+        profile: true,
       },
     });
 
