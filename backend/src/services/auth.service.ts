@@ -2,9 +2,13 @@ import bcrypt from 'bcryptjs';
 import { prisma } from '../lib/prisma';
 import { ConflictError } from '../errors/app.error';
 import { profileService } from './profile.service';
+import {
+  publicUserSelect,
+  type PublicUser,
+} from '../../prisma/projections/user.projections';
 
 export const authService = {
-  async createUser(username: string, password: string) {
+  async createUser(username: string, password: string): Promise<PublicUser> {
     const hashedPassword = await bcrypt.hash(password, 10);
     const displayName = username;
     const avatarUrl = profileService.getDefaultAvatarUrl(username);
@@ -28,12 +32,7 @@ export const authService = {
           },
         },
       },
-      select: {
-        id: true,
-        username: true,
-        createdAt: true,
-        profile: true,
-      },
+      select: publicUserSelect,
     });
 
     return newUser;
