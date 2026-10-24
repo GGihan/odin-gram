@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import { normalizeError } from './normalize.error';
 import { env } from '../config/env';
+import { logger } from '../lib/pino-logger';
 
 export function handleError(
   err: unknown,
@@ -12,12 +13,14 @@ export function handleError(
 
   // Log 500s and unhandled errors for developer inspection
   if (normalized.statusCode >= 500) {
-    console.error('Internal Server Error:', {
-      message: normalized.message,
-      stack: normalized.stack,
-      path: req.originalUrl,
-      method: req.method,
-    });
+    logger.error(
+      {
+        err: normalized,
+        path: req.originalUrl,
+        method: req.method,
+      },
+      'Internal Server Error',
+    );
   }
 
   // Hide 500 error messages from end users in production

@@ -7,7 +7,7 @@ export const usernameField = z
   .toLowerCase()
   .min(3, VMSG.MIN_LENGTH('username', 3))
   .max(30, VMSG.MAX_LENGTH('username', 30))
-  .regex(/^[a-zA-Z0-9_-]+$/, {
+  .regex(/^[a-zA-Z0-9_ -]+$/, {
     message:
       'username can only contain letters, numbers, underscores, and dashes',
   });
@@ -44,3 +44,5 @@ export const loginUserSchema = {
       .min(1, VMSG.REQUIRED('password')),
   }),
 };
+
+export type RegisterUserInput = z.infer<typeof registerUserSchema.body>;

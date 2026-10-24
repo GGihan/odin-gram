@@ -6,6 +6,7 @@ import { sessionMiddleware } from './config/session';
 import { handleError } from './errors/handle.error';
 import testRouter from './routes/test.router';
 import authRouter from './routes/auth.router';
+import profileRouter from './routes/profile.router';
 
 const app = express();
 
@@ -29,6 +30,7 @@ app.use(configuredPassport.session());
 
 // Routers
 app.use('/api/auth', authRouter);
+app.use('/api/profile', profileRouter);
 app.use('/api/test', testRouter);
 
 // All none existing paths here

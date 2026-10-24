@@ -1,9 +1,10 @@
 import type { RequestHandler } from 'express';
 import { authService } from '../services/auth.service';
 import configuredPassport from '../config/passport';
+import type { RegisterUserInput } from '../schemas/auth.schema';
 
 export const registerUser: RequestHandler = async (req, res) => {
-  const { username, password } = req.body;
+  const { username, password } = req.body as RegisterUserInput;
 
   const user = await authService.createUser(username, password);
 
