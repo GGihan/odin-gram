@@ -1,9 +1,10 @@
+import type { UpdateProfileInput } from '../schemas/profile.schema';
 import { profileService } from '../services/profile.service';
 import type { RequestHandler } from 'express';
 
 export const updateProfile: RequestHandler = async (req, res) => {
   const userId = req.user!.id;
-  const updateData = req.body;
+  const updateData = req.body as UpdateProfileInput;
 
   const updatedProfile = await profileService.updateProfile(userId, updateData);
 

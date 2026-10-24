@@ -9,6 +9,7 @@ export const publicUserSelect = {
   id: true,
   username: true,
   createdAt: true,
+  updatedAt: true,
   profile: true,
 } as const satisfies Prisma.UserSelect;
 

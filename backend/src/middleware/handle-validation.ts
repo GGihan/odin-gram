@@ -30,8 +30,12 @@ export const handleValidation = (schemas: RequestSchemas) => {
         });
       }
 
-      // Overwrite raw input with parsed and coerced values
-      req[target] = result.data;
+      Object.defineProperty(req, target, {
+        value: result.data,
+        writable: true,
+        enumerable: true,
+        configurable: true,
+      });
     }
 
     next();

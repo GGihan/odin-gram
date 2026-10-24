@@ -11,8 +11,6 @@ export const displayNameField = z
       'display name can only contain letters, numbers, underscores, and dashes',
   });
 
-// export const avatarUrlField = z.url(VMSG.INVALID_URL('avatar url')).trim();
-
 export const bioField = z
   .string(VMSG.INVALID_TYPE('bio', 'string'))
   .trim()
@@ -22,7 +20,6 @@ export const updateProfileSchema = {
   body: z
     .object({
       displayName: displayNameField.optional(),
-      // avatarUrl: avatarUrlField.optional(),
       bio: bioField.optional(),
     })
     .refine((data) => Object.keys(data).length > 0, {
