@@ -1,5 +1,6 @@
 import z from 'zod';
 import { VMSG } from '../constants/error-messages';
+import { uuidSchema } from './common.schema';
 
 export const searchUserSchema = {
   query: z.object({
@@ -12,4 +13,9 @@ export const searchUserSchema = {
   }),
 };
 
+export const getUserSchema = {
+  params: uuidSchema('userId'),
+};
+
 export type SearchUserQuery = z.infer<typeof searchUserSchema.query>;
+export type GetUserParams = z.infer<typeof getUserSchema.params>;

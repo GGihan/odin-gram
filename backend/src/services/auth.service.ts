@@ -3,12 +3,12 @@ import { prisma } from '../lib/prisma';
 import { ConflictError } from '../errors/app.error';
 import { profileService } from './profile.service';
 import {
-  publicUserSelect,
-  type PublicUser,
-} from '../../prisma/projections/user.projections';
+  userSummarySelect,
+  type UserSummary,
+} from '../projections/user.projections';
 
 export const authService = {
-  async createUser(username: string, password: string): Promise<PublicUser> {
+  async createUser(username: string, password: string): Promise<UserSummary> {
     const hashedPassword = await bcrypt.hash(password, 10);
     const displayName = username;
     const avatarUrl = profileService.getDefaultAvatarUrl(username);
@@ -32,7 +32,7 @@ export const authService = {
           },
         },
       },
-      select: publicUserSelect,
+      select: userSummarySelect,
     });
 
     return newUser;

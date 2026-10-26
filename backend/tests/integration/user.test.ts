@@ -6,34 +6,34 @@ import {
 } from '../helpers/auth-helper';
 import type TestAgent from 'supertest/lib/agent';
 import { expect } from 'vitest';
-import type { PublicUser } from '../../prisma/projections/user.projections';
+import type { UserSummary } from '../../src/projections/user.projections';
 
 describe('User Routes Integration Tests', () => {
   afterAll(async () => {
     await prisma.$disconnect();
   });
 
+  let agent: TestAgent;
+  let currentUser: Express.User;
+  let userAlice: Express.User;
+  let userBob: Express.User;
+
+  beforeEach(async () => {
+    const setup = await createAuthenticatedAgent(
+      {},
+      { displayName: 'Test User' },
+    );
+    agent = setup.agent;
+    currentUser = setup.user;
+
+    const alice = await createTestUser({}, { displayName: 'Alice Walker' });
+    userAlice = alice.testUser;
+
+    const bob = await createTestUser({}, { displayName: 'Bob Dylan' });
+    userBob = bob.testUser;
+  });
+
   describe('GET /api/users', () => {
-    let agent: TestAgent;
-    let currentUser: Express.User;
-    let userAlice: Express.User;
-    let userBob: Express.User;
-
-    beforeEach(async () => {
-      const setup = await createAuthenticatedAgent(
-        {},
-        { displayName: 'Test User' },
-      );
-      agent = setup.agent;
-      currentUser = setup.user;
-
-      const alice = await createTestUser({}, { displayName: 'Alice Walker' });
-      userAlice = alice.testUser;
-
-      const bob = await createTestUser({}, { displayName: 'Bob Dylan' });
-      userBob = bob.testUser;
-    });
-
     test('should return matching users for a partial search', async () => {
       const res = await agent.get('/api/users?search=ali');
 
@@ -69,7 +69,7 @@ describe('User Routes Integration Tests', () => {
 
       expect(res.status).toBe(200);
       const foundCurrent = res.body.data.users.some(
-        (user: PublicUser) => user.id === currentUser.id,
+        (user: UserSummary) => user.id === currentUser.id,
       );
       expect(foundCurrent).toBe(false);
     });
@@ -79,6 +79,45 @@ describe('User Routes Integration Tests', () => {
 
       expect(res.status).toBe(200);
       expect(res.body.data.users).toHaveLength(0);
+    });
+  });
+
+  describe('GET /api/user/:userId', () => {
+    test('should return user with 10 recent posts with count', async () => {
+      const res = await agent.get(`/api/users/${userAlice.id}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.user).toEqual(
+        expect.objectContaining({
+          id: userAlice.id,
+          profile: expect.any(Object),
+          _count: expect.objectContaining({
+            posts: expect.any(Number),
+            followers: expect.any(Number),
+            following: expect.any(Number),
+          }),
+          posts: expect.any(Array),
+        }),
+      );
+
+      expect(res.body.data.user._count).toEqual({
+        posts: expect.any(Number),
+        comments: expect.any(Number),
+        followers: expect.any(Number),
+        following: expect.any(Number),
+      });
+
+      const posts = res.body.data.user.posts;
+      expect(posts.length).toBeLessThanOrEqual(10);
+    });
+
+    test('returns 404 when target user does not exist', async () => {
+      const nonExistentId = '00000000-0000-0000-0000-000000000000';
+      const res = await agent.get(`/api/users/${nonExistentId}`);
+
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
     });
   });
 });

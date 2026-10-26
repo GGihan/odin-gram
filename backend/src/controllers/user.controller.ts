@@ -1,5 +1,5 @@
 import type { RequestHandler } from 'express';
-import type { SearchUserQuery } from '../schemas/user.schema';
+import type { GetUserParams, SearchUserQuery } from '../schemas/user.schema';
 import { userService } from '../services/user.service';
 
 export const searchUser: RequestHandler = async (req, res) => {
@@ -21,6 +21,19 @@ export const searchUser: RequestHandler = async (req, res) => {
     success: true,
     data: {
       users,
+    },
+  });
+};
+
+export const getUser: RequestHandler = async (req, res) => {
+  const { userId: targetUserId } = req.params as GetUserParams;
+
+  const targetUser = await userService.getUser(targetUserId);
+
+  return res.json({
+    success: true,
+    data: {
+      user: targetUser,
     },
   });
 };
