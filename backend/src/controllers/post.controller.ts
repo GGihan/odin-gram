@@ -19,6 +19,19 @@ export const createPost: RequestHandler = async (req, res) => {
   });
 };
 
+export const getFeed: RequestHandler = async (req, res) => {
+  const userId = req.user!.id;
+
+  const feedPosts = await postService.getFeed(userId);
+
+  res.json({
+    success: true,
+    data: {
+      posts: feedPosts,
+    },
+  });
+};
+
 export const getPostById: RequestHandler = async (req, res) => {
   const { postId: targetPostId } = req.params as GetPostByIdParams;
 

@@ -2,6 +2,7 @@ import { NotFoundError } from '../errors/app.error';
 import { prisma } from '../lib/prisma';
 import { postCardSelect, type PostCard } from '../projections/post.projections';
 import type { CreatePostInput } from '../schemas/post.schema';
+import { followService } from './follow.service';
 
 export const postService = {
   async createPost(userId: string, data: CreatePostInput) {
@@ -13,6 +14,23 @@ export const postService = {
     });
 
     return newPost;
+  },
+
+  async getFeed(userId: string) {
+    const followingUserIds = await followService.getFollowingUserIds(userId);
+    followingUserIds.push(userId);
+
+    const feedPosts = await prisma.post.findMany({
+      where: {
+        authorId: {
+          in: followingUserIds,
+        },
+      },
+      select: postCardSelect,
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return feedPosts;
   },
 
   async getPostById(postId: string): Promise<PostCard> {

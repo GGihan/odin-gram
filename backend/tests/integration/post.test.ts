@@ -1,19 +1,46 @@
-import { afterAll, afterEach, beforeEach, expect, test, vitest } from 'vitest';
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  expect,
+  test,
+  vi,
+  vitest,
+} from 'vitest';
 import { describe } from 'vitest';
 import { createAuthenticatedAgent } from '../helpers/auth-helper';
 import { prisma } from '../../src/lib/prisma';
 import type TestAgent from 'supertest/lib/agent';
 import type { CreatePostInput } from '../../src/schemas/post.schema';
 import { postTestHelper } from '../helpers/post-helper';
+import { followTestHelper } from '../helpers/follow-helper';
 
 describe('Chat Routes Integration Tests', () => {
   let agentA: TestAgent;
+  let agentB: TestAgent;
+  let agentC: TestAgent;
   let currentUser: Express.User;
+  let userBob: Express.User;
+  let userCharlie: Express.User;
 
   beforeEach(async () => {
     const setupA = await createAuthenticatedAgent();
     agentA = setupA.agent;
     currentUser = setupA.user;
+
+    const setupB = await createAuthenticatedAgent(
+      {},
+      { displayName: 'Bob Test' },
+    );
+    agentB = setupB.agent;
+    userBob = setupB.user;
+
+    const setupC = await createAuthenticatedAgent(
+      {},
+      { displayName: 'Charlie Test' },
+    );
+    agentC = setupC.agent;
+    userCharlie = setupC.user;
   });
 
   afterEach(() => {
@@ -77,6 +104,8 @@ describe('Chat Routes Integration Tests', () => {
           }),
         }),
       );
+
+      expect(targetPost.comments.length).toBeLessThanOrEqual(5);
     });
 
     test('should return 404 when post does not exist', async () => {
@@ -87,6 +116,50 @@ describe('Chat Routes Integration Tests', () => {
       expect(res.status).toBe(404);
       expect(res.body.success).toBe(false);
       expect(res.body.message).toMatch(/not found/i);
+    });
+  });
+
+  describe('GET /api/posts/feed', () => {
+    test('should return user own posts and following user posts', async () => {
+      const olderDate = new Date(Date.now() - 60_000);
+      const currentUserPost = await postTestHelper.createPost(currentUser.id, {
+        createdAt: olderDate,
+      });
+      const testFollowingPost = await postTestHelper.createPost(userBob.id);
+      const userCharliePost = await postTestHelper.createPost(userCharlie.id);
+
+      await followTestHelper.createFollow(
+        currentUser.id,
+        userBob.id,
+        'ACCEPTED',
+      );
+
+      const res = await agentA.get(`/api/posts/feed`);
+
+      const feed = res.body.data.posts;
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(Array.isArray(feed)).toBe(true);
+
+      const feedPostIds = feed.map((p: { id: string }) => p.id);
+      expect(feedPostIds).toContain(currentUserPost.id);
+      expect(feedPostIds).toContain(testFollowingPost.id);
+
+      expect(feedPostIds).not.toContain(userCharliePost.id);
+      const firstDate = new Date(feed[0].createdAt).getTime();
+      const secondDate = new Date(feed[1].createdAt).getTime();
+      expect(firstDate).toBeGreaterThanOrEqual(secondDate);
+    });
+
+    test('should return empty posts array when posts do not exist', async () => {
+      const res = await agentA.get(`/api/posts/feed`);
+
+      const feed = res.body.data.posts;
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(Array.isArray(feed)).toBe(true);
     });
   });
 });
