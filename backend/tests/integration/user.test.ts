@@ -7,6 +7,7 @@ import {
 import type TestAgent from 'supertest/lib/agent';
 import { expect } from 'vitest';
 import type { UserSummary } from '../../src/projections/user.projections';
+import { postTestHelper } from '../helpers/post-helper';
 
 describe('User Routes Integration Tests', () => {
   afterAll(async () => {
@@ -118,6 +119,50 @@ describe('User Routes Integration Tests', () => {
 
       expect(res.status).toBe(404);
       expect(res.body.success).toBe(false);
+    });
+  });
+
+  describe('GET /api/users/:userId/posts', () => {
+    test('should return user own posts', async () => {
+      const olderDate = new Date(Date.now() - 60_000);
+      const oldCurrentUserPost = await postTestHelper.createPost(
+        currentUser.id,
+        {
+          createdAt: olderDate,
+        },
+      );
+      const newCurrentUserPost = await postTestHelper.createPost(
+        currentUser.id,
+      );
+      const otherUserPost = await postTestHelper.createPost(userBob.id);
+
+      const res = await agent.get(`/api/users/${currentUser.id}/posts`);
+
+      const posts = res.body.data.posts;
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(Array.isArray(posts)).toBe(true);
+
+      const postIds = posts.map((p: { id: string }) => p.id);
+      expect(postIds).toContain(oldCurrentUserPost.id);
+      expect(postIds).toContain(newCurrentUserPost.id);
+
+      expect(postIds).not.toContain(otherUserPost.id);
+      const firstDate = new Date(posts[0].createdAt).getTime();
+      const secondDate = new Date(posts[1].createdAt).getTime();
+      expect(firstDate).toBeGreaterThanOrEqual(secondDate);
+    });
+
+    test('should return empty posts array when posts do not exist', async () => {
+      const res = await agent.get(`/api/users/${currentUser.id}/posts`);
+
+      const posts = res.body.data.posts;
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(Array.isArray(posts)).toBe(true);
+      expect(posts.length).toBeLessThan(1);
     });
   });
 });

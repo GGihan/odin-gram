@@ -1,12 +1,4 @@
-import {
-  afterAll,
-  afterEach,
-  beforeEach,
-  expect,
-  test,
-  vi,
-  vitest,
-} from 'vitest';
+import { afterAll, afterEach, beforeEach, expect, test, vitest } from 'vitest';
 import { describe } from 'vitest';
 import { createAuthenticatedAgent } from '../helpers/auth-helper';
 import { prisma } from '../../src/lib/prisma';
@@ -160,6 +152,7 @@ describe('Chat Routes Integration Tests', () => {
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(Array.isArray(feed)).toBe(true);
+      expect(feed.length).toBeLessThan(1);
     });
   });
 });

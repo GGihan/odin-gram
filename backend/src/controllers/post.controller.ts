@@ -4,6 +4,7 @@ import type {
   GetPostByIdParams,
 } from '../schemas/post.schema';
 import { postService } from '../services/post.service';
+import type { GetUserPostsParams } from '../schemas/user.schema';
 
 export const createPost: RequestHandler = async (req, res) => {
   const userId = req.user!.id;
@@ -41,6 +42,19 @@ export const getPostById: RequestHandler = async (req, res) => {
     success: true,
     data: {
       post: targetPost,
+    },
+  });
+};
+
+export const getUserPosts: RequestHandler = async (req, res) => {
+  const { userId: targetUserId } = req.params as GetUserPostsParams;
+
+  const posts = await postService.getUserPosts(targetUserId);
+
+  res.json({
+    success: true,
+    data: {
+      posts,
     },
   });
 };

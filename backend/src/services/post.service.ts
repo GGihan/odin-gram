@@ -16,7 +16,7 @@ export const postService = {
     return newPost;
   },
 
-  async getFeed(userId: string) {
+  async getFeed(userId: string): Promise<PostCard[]> {
     const followingUserIds = await followService.getFollowingUserIds(userId);
     followingUserIds.push(userId);
 
@@ -46,5 +46,19 @@ export const postService = {
     }
 
     return post;
+  },
+
+  async getUserPosts(userId: string) {
+    const posts = await prisma.post.findMany({
+      where: {
+        authorId: userId,
+      },
+      select: postCardSelect,
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+
+    return posts;
   },
 };

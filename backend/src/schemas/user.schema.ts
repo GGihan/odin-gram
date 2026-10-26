@@ -20,3 +20,9 @@ export const getUserSchema = {
 };
 
 export type GetUserParams = z.infer<typeof getUserSchema.params>;
+
+export const getUserPostsSchema = {
+  params: uuidSchema('userId'),
+};
+
+export type GetUserPostsParams = z.infer<typeof getUserPostsSchema.params>;
