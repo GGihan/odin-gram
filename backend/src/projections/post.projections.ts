@@ -34,6 +34,7 @@ export const postCardSelect = {
         select: authorSelect,
       },
     },
+    take: 5,
   },
   _count: {
     select: {

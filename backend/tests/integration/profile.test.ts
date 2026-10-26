@@ -43,10 +43,10 @@ describe('Profile Routes Integration Tests', () => {
     await prisma.$disconnect();
   });
 
-  describe('PATCH /api/profile', () => {
+  describe('PATCH /api/profiles', () => {
     test('should update displayName and bio without wiping the existing avatarUrl', async () => {
       const res = await agent
-        .patch('/api/profile')
+        .patch('/api/profiles')
         .send({ displayName: 'New Name', bio: 'New Bio' });
 
       expect(res.status).toBe(200);
@@ -60,7 +60,7 @@ describe('Profile Routes Integration Tests', () => {
     });
 
     test('should update bio without changing displayName', async () => {
-      const res = await agent.patch('/api/profile').send({ bio: 'New Bio' });
+      const res = await agent.patch('/api/profiles').send({ bio: 'New Bio' });
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
@@ -69,7 +69,7 @@ describe('Profile Routes Integration Tests', () => {
     });
   });
 
-  describe('PATCH /api/profile/avatar', () => {
+  describe('PATCH /api/profiles/avatar', () => {
     test('should upload a new avatar and update avatarUrl in database', async () => {
       const fakeSecureUrl =
         'https://res.cloudinary.com/demo/image/upload/v2/new-avatar.jpg';
@@ -83,7 +83,7 @@ describe('Profile Routes Integration Tests', () => {
       const dummyImageBuffer = Buffer.from('fake-image-bytes');
 
       const res = await agent
-        .patch('/api/profile/avatar')
+        .patch('/api/profiles/avatar')
         .attach('avatar', dummyImageBuffer, 'avatar.png');
 
       expect(res.status).toBe(200);
@@ -109,7 +109,7 @@ describe('Profile Routes Integration Tests', () => {
       const dummyImageBuffer = Buffer.from('fake-image-bytes');
 
       const res = await agent
-        .patch('/api/profile/avatar')
+        .patch('/api/profiles/avatar')
         .attach('avatar', dummyImageBuffer, 'avatar.png');
 
       expect(res.status).toBe(502);
@@ -122,7 +122,7 @@ describe('Profile Routes Integration Tests', () => {
     });
   });
 
-  describe('DELETE /api/profile/avatar', () => {
+  describe('DELETE /api/profiles/avatar', () => {
     test('should delete avatar from Cloudinary and reset avatarUrl to defaultAvatarUrl in DB', async () => {
       const deleteSpy = vitest
         .spyOn(cloudinaryService, 'deleteFromCloud')
@@ -140,7 +140,7 @@ describe('Profile Routes Integration Tests', () => {
         currentUser.username,
       );
 
-      const res = await agent.delete('/api/profile/avatar');
+      const res = await agent.delete('/api/profiles/avatar');
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
@@ -163,7 +163,7 @@ describe('Profile Routes Integration Tests', () => {
         .spyOn(cloudinaryService, 'deleteFromCloud')
         .mockRejectedValueOnce(new Error('Cloudinary API unreachable'));
 
-      const res = await agent.delete('/api/profile/avatar');
+      const res = await agent.delete('/api/profiles/avatar');
 
       const expectedDefaultAvatarUrl = generateGravatarUrl(
         currentUser.username,
@@ -184,7 +184,7 @@ describe('Profile Routes Integration Tests', () => {
     test('should return 401 if request is unauthenticated', async () => {
       const deleteSpy = vitest.spyOn(cloudinaryService, 'deleteFromCloud');
 
-      const res = await request(app).delete('/api/profile/avatar');
+      const res = await request(app).delete('/api/profiles/avatar');
 
       const expectedDefaultAvatarUrl = generateGravatarUrl(
         currentUser.username,
