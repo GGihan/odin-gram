@@ -1,5 +1,6 @@
 import z from 'zod';
 import { VMSG } from '../constants/error-messages';
+import { uuidSchema } from './common.schema';
 
 export const titleField = z
   .string(VMSG.INVALID_TYPE('title', 'string'))
@@ -21,3 +22,9 @@ export const createPostSchema = {
 };
 
 export type CreatePostInput = z.infer<typeof createPostSchema.body>;
+
+export const getPostByIdSchema = {
+  params: uuidSchema('postId'),
+};
+
+export type GetPostByIdParams = z.infer<typeof getPostByIdSchema.params>;

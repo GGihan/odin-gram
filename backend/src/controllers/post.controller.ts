@@ -1,5 +1,8 @@
 import type { RequestHandler } from 'express';
-import type { CreatePostInput } from '../schemas/post.schema';
+import type {
+  CreatePostInput,
+  GetPostByIdParams,
+} from '../schemas/post.schema';
 import { postService } from '../services/post.service';
 
 export const createPost: RequestHandler = async (req, res) => {
@@ -12,6 +15,19 @@ export const createPost: RequestHandler = async (req, res) => {
     success: true,
     data: {
       post,
+    },
+  });
+};
+
+export const getPostById: RequestHandler = async (req, res) => {
+  const { postId: targetPostId } = req.params as GetPostByIdParams;
+
+  const targetPost = await postService.getPostById(targetPostId);
+
+  res.json({
+    success: true,
+    data: {
+      post: targetPost,
     },
   });
 };

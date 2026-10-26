@@ -13,9 +13,10 @@ export const searchUserSchema = {
   }),
 };
 
+export type SearchUserQuery = z.infer<typeof searchUserSchema.query>;
+
 export const getUserSchema = {
   params: uuidSchema('userId'),
 };
 
-export type SearchUserQuery = z.infer<typeof searchUserSchema.query>;
 export type GetUserParams = z.infer<typeof getUserSchema.params>;

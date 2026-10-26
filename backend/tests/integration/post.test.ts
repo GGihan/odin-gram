@@ -4,6 +4,7 @@ import { createAuthenticatedAgent } from '../helpers/auth-helper';
 import { prisma } from '../../src/lib/prisma';
 import type TestAgent from 'supertest/lib/agent';
 import type { CreatePostInput } from '../../src/schemas/post.schema';
+import { postTestHelper } from '../helpers/post-helper';
 
 describe('Chat Routes Integration Tests', () => {
   let agentA: TestAgent;
@@ -47,6 +48,45 @@ describe('Chat Routes Integration Tests', () => {
       expect(res.status).toBe(400);
       expect(res.body.success).toBe(false);
       expect(res.body.message).toMatch(/validation/i);
+    });
+  });
+
+  describe('GET /api/posts/:postId', () => {
+    test('should return post with given postId and 5 recent comments', async () => {
+      const testPost = await postTestHelper.createPost(currentUser.id);
+
+      const res = await agentA.get(`/api/posts/${testPost.id}`);
+
+      const targetPost = res.body.data.post;
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(targetPost).toEqual(
+        expect.objectContaining({
+          id: testPost.id,
+          title: testPost.title,
+          content: testPost.content,
+          author: expect.objectContaining({
+            id: currentUser.id,
+          }),
+          attachments: expect.any(Array),
+          comments: expect.any(Array),
+          _count: expect.objectContaining({
+            comments: expect.any(Number),
+            likes: expect.any(Number),
+          }),
+        }),
+      );
+    });
+
+    test('should return 404 when post does not exist', async () => {
+      const nonExistentId = '00000000-0000-0000-0000-000000000000';
+
+      const res = await agentA.get(`/api/posts/${nonExistentId}`);
+
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toMatch(/not found/i);
     });
   });
 });

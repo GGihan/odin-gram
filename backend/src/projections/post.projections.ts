@@ -35,6 +35,7 @@ export const postCardSelect = {
       },
     },
     take: 5,
+    orderBy: { createdAt: 'desc' },
   },
   _count: {
     select: {
