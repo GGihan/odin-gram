@@ -28,3 +28,18 @@ export const getPostByIdSchema = {
 };
 
 export type GetPostByIdParams = z.infer<typeof getPostByIdSchema.params>;
+
+export const updatePostSchema = {
+  params: uuidSchema('postId'),
+  body: z
+    .object({
+      title: titleField.optional(),
+      content: contentField.optional(),
+    })
+    .refine((data) => Object.values(data).some((val) => val !== undefined), {
+      message: 'At least one field must be provided for update',
+    }),
+};
+
+export type UpdatePostInput = z.infer<typeof updatePostSchema.body>;
+export type UpdatePostParams = z.infer<typeof updatePostSchema.params>;

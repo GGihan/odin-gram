@@ -2,6 +2,8 @@ import type { RequestHandler } from 'express';
 import type {
   CreatePostInput,
   GetPostByIdParams,
+  UpdatePostInput,
+  UpdatePostParams,
 } from '../schemas/post.schema';
 import { postService } from '../services/post.service';
 import type { GetUserPostsParams } from '../schemas/user.schema';
@@ -55,6 +57,21 @@ export const getUserPosts: RequestHandler = async (req, res) => {
     success: true,
     data: {
       posts,
+    },
+  });
+};
+
+export const updatePost: RequestHandler = async (req, res) => {
+  const userId = req.user!.id;
+  const { postId } = req.params as UpdatePostParams;
+  const updateData = req.body as UpdatePostInput;
+
+  const updatedPost = await postService.updatePost(userId, postId, updateData);
+
+  res.json({
+    success: true,
+    data: {
+      post: updatedPost,
     },
   });
 };

@@ -1,7 +1,7 @@
-import { NotFoundError } from '../errors/app.error';
+import { ForbiddenError, NotFoundError } from '../errors/app.error';
 import { prisma } from '../lib/prisma';
 import { postCardSelect, type PostCard } from '../projections/post.projections';
-import type { CreatePostInput } from '../schemas/post.schema';
+import type { CreatePostInput, UpdatePostInput } from '../schemas/post.schema';
 import { followService } from './follow.service';
 
 export const postService = {
@@ -60,5 +60,32 @@ export const postService = {
     });
 
     return posts;
+  },
+
+  async updatePost(userId: string, postId: string, data: UpdatePostInput) {
+    const post = await prisma.post.findUnique({
+      where: {
+        id: postId,
+      },
+      select: {
+        authorId: true,
+      },
+    });
+
+    if (!post) {
+      throw new NotFoundError('Post not found');
+    }
+
+    if (post.authorId !== userId) {
+      throw new ForbiddenError('You are not authorized to edit this post');
+    }
+
+    return prisma.post.update({
+      where: {
+        id: postId,
+      },
+      data,
+      select: postCardSelect,
+    });
   },
 };

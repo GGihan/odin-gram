@@ -22,7 +22,7 @@ export const updateProfileSchema = {
       displayName: displayNameField.optional(),
       bio: bioField.optional(),
     })
-    .refine((data) => Object.keys(data).length > 0, {
+    .refine((data) => Object.values(data).some((val) => val !== undefined), {
       message: 'At least one field must be provided for update',
     }),
 };

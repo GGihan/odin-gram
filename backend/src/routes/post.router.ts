@@ -1,11 +1,16 @@
 import { Router } from 'express';
 import { requireAuth } from '../middleware/auth-guards';
 import { handleValidation } from '../middleware/handle-validation';
-import { createPostSchema, getPostByIdSchema } from '../schemas/post.schema';
+import {
+  createPostSchema,
+  getPostByIdSchema,
+  updatePostSchema,
+} from '../schemas/post.schema';
 import {
   createPost,
   getFeed,
   getPostById,
+  updatePost,
 } from '../controllers/post.controller';
 
 const postRouter = Router();
@@ -17,5 +22,7 @@ postRouter.post('/', handleValidation(createPostSchema), createPost);
 postRouter.get('/feed', getFeed);
 
 postRouter.get('/:postId', handleValidation(getPostByIdSchema), getPostById);
+
+postRouter.patch('/:postId', handleValidation(updatePostSchema), updatePost);
 
 export default postRouter;

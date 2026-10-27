@@ -3,7 +3,10 @@ import { describe } from 'vitest';
 import { createAuthenticatedAgent } from '../helpers/auth-helper';
 import { prisma } from '../../src/lib/prisma';
 import type TestAgent from 'supertest/lib/agent';
-import type { CreatePostInput } from '../../src/schemas/post.schema';
+import type {
+  CreatePostInput,
+  UpdatePostInput,
+} from '../../src/schemas/post.schema';
 import { postTestHelper } from '../helpers/post-helper';
 import { followTestHelper } from '../helpers/follow-helper';
 
@@ -154,5 +157,99 @@ describe('Chat Routes Integration Tests', () => {
       expect(Array.isArray(feed)).toBe(true);
       expect(feed.length).toBeLessThan(1);
     });
+  });
+
+  describe('PATCH /api/posts/:postId', () => {
+    test('should update post and return updated post', async () => {
+      const currentUserPost = await postTestHelper.createPost(currentUser.id);
+      const updateData: UpdatePostInput = {
+        title: 'new title',
+        content: 'new content',
+      };
+
+      const res = await agentA
+        .patch(`/api/posts/${currentUserPost.id}`)
+        .send(updateData);
+
+      const updatedPost = res.body.data.post;
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(updatedPost).toEqual(
+        expect.objectContaining({
+          id: currentUserPost.id,
+          title: updateData.title,
+          content: updateData.content,
+          author: expect.objectContaining({
+            id: currentUser.id,
+          }),
+          attachments: expect.any(Array),
+          comments: expect.any(Array),
+          _count: expect.objectContaining({
+            comments: expect.any(Number),
+            likes: expect.any(Number),
+          }),
+        }),
+      );
+    });
+  });
+
+  test('should allow partial update post', async () => {
+    const currentUserPost = await postTestHelper.createPost(currentUser.id);
+    const updateData: UpdatePostInput = {
+      title: 'new title',
+    };
+
+    const res = await agentA
+      .patch(`/api/posts/${currentUserPost.id}`)
+      .send(updateData);
+
+    const updatedPost = res.body.data.post;
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(updatedPost.title).toBe(updateData.title);
+    expect(updatedPost.content).toBe(currentUserPost.content);
+  });
+
+  test('should not allow empty update post', async () => {
+    const currentUserPost = await postTestHelper.createPost(currentUser.id);
+
+    const res = await agentA.patch(`/api/posts/${currentUserPost.id}`).send({});
+
+    console.log(res.body);
+    expect(res.status).toBe(400);
+    expect(res.body.success).toBe(false);
+    expect(res.body.errors[0].message).toMatch(/at least one field/i);
+  });
+
+  test('should return 404 when post does not exist', async () => {
+    const nonExistentId = '00000000-0000-0000-0000-000000000000';
+    const updateData: UpdatePostInput = {
+      title: 'new title',
+    };
+
+    const res = await agentA
+      .patch(`/api/posts/${nonExistentId}`)
+      .send(updateData);
+
+    expect(res.status).toBe(404);
+    expect(res.body.success).toBe(false);
+    expect(res.body.message).toMatch(/not found/i);
+  });
+
+  test('should not allow updating different users post', async () => {
+    const userCharliePost = await postTestHelper.createPost(userCharlie.id);
+    const updateData: UpdatePostInput = {
+      title: 'new title',
+    };
+
+    const res = await agentA
+      .patch(`/api/posts/${userCharliePost.id}`)
+      .send(updateData);
+
+    expect(res.status).toBe(403);
+    expect(res.body.success).toBe(false);
+    expect(res.body.message).toMatch(/not authorized/i);
   });
 });
