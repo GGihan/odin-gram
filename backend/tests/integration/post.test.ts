@@ -217,7 +217,6 @@ describe('Chat Routes Integration Tests', () => {
 
     const res = await agentA.patch(`/api/posts/${currentUserPost.id}`).send({});
 
-    console.log(res.body);
     expect(res.status).toBe(400);
     expect(res.body.success).toBe(false);
     expect(res.body.errors[0].message).toMatch(/at least one field/i);
@@ -247,6 +246,45 @@ describe('Chat Routes Integration Tests', () => {
     const res = await agentA
       .patch(`/api/posts/${userCharliePost.id}`)
       .send(updateData);
+
+    expect(res.status).toBe(403);
+    expect(res.body.success).toBe(false);
+    expect(res.body.message).toMatch(/not authorized/i);
+  });
+
+  describe('DELETE /api/posts/:postId', () => {
+    test('should delete post', async () => {
+      const currentUserPost = await postTestHelper.createPost(currentUser.id);
+
+      const res = await agentA.delete(`/api/posts/${currentUserPost.id}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      const deletedPost = await prisma.post.findUnique({
+        where: {
+          id: currentUserPost.id,
+        },
+      });
+
+      expect(deletedPost).toBeNull();
+    });
+
+    test('should return 404 when post does not exist', async () => {
+      const nonExistentId = '00000000-0000-0000-0000-000000000000';
+
+      const res = await agentA.delete(`/api/posts/${nonExistentId}`);
+
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toMatch(/not found/i);
+    });
+  });
+
+  test('should not allow deleting different users post', async () => {
+    const userCharliePost = await postTestHelper.createPost(userCharlie.id);
+
+    const res = await agentA.delete(`/api/posts/${userCharliePost.id}`);
 
     expect(res.status).toBe(403);
     expect(res.body.success).toBe(false);

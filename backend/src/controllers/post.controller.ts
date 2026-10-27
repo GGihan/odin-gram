@@ -1,6 +1,7 @@
 import type { RequestHandler } from 'express';
 import type {
   CreatePostInput,
+  DeletePostParams,
   GetPostByIdParams,
   UpdatePostInput,
   UpdatePostParams,
@@ -73,5 +74,17 @@ export const updatePost: RequestHandler = async (req, res) => {
     data: {
       post: updatedPost,
     },
+  });
+};
+
+export const deletePost: RequestHandler = async (req, res) => {
+  const userId = req.user!.id;
+  const { postId } = req.params as DeletePostParams;
+
+  await postService.deletePost(userId, postId);
+
+  res.json({
+    success: true,
+    message: 'Post deleted successfully',
   });
 };

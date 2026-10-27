@@ -88,4 +88,23 @@ export const postService = {
       select: postCardSelect,
     });
   },
+
+  async deletePost(userId: string, postId: string) {
+    const post = await prisma.post.findUnique({
+      where: { id: postId },
+      select: { authorId: true },
+    });
+
+    if (!post) {
+      throw new NotFoundError('Post not found');
+    }
+
+    if (post.authorId !== userId) {
+      throw new ForbiddenError('You are not authorized to delete this post');
+    }
+
+    await prisma.post.delete({
+      where: { id: postId },
+    });
+  },
 };

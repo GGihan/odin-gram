@@ -3,11 +3,13 @@ import { requireAuth } from '../middleware/auth-guards';
 import { handleValidation } from '../middleware/handle-validation';
 import {
   createPostSchema,
+  deletePostSchema,
   getPostByIdSchema,
   updatePostSchema,
 } from '../schemas/post.schema';
 import {
   createPost,
+  deletePost,
   getFeed,
   getPostById,
   updatePost,
@@ -24,5 +26,7 @@ postRouter.get('/feed', getFeed);
 postRouter.get('/:postId', handleValidation(getPostByIdSchema), getPostById);
 
 postRouter.patch('/:postId', handleValidation(updatePostSchema), updatePost);
+
+postRouter.delete('/:postId', handleValidation(deletePostSchema), deletePost);
 
 export default postRouter;
