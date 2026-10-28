@@ -19,7 +19,7 @@ export const postTestHelper = {
     return await prisma.post.create({
       data: {
         ...postData,
-        author: { connect: { id: authorId } },
+        authorId,
       },
     });
   },

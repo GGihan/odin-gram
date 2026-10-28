@@ -10,7 +10,7 @@ import type {
 import { postTestHelper } from '../helpers/post-helper';
 import { followTestHelper } from '../helpers/follow-helper';
 
-describe('Chat Routes Integration Tests', () => {
+describe('Post Routes Integration Tests', () => {
   let agentA: TestAgent;
   let agentB: TestAgent;
   let agentC: TestAgent;

@@ -14,6 +14,7 @@ import {
   getPostById,
   updatePost,
 } from '../controllers/post.controller';
+import commentRouter from './comment.router';
 
 const postRouter = Router();
 
@@ -28,5 +29,7 @@ postRouter.get('/:postId', handleValidation(getPostByIdSchema), getPostById);
 postRouter.patch('/:postId', handleValidation(updatePostSchema), updatePost);
 
 postRouter.delete('/:postId', handleValidation(deletePostSchema), deletePost);
+
+postRouter.use('/:postId/comments', commentRouter);
 
 export default postRouter;

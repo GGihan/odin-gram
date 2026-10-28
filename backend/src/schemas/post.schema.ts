@@ -41,8 +41,8 @@ export const updatePostSchema = {
     }),
 };
 
-export type UpdatePostInput = z.infer<typeof updatePostSchema.body>;
 export type UpdatePostParams = z.infer<typeof updatePostSchema.params>;
+export type UpdatePostInput = z.infer<typeof updatePostSchema.body>;
 
 export const deletePostSchema = {
   params: uuidSchema('postId'),
