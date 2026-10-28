@@ -3,9 +3,13 @@ import { afterAll, afterEach, beforeEach, expect, test, vitest } from 'vitest';
 import { describe } from 'vitest';
 import { createAuthenticatedAgent } from '../helpers/auth-helper';
 import { prisma } from '../../src/lib/prisma';
-import type { CreateCommentInput } from '../../src/schemas/comment.schema';
+import type {
+  CreateCommentInput,
+  UpdateCommentInput,
+} from '../../src/schemas/comment.schema';
 import { postTestHelper } from '../helpers/post-helper';
 import type { Post } from '../../generated/prisma/client';
+import { commentTestHelper } from '../helpers/comment-helper';
 
 describe('Chat Routes Integration Tests', () => {
   let agentA: TestAgent;
@@ -88,5 +92,189 @@ describe('Chat Routes Integration Tests', () => {
       expect(res.body.success).toBe(false);
       expect(res.body.message).toMatch(/not found/i);
     });
+  });
+
+  describe('GET /api/posts/:postId/comments', () => {
+    test('should return comments for specified postId', async () => {
+      const olderDate = new Date(Date.now() - 60_000);
+      const firstComment = await commentTestHelper.createComment(
+        currentUser.id,
+        currentUserPost.id,
+        {
+          createdAt: olderDate,
+        },
+      );
+      const secondComment = await commentTestHelper.createComment(
+        currentUser.id,
+        currentUserPost.id,
+      );
+
+      const res = await agentA.get(`/api/posts/${currentUserPost.id}/comments`);
+
+      const comments = res.body.data.comments;
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(Array.isArray(comments)).toBe(true);
+
+      const firstDate = new Date(comments[0].createdAt).getTime();
+      const secondDate = new Date(comments[1].createdAt).getTime();
+      expect(firstDate).toBeGreaterThanOrEqual(secondDate);
+
+      expect(comments.length).toEqual(2);
+
+      expect(comments[0]).toEqual(
+        expect.objectContaining({
+          id: secondComment.id,
+          content: expect.any(String),
+          author: expect.objectContaining({
+            id: currentUser.id,
+          }),
+          _count: expect.objectContaining({
+            likes: expect.any(Number),
+          }),
+        }),
+      );
+    });
+
+    test('should return 404 when post does not exist', async () => {
+      const nonExistentId = '00000000-0000-0000-0000-000000000000';
+
+      const res = await agentA.get(`/api/posts/${nonExistentId}/comments`);
+
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toMatch(/not found/i);
+    });
+  });
+
+  describe('PATCH /api/comments/:commentId', () => {
+    test('should update comment and return updated comment', async () => {
+      const firstComment = await commentTestHelper.createComment(
+        currentUser.id,
+        currentUserPost.id,
+      );
+      const updateData: UpdateCommentInput = {
+        content: 'new content',
+      };
+
+      const res = await agentA
+        .patch(`/api/comments/${firstComment.id}`)
+        .send(updateData);
+
+      const comment = res.body.data.comment;
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(comment).toEqual(
+        expect.objectContaining({
+          id: firstComment.id,
+          content: updateData.content,
+          author: expect.objectContaining({
+            id: currentUser.id,
+          }),
+          _count: expect.objectContaining({
+            likes: expect.any(Number),
+          }),
+        }),
+      );
+    });
+
+    test('should not allow empty update comment', async () => {
+      const firstComment = await commentTestHelper.createComment(
+        currentUser.id,
+        currentUserPost.id,
+      );
+
+      const res = await agentA
+        .patch(`/api/comments/${firstComment.id}`)
+        .send({});
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toMatch(/validation/i);
+    });
+
+    test('should return 404 when comment does not exist', async () => {
+      const firstComment = await commentTestHelper.createComment(
+        currentUser.id,
+        currentUserPost.id,
+      );
+      const nonExistentId = '00000000-0000-0000-0000-000000000000';
+      const updateData: UpdateCommentInput = {
+        content: 'new content',
+      };
+
+      const res = await agentA
+        .patch(`/api/comments/${nonExistentId}`)
+        .send(updateData);
+
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toMatch(/not found/i);
+    });
+
+    test('should not allow updating different users comment', async () => {
+      const bobComment = await commentTestHelper.createComment(
+        userBob.id,
+        currentUserPost.id,
+      );
+      const updateData: UpdateCommentInput = {
+        content: 'new content',
+      };
+
+      const res = await agentA
+        .patch(`/api/comments/${bobComment.id}`)
+        .send(updateData);
+
+      expect(res.status).toBe(403);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toMatch(/not authorized/i);
+    });
+  });
+
+  describe('DELETE /api/comments/:commentId', () => {
+    test('should delete comment', async () => {
+      const firstComment = await commentTestHelper.createComment(
+        currentUser.id,
+        currentUserPost.id,
+      );
+
+      const res = await agentA.delete(`/api/comments/${firstComment.id}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      const deletedComment = await prisma.comment.findUnique({
+        where: {
+          id: firstComment.id,
+        },
+      });
+
+      expect(deletedComment).toBeNull();
+    });
+
+    test('should return 404 when comment does not exist', async () => {
+      const nonExistentId = '00000000-0000-0000-0000-000000000000';
+
+      const res = await agentA.delete(`/api/comments/${nonExistentId}`);
+
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toMatch(/not found/i);
+    });
+  });
+
+  test('should not allow deleting different users comment', async () => {
+    const bobComment = await commentTestHelper.createComment(
+      userBob.id,
+      currentUserPost.id,
+    );
+
+    const res = await agentA.delete(`/api/comments/${bobComment.id}`);
+
+    expect(res.status).toBe(403);
+    expect(res.body.success).toBe(false);
+    expect(res.body.message).toMatch(/not authorized/i);
   });
 });

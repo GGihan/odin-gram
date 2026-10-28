@@ -9,6 +9,7 @@ import authRouter from './routes/auth.router';
 import profileRouter from './routes/profile.router';
 import userRouter from './routes/user.router';
 import postRouter from './routes/post.router';
+import { commentRouter } from './routes/comment.router';
 
 const app = express();
 
@@ -35,6 +36,7 @@ app.use('/api/auth', authRouter);
 app.use('/api/users', userRouter);
 app.use('/api/profiles', profileRouter);
 app.use('/api/posts', postRouter);
+app.use('/api/comments', commentRouter);
 app.use('/api/test', testRouter);
 
 // All none existing paths here

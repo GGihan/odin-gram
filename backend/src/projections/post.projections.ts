@@ -1,11 +1,14 @@
 import type { Prisma } from '../../generated/prisma/client';
+import { commentCardSelect } from './comment.projections';
 
 const authorSelect = {
   id: true,
   profile: {
     select: {
+      id: true,
       displayName: true,
       avatarUrl: true,
+      userId: true,
     },
   },
 } as const satisfies Prisma.UserSelect;
@@ -16,6 +19,7 @@ const postBaseSelect = {
   content: true,
   createdAt: true,
   updatedAt: true,
+  authorId: true,
 } as const satisfies Prisma.PostSelect;
 
 export const postCardSelect = {
@@ -25,15 +29,7 @@ export const postCardSelect = {
   },
   attachments: true,
   comments: {
-    select: {
-      id: true,
-      content: true,
-      createdAt: true,
-      updatedAt: true,
-      author: {
-        select: authorSelect,
-      },
-    },
+    select: commentCardSelect,
     take: 5,
     orderBy: { createdAt: 'desc' },
   },

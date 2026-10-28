@@ -22,6 +22,11 @@ export type UserSummary = Prisma.UserGetPayload<{
 
 export const userPageSelect = {
   ...userSummarySelect,
+  posts: {
+    select: postCardSelect,
+    take: 10,
+    orderBy: { createdAt: 'desc' },
+  },
   _count: {
     select: {
       posts: true,
@@ -29,11 +34,6 @@ export const userPageSelect = {
       followers: true,
       following: true,
     },
-  },
-  posts: {
-    select: postCardSelect,
-    take: 10,
-    orderBy: { createdAt: 'desc' },
   },
 } as const satisfies Prisma.UserSelect;
 

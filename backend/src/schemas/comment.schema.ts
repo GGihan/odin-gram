@@ -18,14 +18,16 @@ export const createCommentSchema = {
 export type CreateCommentParams = z.infer<typeof createCommentSchema.params>;
 export type CreateCommentInput = z.infer<typeof createCommentSchema.body>;
 
-export const getCommentSchema = {
+export const getPostCommentsSchema = {
   params: uuidSchema('postId'),
 };
 
-export type GetCommentParams = z.infer<typeof getCommentSchema.params>;
+export type GetPostCommentsParams = z.infer<
+  typeof getPostCommentsSchema.params
+>;
 
 export const updateCommentSchema = {
-  params: uuidSchema('postId'),
+  params: uuidSchema('commentId'),
   body: z.object({
     content: contentField,
   }),
@@ -35,7 +37,7 @@ export type UpdateCommentParams = z.infer<typeof updateCommentSchema.params>;
 export type UpdateCommentInput = z.infer<typeof updateCommentSchema.body>;
 
 export const deleteCommentSchema = {
-  params: uuidSchema('postId').extend(uuidSchema('comentId').shape),
+  params: uuidSchema('commentId'),
 };
 
 export type DeleteCommentParams = z.infer<typeof deleteCommentSchema.params>;

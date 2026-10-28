@@ -2,6 +2,10 @@ import type { RequestHandler } from 'express';
 import type {
   CreateCommentInput,
   CreateCommentParams,
+  DeleteCommentParams,
+  GetPostCommentsParams,
+  UpdateCommentInput,
+  UpdateCommentParams,
 } from '../schemas/comment.schema';
 import { commentService } from '../services/comment.service';
 
@@ -17,5 +21,49 @@ export const createComment: RequestHandler = async (req, res) => {
     data: {
       comment,
     },
+  });
+};
+
+export const getPostComments: RequestHandler = async (req, res) => {
+  const { postId } = req.params as GetPostCommentsParams;
+
+  const comments = await commentService.getPostComments(postId);
+
+  res.json({
+    success: true,
+    data: {
+      comments,
+    },
+  });
+};
+
+export const updateComment: RequestHandler = async (req, res) => {
+  const userId = req.user!.id;
+  const { commentId } = req.params as UpdateCommentParams;
+  const updateData = req.body as UpdateCommentInput;
+
+  const updatedComment = await commentService.updateComment(
+    userId,
+    commentId,
+    updateData,
+  );
+
+  res.json({
+    success: true,
+    data: {
+      comment: updatedComment,
+    },
+  });
+};
+
+export const deleteComment: RequestHandler = async (req, res) => {
+  const userId = req.user!.id;
+  const { commentId } = req.params as DeleteCommentParams;
+
+  await commentService.deleteComment(userId, commentId);
+
+  res.json({
+    success: true,
+    message: 'Comment deleted successfully',
   });
 };

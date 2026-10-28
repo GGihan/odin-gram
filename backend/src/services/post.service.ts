@@ -5,12 +5,13 @@ import type { CreatePostInput, UpdatePostInput } from '../schemas/post.schema';
 import { followService } from './follow.service';
 
 export const postService = {
-  async createPost(userId: string, data: CreatePostInput) {
+  async createPost(userId: string, data: CreatePostInput): Promise<PostCard> {
     const newPost = await prisma.post.create({
       data: {
         ...data,
         authorId: userId,
       },
+      select: postCardSelect,
     });
 
     return newPost;

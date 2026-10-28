@@ -1,17 +1,43 @@
 import { Router } from 'express';
 import { handleValidation } from '../middleware/handle-validation';
-import { createCommentSchema } from '../schemas/comment.schema';
-import { createComment } from '../controllers/comment.controller';
+import {
+  createCommentSchema,
+  deleteCommentSchema,
+  getPostCommentsSchema,
+  updateCommentSchema,
+} from '../schemas/comment.schema';
+import {
+  createComment,
+  deleteComment,
+  getPostComments,
+  updateComment,
+} from '../controllers/comment.controller';
 
 // mergeParams: true allows access to req.params.postId from parent router
-const commentRouter = Router({ mergeParams: true });
+export const postCommentRouter = Router({ mergeParams: true });
 
-commentRouter.post('/', handleValidation(createCommentSchema), createComment);
+postCommentRouter.post(
+  '/',
+  handleValidation(createCommentSchema),
+  createComment,
+);
 
-// commentRouter.delete(
-//   '/:commentId',
-//   handleValidation(deleteCommentSchema),
-//   deleteComment,
-// );
+postCommentRouter.get(
+  '/',
+  handleValidation(getPostCommentsSchema),
+  getPostComments,
+);
 
-export default commentRouter;
+export const commentRouter = Router();
+
+commentRouter.patch(
+  '/:commentId',
+  handleValidation(updateCommentSchema),
+  updateComment,
+);
+
+commentRouter.delete(
+  '/:commentId',
+  handleValidation(deleteCommentSchema),
+  deleteComment,
+);
