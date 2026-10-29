@@ -120,7 +120,7 @@ describe('Post Routes Integration Tests', () => {
       const currentUserPost = await postTestHelper.createPost(currentUser.id, {
         createdAt: olderDate,
       });
-      const testFollowingPost = await postTestHelper.createPost(userBob.id);
+      const testFollowedPost = await postTestHelper.createPost(userBob.id);
       const userCharliePost = await postTestHelper.createPost(userCharlie.id);
 
       await followTestHelper.createFollow(
@@ -139,7 +139,7 @@ describe('Post Routes Integration Tests', () => {
 
       const feedPostIds = feed.map((p: { id: string }) => p.id);
       expect(feedPostIds).toContain(currentUserPost.id);
-      expect(feedPostIds).toContain(testFollowingPost.id);
+      expect(feedPostIds).toContain(testFollowedPost.id);
 
       expect(feedPostIds).not.toContain(userCharliePost.id);
       const firstDate = new Date(feed[0].createdAt).getTime();

@@ -93,11 +93,6 @@ describe('User Routes Integration Tests', () => {
         expect.objectContaining({
           id: userAlice.id,
           profile: expect.any(Object),
-          _count: expect.objectContaining({
-            posts: expect.any(Number),
-            followers: expect.any(Number),
-            following: expect.any(Number),
-          }),
           posts: expect.any(Array),
         }),
       );
@@ -105,8 +100,8 @@ describe('User Routes Integration Tests', () => {
       expect(res.body.data.user._count).toEqual({
         posts: expect.any(Number),
         comments: expect.any(Number),
-        followers: expect.any(Number),
-        following: expect.any(Number),
+        outgoingFollows: expect.any(Number),
+        incomingFollows: expect.any(Number),
       });
 
       const posts = res.body.data.user.posts;

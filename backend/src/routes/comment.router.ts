@@ -12,6 +12,7 @@ import {
   getPostComments,
   updateComment,
 } from '../controllers/comment.controller';
+import { requireAuth } from '../middleware/auth-guards';
 
 // mergeParams: true allows access to req.params.postId from parent router
 export const postCommentRouter = Router({ mergeParams: true });
@@ -29,6 +30,8 @@ postCommentRouter.get(
 );
 
 export const commentRouter = Router();
+
+commentRouter.use(requireAuth);
 
 commentRouter.patch(
   '/:commentId',

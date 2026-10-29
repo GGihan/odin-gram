@@ -31,8 +31,8 @@ export const userPageSelect = {
     select: {
       posts: true,
       comments: true,
-      followers: true,
-      following: true,
+      outgoingFollows: true,
+      incomingFollows: true,
     },
   },
 } as const satisfies Prisma.UserSelect;

@@ -18,13 +18,13 @@ export const postService = {
   },
 
   async getFeed(userId: string): Promise<PostCard[]> {
-    const followingUserIds = await followService.getFollowingUserIds(userId);
-    followingUserIds.push(userId);
+    const followedUserIds = await followService.getFollowedUserIds(userId);
+    followedUserIds.push(userId);
 
     const feedPosts = await prisma.post.findMany({
       where: {
         authorId: {
-          in: followingUserIds,
+          in: followedUserIds,
         },
       },
       select: postCardSelect,

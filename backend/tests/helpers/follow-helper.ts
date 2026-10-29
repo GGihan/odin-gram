@@ -10,8 +10,8 @@ export const followTestHelper = {
     return await prisma.follow.create({
       data: {
         status,
-        followerId: userId,
-        followingId: targetId,
+        sourceId: userId,
+        targetId,
       },
     });
   },

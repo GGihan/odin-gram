@@ -2,18 +2,18 @@ import { RequestStatus } from '../../generated/prisma/enums';
 import { prisma } from '../lib/prisma';
 
 export const followService = {
-  async getFollowingUserIds(
+  async getFollowedUserIds(
     userId: string,
     status: RequestStatus = RequestStatus.ACCEPTED,
   ) {
     const follows = await prisma.follow.findMany({
       where: {
-        followerId: userId,
+        sourceId: userId,
         status,
       },
-      select: { followingId: true },
+      select: { targetId: true },
     });
 
-    return follows.map((f) => f.followingId);
+    return follows.map((f) => f.targetId);
   },
 };
