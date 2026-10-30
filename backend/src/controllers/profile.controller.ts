@@ -1,10 +1,13 @@
 import type { UpdateProfileInput } from '../schemas/profile.schema';
 import { profileService } from '../services/profile.service';
 import type { RequestHandler } from 'express';
+import type { TypedHandler } from '../types/express';
 
-export const updateProfile: RequestHandler = async (req, res) => {
+export const updateProfile: TypedHandler<{
+  reqBody: UpdateProfileInput;
+}> = async (req, res) => {
   const userId = req.user!.id;
-  const updateData = req.body as UpdateProfileInput;
+  const updateData = req.body;
 
   const updatedProfile = await profileService.updateProfile(userId, updateData);
 

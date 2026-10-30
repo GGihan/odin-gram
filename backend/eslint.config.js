@@ -51,6 +51,24 @@ export default defineConfig([
     },
   },
 
+  // Type-checked rules ONLY for TypeScript files (inside src)
+  // Needed for @typescript async await checks
+  {
+    files: ['src/**/*.{ts,mts,cts}'], // or ['**/*.{ts,mts,cts}']
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      // Explicitly enable the async safety rules
+      '@typescript-eslint/no-floating-promises': 'error',
+      '@typescript-eslint/no-misused-promises': 'error',
+      '@typescript-eslint/await-thenable': 'error',
+    },
+  },
+
   // Prettier Config (MUST BE ABSOLUTE LAST)
   eslintConfigPrettier,
 ]);
