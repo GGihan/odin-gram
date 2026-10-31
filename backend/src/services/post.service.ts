@@ -1,7 +1,13 @@
 import { ForbiddenError, NotFoundError } from '../errors/app.error';
+import { paginate } from '../helpers/pagination-helpers';
 import { prisma } from '../lib/prisma';
 import { postCardSelect, type PostCard } from '../projections/post.projections';
-import type { CreatePostInput, UpdatePostInput } from '../schemas/post.schema';
+import type {
+  CreatePostInput,
+  GetFeedQuery,
+  UpdatePostInput,
+} from '../schemas/post.schema';
+import type { PaginatedResult } from '../types/express';
 import { followService } from './follow.service';
 
 export const postService = {
@@ -17,21 +23,44 @@ export const postService = {
     return newPost;
   },
 
-  async getFeed(userId: string): Promise<PostCard[]> {
+  async getFeed(
+    userId: string,
+    query: GetFeedQuery,
+  ): Promise<PaginatedResult<PostCard>> {
+    const { limit, cursor } = query;
     const followedUserIds = await followService.getFollowedUserIds(userId);
     followedUserIds.push(userId);
 
-    const feedPosts = await prisma.post.findMany({
+    const result = await prisma.post.findMany({
       where: {
         authorId: {
           in: followedUserIds,
         },
       },
       select: postCardSelect,
-      orderBy: { createdAt: 'desc' },
+      take: limit + 1,
+      skip: cursor ? 1 : 0,
+      cursor: cursor
+        ? {
+            id: cursor,
+          }
+        : undefined,
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     });
 
-    return feedPosts;
+    const { items, hasMore, nextCursor } = paginate({
+      result,
+      limit,
+      cursorKey: 'id',
+    });
+
+    return {
+      items,
+      pagination: {
+        hasMore,
+        nextCursor,
+      },
+    };
   },
 
   async getPostById(postId: string): Promise<PostCard> {

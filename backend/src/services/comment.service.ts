@@ -1,4 +1,5 @@
 import { ForbiddenError, NotFoundError } from '../errors/app.error';
+import { paginate } from '../helpers/pagination-helpers';
 import { prisma } from '../lib/prisma';
 import {
   commentCardSelect,
@@ -6,8 +7,10 @@ import {
 } from '../projections/comment.projections';
 import type {
   CreateCommentInput,
+  GetPostCommentsQuery,
   UpdateCommentInput,
 } from '../schemas/comment.schema';
+import type { PaginatedResult } from '../types/express';
 
 export const commentService = {
   async createComment(
@@ -36,7 +39,12 @@ export const commentService = {
     return newComment;
   },
 
-  async getPostComments(postId: string): Promise<CommentCard[]> {
+  async getPostComments(
+    postId: string,
+    query: GetPostCommentsQuery,
+  ): Promise<PaginatedResult<CommentCard>> {
+    const { limit, cursor } = query;
+
     const post = await prisma.post.findUnique({
       where: { id: postId },
       select: { id: true },
@@ -46,15 +54,34 @@ export const commentService = {
       throw new NotFoundError('Post not found');
     }
 
-    const comments = await prisma.comment.findMany({
+    const result = await prisma.comment.findMany({
       where: {
         postId,
       },
       select: commentCardSelect,
-      orderBy: { createdAt: 'desc' },
+      take: limit + 1,
+      skip: cursor ? 1 : 0,
+      cursor: cursor
+        ? {
+            id: cursor,
+          }
+        : undefined,
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     });
 
-    return comments;
+    const { items, hasMore, nextCursor } = paginate({
+      result,
+      limit,
+      cursorKey: 'id',
+    });
+
+    return {
+      items,
+      pagination: {
+        hasMore,
+        nextCursor,
+      },
+    };
   },
 
   async updateComment(

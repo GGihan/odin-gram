@@ -1,6 +1,6 @@
 import z from 'zod';
 import { VMSG } from '../constants/error-messages';
-import { uuidSchema } from './common.schema';
+import { cursorPaginationSchema, uuidSchema } from './common.schema';
 
 export const titleField = z
   .string(VMSG.INVALID_TYPE('title', 'string'))
@@ -22,6 +22,12 @@ export const createPostSchema = {
 };
 
 export type CreatePostInput = z.infer<typeof createPostSchema.body>;
+
+export const getFeedSchema = {
+  query: cursorPaginationSchema,
+};
+
+export type GetFeedQuery = z.infer<typeof getFeedSchema.query>;
 
 export const getPostByIdSchema = {
   params: uuidSchema('postId'),

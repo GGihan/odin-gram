@@ -1,21 +1,19 @@
+import type { RequestHandler } from 'express';
 import type {
   CreateCommentInput,
   CreateCommentParams,
   DeleteCommentParams,
   GetPostCommentsParams,
+  GetPostCommentsQuery,
   UpdateCommentInput,
   UpdateCommentParams,
 } from '../schemas/comment.schema';
 import { commentService } from '../services/comment.service';
-import type { TypedHandler } from '../types/express';
 
-export const createComment: TypedHandler<{
-  params: CreateCommentParams;
-  reqBody: CreateCommentInput;
-}> = async (req, res) => {
+export const createComment: RequestHandler = async (req, res) => {
   const userId = req.user!.id;
-  const { postId } = req.params;
-  const data = req.body;
+  const { postId } = req.params as CreateCommentParams;
+  const data = req.body as CreateCommentInput;
 
   const comment = await commentService.createComment(userId, postId, data);
 
@@ -27,28 +25,28 @@ export const createComment: TypedHandler<{
   });
 };
 
-export const getPostComments: TypedHandler<{
-  params: GetPostCommentsParams;
-}> = async (req, res) => {
-  const { postId } = req.params;
+export const getPostComments: RequestHandler = async (req, res) => {
+  const { postId } = req.params as GetPostCommentsParams;
+  const query = req.query as unknown as GetPostCommentsQuery;
 
-  const comments = await commentService.getPostComments(postId);
+  const { items, pagination } = await commentService.getPostComments(
+    postId,
+    query,
+  );
 
   res.json({
     success: true,
     data: {
-      comments,
+      comments: items,
+      pagination,
     },
   });
 };
 
-export const updateComment: TypedHandler<{
-  params: UpdateCommentParams;
-  reqBody: UpdateCommentInput;
-}> = async (req, res) => {
+export const updateComment: RequestHandler = async (req, res) => {
   const userId = req.user!.id;
-  const { commentId } = req.params;
-  const updateData = req.body;
+  const { commentId } = req.params as UpdateCommentParams;
+  const updateData = req.body as UpdateCommentInput;
 
   const updatedComment = await commentService.updateComment(
     userId,
@@ -64,11 +62,9 @@ export const updateComment: TypedHandler<{
   });
 };
 
-export const deleteComment: TypedHandler<{
-  params: DeleteCommentParams;
-}> = async (req, res) => {
+export const deleteComment: RequestHandler = async (req, res) => {
   const userId = req.user!.id;
-  const { commentId } = req.params;
+  const { commentId } = req.params as DeleteCommentParams;
 
   await commentService.deleteComment(userId, commentId);
 

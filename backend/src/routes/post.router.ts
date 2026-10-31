@@ -4,6 +4,7 @@ import { handleValidation } from '../middleware/handle-validation';
 import {
   createPostSchema,
   deletePostSchema,
+  getFeedSchema,
   getPostByIdSchema,
   updatePostSchema,
 } from '../schemas/post.schema';
@@ -22,7 +23,7 @@ postRouter.use(requireAuth);
 
 postRouter.post('/', handleValidation(createPostSchema), createPost);
 
-postRouter.get('/feed', getFeed);
+postRouter.get('/feed', handleValidation(getFeedSchema), getFeed);
 
 postRouter.get('/:postId', handleValidation(getPostByIdSchema), getPostById);
 

@@ -2,19 +2,17 @@ import type { RequestHandler } from 'express';
 import type {
   CreatePostInput,
   DeletePostParams,
+  GetFeedQuery,
   GetPostByIdParams,
   UpdatePostInput,
   UpdatePostParams,
 } from '../schemas/post.schema';
 import { postService } from '../services/post.service';
 import type { GetUserPostsParams } from '../schemas/user.schema';
-import type { TypedHandler } from '../types/express';
 
-export const createPost: TypedHandler<{
-  reqBody: CreatePostInput;
-}> = async (req, res) => {
+export const createPost: RequestHandler = async (req, res) => {
   const userId = req.user!.id;
-  const data = req.body;
+  const data = req.body as CreatePostInput;
 
   const post = await postService.createPost(userId, data);
 
@@ -28,21 +26,21 @@ export const createPost: TypedHandler<{
 
 export const getFeed: RequestHandler = async (req, res) => {
   const userId = req.user!.id;
+  const query = req.query as unknown as GetFeedQuery;
 
-  const feedPosts = await postService.getFeed(userId);
+  const { items, pagination } = await postService.getFeed(userId, query);
 
   res.json({
     success: true,
     data: {
-      posts: feedPosts,
+      posts: items,
+      pagination,
     },
   });
 };
 
-export const getPostById: TypedHandler<{
-  params: GetPostByIdParams;
-}> = async (req, res) => {
-  const { postId: targetPostId } = req.params;
+export const getPostById: RequestHandler = async (req, res) => {
+  const { postId: targetPostId } = req.params as GetPostByIdParams;
 
   const targetPost = await postService.getPostById(targetPostId);
 
@@ -54,10 +52,8 @@ export const getPostById: TypedHandler<{
   });
 };
 
-export const getUserPosts: TypedHandler<{
-  params: GetUserPostsParams;
-}> = async (req, res) => {
-  const { userId: targetUserId } = req.params;
+export const getUserPosts: RequestHandler = async (req, res) => {
+  const { userId: targetUserId } = req.params as GetUserPostsParams;
 
   const posts = await postService.getUserPosts(targetUserId);
 
@@ -69,13 +65,10 @@ export const getUserPosts: TypedHandler<{
   });
 };
 
-export const updatePost: TypedHandler<{
-  params: UpdatePostParams;
-  reqBody: UpdatePostInput;
-}> = async (req, res) => {
+export const updatePost: RequestHandler = async (req, res) => {
   const userId = req.user!.id;
-  const { postId } = req.params;
-  const updateData = req.body;
+  const { postId } = req.params as UpdatePostParams;
+  const updateData = req.body as UpdatePostInput;
 
   const updatedPost = await postService.updatePost(userId, postId, updateData);
 
@@ -87,11 +80,9 @@ export const updatePost: TypedHandler<{
   });
 };
 
-export const deletePost: TypedHandler<{
-  params: DeletePostParams;
-}> = async (req, res) => {
+export const deletePost: RequestHandler = async (req, res) => {
   const userId = req.user!.id;
-  const { postId } = req.params;
+  const { postId } = req.params as DeletePostParams;
 
   await postService.deletePost(userId, postId);
 

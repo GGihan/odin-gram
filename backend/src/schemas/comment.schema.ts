@@ -1,6 +1,6 @@
 import z from 'zod';
 import { VMSG } from '../constants/error-messages';
-import { uuidSchema } from './common.schema';
+import { cursorPaginationSchema, uuidSchema } from './common.schema';
 
 export const contentField = z
   .string(VMSG.INVALID_TYPE('content', 'string'))
@@ -20,11 +20,13 @@ export type CreateCommentInput = z.infer<typeof createCommentSchema.body>;
 
 export const getPostCommentsSchema = {
   params: uuidSchema('postId'),
+  query: cursorPaginationSchema,
 };
 
 export type GetPostCommentsParams = z.infer<
   typeof getPostCommentsSchema.params
 >;
+export type GetPostCommentsQuery = z.infer<typeof getPostCommentsSchema.query>;
 
 export const updateCommentSchema = {
   params: uuidSchema('commentId'),
