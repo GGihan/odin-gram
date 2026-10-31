@@ -130,6 +130,8 @@ model Follow {
   @@id([sourceId, targetId])
   @@index([sourceId, status])
   @@index([targetId, status])
+  @@index([targetId, createdAt])
+  @@index([sourceId, createdAt])
 }
 
 enum RequestStatus {
