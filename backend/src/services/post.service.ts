@@ -7,6 +7,7 @@ import type {
   GetFeedQuery,
   UpdatePostInput,
 } from '../schemas/post.schema';
+import type { GetUserPostsQuery } from '../schemas/user.schema';
 import type { PaginatedResult } from '../types/express';
 import { followService } from './follow.service';
 
@@ -78,18 +79,40 @@ export const postService = {
     return post;
   },
 
-  async getUserPosts(userId: string) {
-    const posts = await prisma.post.findMany({
+  async getUserPosts(
+    userId: string,
+    query: GetUserPostsQuery,
+  ): Promise<PaginatedResult<PostCard>> {
+    const { limit, cursor } = query;
+
+    const result = await prisma.post.findMany({
       where: {
         authorId: userId,
       },
       select: postCardSelect,
-      orderBy: {
-        createdAt: 'desc',
-      },
+      take: limit + 1,
+      skip: cursor ? 1 : 0,
+      cursor: cursor
+        ? {
+            id: cursor,
+          }
+        : undefined,
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     });
 
-    return posts;
+    const { items, hasMore, nextCursor } = paginate({
+      result,
+      limit,
+      cursorKey: 'id',
+    });
+
+    return {
+      items,
+      pagination: {
+        hasMore,
+        nextCursor,
+      },
+    };
   },
 
   async updatePost(userId: string, postId: string, data: UpdatePostInput) {

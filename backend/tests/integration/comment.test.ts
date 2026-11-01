@@ -137,6 +137,46 @@ describe('Chat Routes Integration Tests', () => {
       );
     });
 
+    test('should paginate comments correctly across pages', async () => {
+      const now = Date.now();
+      const c1 = await commentTestHelper.createComment(
+        currentUser.id,
+        currentUserPost.id,
+        {
+          createdAt: new Date(now - 20_000),
+        },
+      );
+      const c2 = await commentTestHelper.createComment(
+        currentUser.id,
+        currentUserPost.id,
+        {
+          createdAt: new Date(now - 10_000),
+        },
+      );
+
+      const page1 = await agentA.get(
+        `/api/posts/${currentUserPost.id}/comments?limit=1`,
+      );
+      expect(page1.status).toBe(200);
+      expect(page1.body.data.comments).toHaveLength(1);
+      expect(page1.body.data.comments[0].id).toBe(c2.id);
+      expect(page1.body.data.pagination).toEqual({
+        hasMore: true,
+        nextCursor: c2.id,
+      });
+
+      const page2 = await agentA.get(
+        `/api/posts/${currentUserPost.id}/comments?limit=1&cursor=${page1.body.data.pagination.nextCursor}`,
+      );
+      expect(page2.status).toBe(200);
+      expect(page2.body.data.comments).toHaveLength(1);
+      expect(page2.body.data.comments[0].id).toBe(c1.id);
+      expect(page2.body.data.pagination).toEqual({
+        hasMore: false,
+        nextCursor: null,
+      });
+    });
+
     test('should return 404 when post does not exist', async () => {
       const nonExistentId = '00000000-0000-0000-0000-000000000000';
 

@@ -147,6 +147,44 @@ describe('Post Routes Integration Tests', () => {
       expect(firstDate).toBeGreaterThanOrEqual(secondDate);
     });
 
+    test('should paginate feed posts correctly across pages', async () => {
+      await followTestHelper.createFollow(
+        currentUser.id,
+        userBob.id,
+        'ACCEPTED',
+      );
+
+      const now = Date.now();
+      const olderPost = await postTestHelper.createPost(currentUser.id, {
+        createdAt: new Date(now - 20_000),
+      });
+      const newerFollowedPost = await postTestHelper.createPost(userBob.id, {
+        createdAt: new Date(now - 10_000),
+      });
+
+      const page1 = await agentA.get('/api/posts/feed?limit=1');
+      expect(page1.status).toBe(200);
+      expect(page1.body.success).toBe(true);
+      expect(page1.body.data.posts).toHaveLength(1);
+      expect(page1.body.data.posts[0].id).toBe(newerFollowedPost.id);
+      expect(page1.body.data.pagination).toEqual({
+        hasMore: true,
+        nextCursor: newerFollowedPost.id,
+      });
+
+      const page2 = await agentA.get(
+        `/api/posts/feed?limit=1&cursor=${page1.body.data.pagination.nextCursor}`,
+      );
+      expect(page2.status).toBe(200);
+      expect(page2.body.success).toBe(true);
+      expect(page2.body.data.posts).toHaveLength(1);
+      expect(page2.body.data.posts[0].id).toBe(olderPost.id);
+      expect(page2.body.data.pagination).toEqual({
+        hasMore: false,
+        nextCursor: null,
+      });
+    });
+
     test('should return empty posts array when posts do not exist', async () => {
       const res = await agentA.get(`/api/posts/feed`);
 

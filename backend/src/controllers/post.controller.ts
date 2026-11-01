@@ -8,7 +8,10 @@ import type {
   UpdatePostParams,
 } from '../schemas/post.schema';
 import { postService } from '../services/post.service';
-import type { GetUserPostsParams } from '../schemas/user.schema';
+import type {
+  GetUserPostsParams,
+  GetUserPostsQuery,
+} from '../schemas/user.schema';
 
 export const createPost: RequestHandler = async (req, res) => {
   const userId = req.user!.id;
@@ -54,13 +57,18 @@ export const getPostById: RequestHandler = async (req, res) => {
 
 export const getUserPosts: RequestHandler = async (req, res) => {
   const { userId: targetUserId } = req.params as GetUserPostsParams;
+  const query = req.query as unknown as GetUserPostsQuery;
 
-  const posts = await postService.getUserPosts(targetUserId);
+  const { items, pagination } = await postService.getUserPosts(
+    targetUserId,
+    query,
+  );
 
   res.json({
     success: true,
     data: {
-      posts,
+      posts: items,
+      pagination,
     },
   });
 };

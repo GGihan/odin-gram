@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { requireAuth } from '../middleware/auth-guards';
 import { handleValidation } from '../middleware/handle-validation';
 import {
+  getFollowersSchema,
+  getFollowingSchema,
   getUserPostsSchema,
   getUserSchema,
   searchUserSchema,
@@ -22,5 +24,17 @@ userRouter.get(
   handleValidation(getUserPostsSchema),
   getUserPosts,
 );
+
+// userRouter.get(
+//   '/:userId/followers',
+//   handleValidation(getFollowersSchema),
+//   getFollowers,
+// );
+
+// userRouter.get(
+//   '/:userId/following',
+//   handleValidation(getFollowingSchema),
+//   getFollowing,
+// );
 
 export default userRouter;
