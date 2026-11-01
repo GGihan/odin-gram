@@ -10,6 +10,7 @@ import profileRouter from './routes/profile.router';
 import userRouter from './routes/user.router';
 import postRouter from './routes/post.router';
 import { commentRouter } from './routes/comment.router';
+import followRouter from './routes/follow.router';
 
 const app = express();
 
@@ -37,6 +38,7 @@ app.use('/api/users', userRouter);
 app.use('/api/profiles', profileRouter);
 app.use('/api/posts', postRouter);
 app.use('/api/comments', commentRouter);
+app.use('/api/follows', followRouter);
 app.use('/api/test', testRouter);
 
 // All none existing paths here

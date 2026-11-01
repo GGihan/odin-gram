@@ -8,6 +8,8 @@ import type TestAgent from 'supertest/lib/agent';
 import { expect } from 'vitest';
 import type { UserSummary } from '../../src/projections/user.projections';
 import { postTestHelper } from '../helpers/post-helper';
+import { followTestHelper } from '../helpers/follow-helper';
+import { RequestStatus } from '../../generated/prisma/enums';
 
 describe('User Routes Integration Tests', () => {
   afterAll(async () => {
@@ -219,6 +221,190 @@ describe('User Routes Integration Tests', () => {
       expect(page2.body.success).toBe(true);
       expect(page2.body.data.posts).toHaveLength(1);
       expect(page2.body.data.posts[0].id).toBe(olderPost.id);
+      expect(page2.body.data.pagination).toEqual({
+        hasMore: false,
+        nextCursor: null,
+      });
+    });
+  });
+
+  describe('GET /api/users/:userId/followers', () => {
+    test('should return accepted followers for the target user', async () => {
+      await followTestHelper.createFollow(
+        userAlice.id,
+        currentUser.id,
+        RequestStatus.ACCEPTED,
+      );
+      await followTestHelper.createFollow(
+        userBob.id,
+        currentUser.id,
+        RequestStatus.ACCEPTED,
+      );
+      await followTestHelper.createFollow(
+        userCharlie.id,
+        currentUser.id,
+        RequestStatus.PENDING,
+      );
+
+      const res = await agent.get(`/api/users/${currentUser.id}/followers`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      const followers = res.body.data.followers ?? res.body.data.items;
+      expect(Array.isArray(followers)).toBe(true);
+      expect(followers).toHaveLength(2);
+
+      const followerIds = followers.map(
+        (f: { sourceId?: string; source?: { id: string } }) =>
+          f.sourceId ?? f.source?.id,
+      );
+      expect(followerIds).toContain(userAlice.id);
+      expect(followerIds).toContain(userBob.id);
+      expect(followerIds).not.toContain(userCharlie.id);
+    });
+
+    test('should return empty list when user has no followers', async () => {
+      const res = await agent.get(`/api/users/${currentUser.id}/followers`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      const followers = res.body.data.followers ?? res.body.data.items;
+      expect(followers).toHaveLength(0);
+    });
+
+    test('should paginate followers correctly across pages', async () => {
+      await followTestHelper.createFollow(
+        userAlice.id,
+        currentUser.id,
+        RequestStatus.ACCEPTED,
+      );
+      await followTestHelper.createFollow(
+        userBob.id,
+        currentUser.id,
+        RequestStatus.ACCEPTED,
+      );
+
+      const page1 = await agent.get(
+        `/api/users/${currentUser.id}/followers?limit=1`,
+      );
+
+      expect(page1.status).toBe(200);
+      expect(page1.body.success).toBe(true);
+
+      const page1Items = page1.body.data.followers ?? page1.body.data.items;
+      expect(page1Items).toHaveLength(1);
+      expect(page1.body.data.pagination).toEqual({
+        hasMore: true,
+        nextCursor: expect.any(String),
+      });
+
+      const nextCursor = page1.body.data.pagination.nextCursor;
+      const page2 = await agent.get(
+        `/api/users/${currentUser.id}/followers?limit=1&cursor=${nextCursor}`,
+      );
+
+      expect(page2.status).toBe(200);
+      expect(page2.body.success).toBe(true);
+
+      const page2Items = page2.body.data.followers ?? page2.body.data.items;
+      expect(page2Items).toHaveLength(1);
+      expect(page2Items[0].sourceId ?? page2Items[0].source?.id).not.toBe(
+        page1Items[0].sourceId ?? page1Items[0].source?.id,
+      );
+      expect(page2.body.data.pagination).toEqual({
+        hasMore: false,
+        nextCursor: null,
+      });
+    });
+  });
+
+  describe('GET /api/users/:userId/following', () => {
+    test('should return users that the target user is following', async () => {
+      await followTestHelper.createFollow(
+        currentUser.id,
+        userAlice.id,
+        RequestStatus.ACCEPTED,
+      );
+      await followTestHelper.createFollow(
+        currentUser.id,
+        userBob.id,
+        RequestStatus.ACCEPTED,
+      );
+      await followTestHelper.createFollow(
+        currentUser.id,
+        userCharlie.id,
+        RequestStatus.PENDING,
+      );
+
+      const res = await agent.get(`/api/users/${currentUser.id}/following`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      const following = res.body.data.following ?? res.body.data.items;
+      expect(Array.isArray(following)).toBe(true);
+      expect(following).toHaveLength(2);
+
+      const targetIds = following.map(
+        (f: { targetId?: string; target?: { id: string } }) =>
+          f.targetId ?? f.target?.id,
+      );
+      expect(targetIds).toContain(userAlice.id);
+      expect(targetIds).toContain(userBob.id);
+      expect(targetIds).not.toContain(userCharlie.id);
+    });
+
+    test('should return empty list when user follows no one', async () => {
+      const res = await agent.get(`/api/users/${currentUser.id}/following`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      const following = res.body.data.following ?? res.body.data.items;
+      expect(following).toHaveLength(0);
+    });
+
+    test('should paginate following correctly across pages', async () => {
+      await followTestHelper.createFollow(
+        currentUser.id,
+        userAlice.id,
+        RequestStatus.ACCEPTED,
+      );
+      await followTestHelper.createFollow(
+        currentUser.id,
+        userBob.id,
+        RequestStatus.ACCEPTED,
+      );
+
+      const page1 = await agent.get(
+        `/api/users/${currentUser.id}/following?limit=1`,
+      );
+
+      expect(page1.status).toBe(200);
+      expect(page1.body.success).toBe(true);
+
+      const page1Items = page1.body.data.following ?? page1.body.data.items;
+      expect(page1Items).toHaveLength(1);
+      expect(page1.body.data.pagination).toEqual({
+        hasMore: true,
+        nextCursor: expect.any(String),
+      });
+
+      const nextCursor = page1.body.data.pagination.nextCursor;
+      const page2 = await agent.get(
+        `/api/users/${currentUser.id}/following?limit=1&cursor=${nextCursor}`,
+      );
+
+      expect(page2.status).toBe(200);
+      expect(page2.body.success).toBe(true);
+
+      const page2Items = page2.body.data.following ?? page2.body.data.items;
+      expect(page2Items).toHaveLength(1);
+      expect(page2Items[0].targetId ?? page2Items[0].target?.id).not.toBe(
+        page1Items[0].targetId ?? page1Items[0].target?.id,
+      );
       expect(page2.body.data.pagination).toEqual({
         hasMore: false,
         nextCursor: null,

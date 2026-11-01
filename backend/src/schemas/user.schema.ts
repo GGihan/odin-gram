@@ -33,12 +33,16 @@ export type GetUserPostsQuery = z.infer<typeof getUserPostsSchema.query>;
 
 export const getFollowersSchema = {
   params: uuidSchema('userId'),
+  query: cursorPaginationSchema,
 };
 
 export type GetFollowersParams = z.infer<typeof getFollowersSchema.params>;
+export type GetFollowersQuery = z.infer<typeof getFollowersSchema.query>;
 
 export const getFollowingSchema = {
   params: uuidSchema('userId'),
+  query: cursorPaginationSchema,
 };
 
 export type GetFollowingParams = z.infer<typeof getFollowingSchema.params>;
+export type GetFollowingQuery = z.infer<typeof getFollowingSchema.query>;

@@ -10,6 +10,7 @@ import {
 } from '../schemas/user.schema';
 import { getUser, searchUser } from '../controllers/user.controller';
 import { getUserPosts } from '../controllers/post.controller';
+import { getFollowers, getFollowing } from '../controllers/user.controller';
 
 const userRouter = Router();
 
@@ -25,16 +26,16 @@ userRouter.get(
   getUserPosts,
 );
 
-// userRouter.get(
-//   '/:userId/followers',
-//   handleValidation(getFollowersSchema),
-//   getFollowers,
-// );
+userRouter.get(
+  '/:userId/followers',
+  handleValidation(getFollowersSchema),
+  getFollowers,
+);
 
-// userRouter.get(
-//   '/:userId/following',
-//   handleValidation(getFollowingSchema),
-//   getFollowing,
-// );
+userRouter.get(
+  '/:userId/following',
+  handleValidation(getFollowingSchema),
+  getFollowing,
+);
 
 export default userRouter;

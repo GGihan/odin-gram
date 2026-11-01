@@ -1,0 +1,103 @@
+import type {
+  AcceptFollowRequestParams,
+  CancelFollowRequestParams,
+  CreateFollowRequestInput,
+  DeclineFollowRequestParams,
+  GetIncomingFollowRequestsQuery,
+  RemoveFollowerParams,
+  RemoveFollowParams,
+} from '../schemas/follow.schema';
+import { followService } from '../services/follow.service';
+import type { RequestHandler } from 'express';
+
+export const createFollowRequest: RequestHandler = async (req, res) => {
+  const userId = req.user!.id;
+  const { targetId } = req.body as CreateFollowRequestInput;
+
+  const follow = await followService.createFollowRequest(userId, targetId);
+
+  res.status(201).json({
+    success: true,
+    data: { follow },
+  });
+};
+
+export const getIncomingFollowRequests: RequestHandler = async (req, res) => {
+  const userId = req.user!.id;
+  const query = req.query as unknown as GetIncomingFollowRequestsQuery;
+
+  const { items, pagination } = await followService.getIncomingFollowRequests(
+    userId,
+    query,
+  );
+
+  res.json({
+    success: true,
+    data: {
+      followers: items,
+      pagination,
+    },
+  });
+};
+
+export const cancelFollowRequest: RequestHandler = async (req, res) => {
+  const userId = req.user!.id;
+  const { targetId } = req.params as CancelFollowRequestParams;
+
+  await followService.cancelFollowRequest(userId, targetId);
+
+  res.json({
+    success: true,
+    message: 'Follow request canceled successfully',
+  });
+};
+
+export const acceptFollowRequest: RequestHandler = async (req, res) => {
+  const userId = req.user!.id;
+  const { sourceId } = req.params as AcceptFollowRequestParams;
+
+  const follow = await followService.acceptFollowRequest(sourceId, userId);
+
+  res.json({
+    success: true,
+    data: {
+      follow,
+    },
+  });
+};
+
+export const declineFollowRequest: RequestHandler = async (req, res) => {
+  const userId = req.user!.id;
+  const { sourceId } = req.params as DeclineFollowRequestParams;
+
+  await followService.declineFollowRequest(sourceId, userId);
+
+  res.json({
+    success: true,
+    message: 'Follow request declined successfully',
+  });
+};
+
+export const removeFollower: RequestHandler = async (req, res) => {
+  const userId = req.user!.id;
+  const { sourceId } = req.params as RemoveFollowerParams;
+
+  await followService.removeFollower(sourceId, userId);
+
+  res.json({
+    success: true,
+    message: 'Follower removed successfully',
+  });
+};
+
+export const removeFollow: RequestHandler = async (req, res) => {
+  const userId = req.user!.id;
+  const { targetId } = req.params as RemoveFollowParams;
+
+  await followService.removeFollow(userId, targetId);
+
+  res.json({
+    success: true,
+    message: 'Follow removed successfully',
+  });
+};

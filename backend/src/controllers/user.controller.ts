@@ -1,6 +1,14 @@
 import type { RequestHandler } from 'express';
-import type { GetUserParams, SearchUserQuery } from '../schemas/user.schema';
+import type {
+  GetFollowersParams,
+  GetFollowersQuery,
+  GetFollowingParams,
+  GetFollowingQuery,
+  GetUserParams,
+  SearchUserQuery,
+} from '../schemas/user.schema';
 import { userService } from '../services/user.service';
+import { followService } from '../services/follow.service';
 
 export const searchUser: RequestHandler = async (req, res) => {
   const query = req.query as unknown as SearchUserQuery;
@@ -35,6 +43,42 @@ export const getUser: RequestHandler = async (req, res) => {
     success: true,
     data: {
       user: targetUser,
+    },
+  });
+};
+
+export const getFollowers: RequestHandler = async (req, res) => {
+  const { userId: targetUserId } = req.params as GetFollowersParams;
+  const query = req.query as unknown as GetFollowersQuery;
+
+  const { items, pagination } = await followService.getFollowers(
+    targetUserId,
+    query,
+  );
+
+  return res.json({
+    success: true,
+    data: {
+      followers: items,
+      pagination,
+    },
+  });
+};
+
+export const getFollowing: RequestHandler = async (req, res) => {
+  const { userId: targetUserId } = req.params as GetFollowingParams;
+  const query = req.query as unknown as GetFollowingQuery;
+
+  const { items, pagination } = await followService.getFollowing(
+    targetUserId,
+    query,
+  );
+
+  return res.json({
+    success: true,
+    data: {
+      following: items,
+      pagination,
     },
   });
 };

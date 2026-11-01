@@ -1,12 +1,26 @@
 import { RequestStatus } from '../../generated/prisma/enums';
+import { assertNotSelf } from '../helpers/guard-helpers';
+import { paginate } from '../helpers/pagination-helpers';
 import { prisma } from '../lib/prisma';
+import {
+  followerRecordSelect,
+  followingRecordSelect,
+  type FollowerRecord,
+  type FollowingRecord,
+} from '../projections/follow.projection';
+import type { GetIncomingFollowRequestsQuery } from '../schemas/follow.schema';
+import type {
+  GetFollowersQuery,
+  GetFollowingQuery,
+} from '../schemas/user.schema';
+import type { PaginatedResult } from '../types/express';
 
 export const followService = {
   async getFollowedUserIds(
     userId: string,
     status: RequestStatus = RequestStatus.ACCEPTED,
   ) {
-    const follows = await prisma.follow.findMany({
+    const followed = await prisma.follow.findMany({
       where: {
         sourceId: userId,
         status,
@@ -14,6 +28,216 @@ export const followService = {
       select: { targetId: true },
     });
 
-    return follows.map((f) => f.targetId);
+    return followed.map((f) => f.targetId);
+  },
+
+  async createFollowRequest(
+    sourceId: string,
+    targetId: string,
+  ): Promise<FollowingRecord> {
+    assertNotSelf(sourceId, targetId, 'follow');
+
+    const follow = await prisma.follow.create({
+      data: {
+        sourceId,
+        targetId,
+        status: 'PENDING',
+      },
+      select: followingRecordSelect,
+    });
+
+    return follow;
+  },
+
+  async getIncomingFollowRequests(
+    userId: string,
+    query: GetIncomingFollowRequestsQuery,
+  ): Promise<PaginatedResult<FollowerRecord>> {
+    const { limit, cursor } = query;
+
+    const result = await prisma.follow.findMany({
+      where: {
+        targetId: userId,
+        status: RequestStatus.PENDING,
+      },
+      select: followerRecordSelect,
+      take: limit + 1,
+      skip: cursor ? 1 : 0,
+      cursor: cursor
+        ? {
+            sourceId_targetId: {
+              sourceId: cursor,
+              targetId: userId,
+            },
+          }
+        : undefined,
+      orderBy: [{ createdAt: 'desc' }, { sourceId: 'desc' }],
+    });
+
+    const { items, hasMore, nextCursor } = paginate({
+      result,
+      limit,
+      cursorKey: 'sourceId',
+    });
+
+    return {
+      items,
+      pagination: {
+        hasMore,
+        nextCursor,
+      },
+    };
+  },
+
+  async cancelFollowRequest(sourceId: string, targetId: string): Promise<void> {
+    await prisma.follow.delete({
+      where: {
+        sourceId_targetId: {
+          sourceId,
+          targetId,
+        },
+        status: RequestStatus.PENDING,
+      },
+    });
+  },
+
+  async acceptFollowRequest(
+    sourceId: string,
+    targetId: string,
+  ): Promise<FollowerRecord> {
+    const follow = await prisma.follow.update({
+      where: {
+        sourceId_targetId: {
+          sourceId,
+          targetId,
+        },
+        status: RequestStatus.PENDING,
+      },
+      data: {
+        status: RequestStatus.ACCEPTED,
+      },
+      select: followerRecordSelect,
+    });
+
+    return follow;
+  },
+
+  async declineFollowRequest(
+    sourceId: string,
+    targetId: string,
+  ): Promise<void> {
+    await prisma.follow.delete({
+      where: {
+        sourceId_targetId: {
+          sourceId,
+          targetId,
+        },
+        status: RequestStatus.PENDING,
+      },
+    });
+  },
+
+  async removeFollower(sourceId: string, targetId: string): Promise<void> {
+    await prisma.follow.delete({
+      where: {
+        sourceId_targetId: {
+          sourceId,
+          targetId,
+        },
+        status: RequestStatus.ACCEPTED,
+      },
+    });
+  },
+
+  async removeFollow(sourceId: string, targetId: string): Promise<void> {
+    await prisma.follow.delete({
+      where: {
+        sourceId_targetId: {
+          sourceId,
+          targetId,
+        },
+        status: RequestStatus.ACCEPTED,
+      },
+    });
+  },
+
+  async getFollowers(
+    targetId: string,
+    query: GetFollowersQuery,
+  ): Promise<PaginatedResult<FollowerRecord>> {
+    const { limit, cursor } = query;
+
+    const result = await prisma.follow.findMany({
+      where: {
+        targetId,
+        status: RequestStatus.ACCEPTED,
+      },
+      select: followerRecordSelect,
+      take: limit + 1,
+      skip: cursor ? 1 : 0,
+      cursor: cursor
+        ? {
+            sourceId_targetId: {
+              sourceId: cursor,
+              targetId,
+            },
+          }
+        : undefined,
+      orderBy: [{ createdAt: 'desc' }, { sourceId: 'desc' }],
+    });
+
+    const { items, hasMore, nextCursor } = paginate({
+      result,
+      limit,
+      cursorKey: 'sourceId',
+    });
+
+    return {
+      items,
+      pagination: {
+        hasMore,
+        nextCursor,
+      },
+    };
+  },
+
+  async getFollowing(
+    sourceId: string,
+    query: GetFollowingQuery,
+  ): Promise<PaginatedResult<FollowerRecord>> {
+    const { limit, cursor } = query;
+
+    const result = await prisma.follow.findMany({
+      where: {
+        sourceId,
+        status: RequestStatus.ACCEPTED,
+      },
+      select: followerRecordSelect,
+      take: limit + 1,
+      skip: cursor ? 1 : 0,
+      cursor: cursor
+        ? {
+            sourceId_targetId: {
+              sourceId,
+              targetId: cursor,
+            },
+          }
+        : undefined,
+      orderBy: [{ createdAt: 'desc' }, { targetId: 'desc' }],
+    });
+
+    const { items, hasMore, nextCursor } = paginate({
+      result,
+      limit,
+      cursorKey: 'targetId',
+    });
+
+    return {
+      items,
+      pagination: {
+        hasMore,
+        nextCursor,
+      },
+    };
   },
 };

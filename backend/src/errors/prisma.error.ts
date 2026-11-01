@@ -17,8 +17,8 @@ export function handlePrismaError(err: unknown): AppError | null {
     case 'P2002':
       return new ConflictError('A record with this value already exists');
     case 'P2003':
-      return new BadRequestError('Invalid foreign key reference');
+      return new BadRequestError('Referenced resource does not exist');
     default:
-      return new AppError('Database operation failed');
+      return new AppError('Internal database error');
   }
 }
