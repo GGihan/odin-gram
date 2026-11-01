@@ -117,7 +117,7 @@ describe('User Routes Integration Tests', () => {
   });
 
   describe('GET /api/user/:userId', () => {
-    test('should return user with 10 recent posts with count', async () => {
+    test('should return user with count', async () => {
       const res = await agent.get(`/api/users/${userAlice.id}`);
 
       expect(res.status).toBe(200);
@@ -126,7 +126,6 @@ describe('User Routes Integration Tests', () => {
         expect.objectContaining({
           id: userAlice.id,
           profile: expect.any(Object),
-          posts: expect.any(Array),
         }),
       );
 
@@ -136,9 +135,6 @@ describe('User Routes Integration Tests', () => {
         outgoingFollows: expect.any(Number),
         incomingFollows: expect.any(Number),
       });
-
-      const posts = res.body.data.user.posts;
-      expect(posts.length).toBeLessThanOrEqual(10);
     });
 
     test('returns 404 when target user does not exist', async () => {

@@ -19,7 +19,7 @@ export const createPost: RequestHandler = async (req, res) => {
 
   const post = await postService.createPost(userId, data);
 
-  res.status(201).json({
+  return res.status(201).json({
     success: true,
     data: {
       post,
@@ -33,7 +33,7 @@ export const getFeed: RequestHandler = async (req, res) => {
 
   const { items, pagination } = await postService.getFeed(userId, query);
 
-  res.json({
+  return res.json({
     success: true,
     data: {
       posts: items,
@@ -47,7 +47,7 @@ export const getPostById: RequestHandler = async (req, res) => {
 
   const targetPost = await postService.getPostById(targetPostId);
 
-  res.json({
+  return res.json({
     success: true,
     data: {
       post: targetPost,
@@ -64,7 +64,7 @@ export const getUserPosts: RequestHandler = async (req, res) => {
     query,
   );
 
-  res.json({
+  return res.json({
     success: true,
     data: {
       posts: items,
@@ -80,7 +80,7 @@ export const updatePost: RequestHandler = async (req, res) => {
 
   const updatedPost = await postService.updatePost(userId, postId, updateData);
 
-  res.json({
+  return res.json({
     success: true,
     data: {
       post: updatedPost,
@@ -94,7 +94,7 @@ export const deletePost: RequestHandler = async (req, res) => {
 
   await postService.deletePost(userId, postId);
 
-  res.json({
+  return res.json({
     success: true,
     message: 'Post deleted successfully',
   });

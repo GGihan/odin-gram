@@ -8,7 +8,7 @@ export const updateProfile: RequestHandler = async (req, res) => {
 
   const updatedProfile = await profileService.updateProfile(userId, updateData);
 
-  res.json({
+  return res.json({
     success: true,
     data: {
       profile: updatedProfile,
@@ -25,7 +25,7 @@ export const updateUserAvatar: RequestHandler = async (req, res) => {
     fileBuffer,
   );
 
-  res.json({
+  return res.json({
     success: true,
     data: {
       profile: updatedProfile,

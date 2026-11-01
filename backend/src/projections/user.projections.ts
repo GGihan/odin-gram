@@ -1,5 +1,4 @@
 import { Prisma } from '../../generated/prisma/client';
-import { postCardSelect } from './post.projections';
 
 /**
  * Define the selection object.
@@ -22,11 +21,6 @@ export type UserSummary = Prisma.UserGetPayload<{
 
 export const userPageSelect = {
   ...userSummarySelect,
-  posts: {
-    select: postCardSelect,
-    take: 10,
-    orderBy: { createdAt: 'desc' },
-  },
   _count: {
     select: {
       posts: true,

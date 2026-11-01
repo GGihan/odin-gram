@@ -8,7 +8,7 @@ export const registerUser: RequestHandler = async (req, res) => {
 
   const user = await authService.createUser(username, password);
 
-  res.status(201).json({
+  return res.status(201).json({
     success: true,
     message: 'Registration complete.',
     data: {

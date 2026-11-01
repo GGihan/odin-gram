@@ -16,7 +16,7 @@ export const createFollowRequest: RequestHandler = async (req, res) => {
 
   const follow = await followService.createFollowRequest(userId, targetId);
 
-  res.status(201).json({
+  return res.status(201).json({
     success: true,
     data: { follow },
   });
@@ -31,7 +31,7 @@ export const getIncomingFollowRequests: RequestHandler = async (req, res) => {
     query,
   );
 
-  res.json({
+  return res.json({
     success: true,
     data: {
       followers: items,
@@ -46,7 +46,7 @@ export const cancelFollowRequest: RequestHandler = async (req, res) => {
 
   await followService.cancelFollowRequest(userId, targetId);
 
-  res.json({
+  return res.json({
     success: true,
     message: 'Follow request canceled successfully',
   });
@@ -58,7 +58,7 @@ export const acceptFollowRequest: RequestHandler = async (req, res) => {
 
   const follow = await followService.acceptFollowRequest(sourceId, userId);
 
-  res.json({
+  return res.json({
     success: true,
     data: {
       follow,
@@ -72,7 +72,7 @@ export const declineFollowRequest: RequestHandler = async (req, res) => {
 
   await followService.declineFollowRequest(sourceId, userId);
 
-  res.json({
+  return res.json({
     success: true,
     message: 'Follow request declined successfully',
   });
@@ -84,7 +84,7 @@ export const removeFollower: RequestHandler = async (req, res) => {
 
   await followService.removeFollower(sourceId, userId);
 
-  res.json({
+  return res.json({
     success: true,
     message: 'Follower removed successfully',
   });
@@ -96,7 +96,7 @@ export const removeFollow: RequestHandler = async (req, res) => {
 
   await followService.removeFollow(userId, targetId);
 
-  res.json({
+  return res.json({
     success: true,
     message: 'Follow removed successfully',
   });

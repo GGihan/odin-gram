@@ -34,7 +34,7 @@ export const getPostComments: RequestHandler = async (req, res) => {
     query,
   );
 
-  res.json({
+  return res.json({
     success: true,
     data: {
       comments: items,
@@ -54,7 +54,7 @@ export const updateComment: RequestHandler = async (req, res) => {
     updateData,
   );
 
-  res.json({
+  return res.json({
     success: true,
     data: {
       comment: updatedComment,
@@ -68,7 +68,7 @@ export const deleteComment: RequestHandler = async (req, res) => {
 
   await commentService.deleteComment(userId, commentId);
 
-  res.json({
+  return res.json({
     success: true,
     message: 'Comment deleted successfully',
   });
