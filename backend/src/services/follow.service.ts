@@ -1,6 +1,6 @@
 import { RequestStatus } from '../../generated/prisma/enums';
 import { assertNotSelf } from '../helpers/guard-helpers';
-import { paginate } from '../helpers/pagination-helpers';
+import { paginate, type PaginatedResult } from '../helpers/pagination-helpers';
 import { prisma } from '../lib/prisma';
 import {
   followerRecordSelect,
@@ -13,7 +13,6 @@ import type {
   GetFollowersQuery,
   GetFollowingQuery,
 } from '../schemas/user.schema';
-import type { PaginatedResult } from '../types/express';
 
 export const followService = {
   async getFollowedUserIds(

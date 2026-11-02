@@ -6,9 +6,8 @@ import {
 } from '../projections/user.projections';
 import { prisma } from '../lib/prisma';
 import { NotFoundError } from '../errors/app.error';
-import type { PaginatedResult } from '../types/express';
 import type { SearchUserQuery } from '../schemas/user.schema';
-import { paginate } from '../helpers/pagination-helpers';
+import { paginate, type PaginatedResult } from '../helpers/pagination-helpers';
 
 export const userService = {
   async searchUser(

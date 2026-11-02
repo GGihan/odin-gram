@@ -1,5 +1,5 @@
 import { ForbiddenError, NotFoundError } from '../errors/app.error';
-import { paginate } from '../helpers/pagination-helpers';
+import { paginate, type PaginatedResult } from '../helpers/pagination-helpers';
 import { prisma } from '../lib/prisma';
 import {
   commentCardSelect,
@@ -10,7 +10,6 @@ import type {
   GetPostCommentsQuery,
   UpdateCommentInput,
 } from '../schemas/comment.schema';
-import type { PaginatedResult } from '../types/express';
 
 export const commentService = {
   async createComment(

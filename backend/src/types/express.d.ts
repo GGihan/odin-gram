@@ -12,11 +12,3 @@ declare global {
     interface User extends SessionUser {}
   }
 }
-
-export interface PaginatedResult<T> {
-  items: T[];
-  pagination: {
-    hasMore: boolean;
-    nextCursor: string | null;
-  };
-}

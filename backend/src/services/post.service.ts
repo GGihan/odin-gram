@@ -1,5 +1,5 @@
 import { ForbiddenError, NotFoundError } from '../errors/app.error';
-import { paginate } from '../helpers/pagination-helpers';
+import { paginate, type PaginatedResult } from '../helpers/pagination-helpers';
 import { prisma } from '../lib/prisma';
 import { postCardSelect, type PostCard } from '../projections/post.projections';
 import type {
@@ -8,7 +8,6 @@ import type {
   UpdatePostInput,
 } from '../schemas/post.schema';
 import type { GetUserPostsQuery } from '../schemas/user.schema';
-import type { PaginatedResult } from '../types/express';
 import { followService } from './follow.service';
 
 export const postService = {
