@@ -55,10 +55,10 @@ describe('Post Routes Integration Tests', () => {
 
       const res = await agentA.post('/api/posts').send(postData);
 
-      const post = res.body.data.post;
-
       expect(res.status).toBe(201);
       expect(res.body.success).toBe(true);
+
+      const post = res.body.data;
       expect(post.title).toBe(postData.title);
       expect(post.content).toBe(postData.content);
       expect(post.authorId).toBe(currentUser.id);
@@ -79,10 +79,10 @@ describe('Post Routes Integration Tests', () => {
 
       const res = await agentA.get(`/api/posts/${testPost.id}`);
 
-      const targetPost = res.body.data.post;
-
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
+
+      const targetPost = res.body.data;
       expect(targetPost).toEqual(
         expect.objectContaining({
           id: testPost.id,
@@ -131,10 +131,10 @@ describe('Post Routes Integration Tests', () => {
 
       const res = await agentA.get(`/api/posts/feed`);
 
-      const feed = res.body.data.posts;
-
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
+
+      const feed = res.body.data;
       expect(Array.isArray(feed)).toBe(true);
 
       const feedPostIds = feed.map((p: { id: string }) => p.id);
@@ -165,21 +165,21 @@ describe('Post Routes Integration Tests', () => {
       const page1 = await agentA.get('/api/posts/feed?limit=1');
       expect(page1.status).toBe(200);
       expect(page1.body.success).toBe(true);
-      expect(page1.body.data.posts).toHaveLength(1);
-      expect(page1.body.data.posts[0].id).toBe(newerFollowedPost.id);
-      expect(page1.body.data.pagination).toEqual({
+      expect(page1.body.data).toHaveLength(1);
+      expect(page1.body.data[0].id).toBe(newerFollowedPost.id);
+      expect(page1.body.pagination).toEqual({
         hasMore: true,
         nextCursor: newerFollowedPost.id,
       });
 
       const page2 = await agentA.get(
-        `/api/posts/feed?limit=1&cursor=${page1.body.data.pagination.nextCursor}`,
+        `/api/posts/feed?limit=1&cursor=${page1.body.pagination.nextCursor}`,
       );
       expect(page2.status).toBe(200);
       expect(page2.body.success).toBe(true);
-      expect(page2.body.data.posts).toHaveLength(1);
-      expect(page2.body.data.posts[0].id).toBe(olderPost.id);
-      expect(page2.body.data.pagination).toEqual({
+      expect(page2.body.data).toHaveLength(1);
+      expect(page2.body.data[0].id).toBe(olderPost.id);
+      expect(page2.body.pagination).toEqual({
         hasMore: false,
         nextCursor: null,
       });
@@ -188,12 +188,14 @@ describe('Post Routes Integration Tests', () => {
     test('should return empty posts array when posts do not exist', async () => {
       const res = await agentA.get(`/api/posts/feed`);
 
-      const feed = res.body.data.posts;
-
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
-      expect(Array.isArray(feed)).toBe(true);
-      expect(feed.length).toBeLessThan(1);
+      expect(Array.isArray(res.body.data)).toBe(true);
+      expect(res.body.data).toHaveLength(0);
+      expect(res.body.pagination).toEqual({
+        hasMore: false,
+        nextCursor: null,
+      });
     });
   });
 
@@ -209,10 +211,10 @@ describe('Post Routes Integration Tests', () => {
         .patch(`/api/posts/${currentUserPost.id}`)
         .send(updateData);
 
-      const updatedPost = res.body.data.post;
-
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
+
+      const updatedPost = res.body.data;
       expect(updatedPost).toEqual(
         expect.objectContaining({
           id: currentUserPost.id,
@@ -230,64 +232,66 @@ describe('Post Routes Integration Tests', () => {
         }),
       );
     });
-  });
 
-  test('should allow partial update post', async () => {
-    const currentUserPost = await postTestHelper.createPost(currentUser.id);
-    const updateData: UpdatePostInput = {
-      title: 'new title',
-    };
+    test('should allow partial update post', async () => {
+      const currentUserPost = await postTestHelper.createPost(currentUser.id);
+      const updateData: UpdatePostInput = {
+        title: 'new title',
+      };
 
-    const res = await agentA
-      .patch(`/api/posts/${currentUserPost.id}`)
-      .send(updateData);
+      const res = await agentA
+        .patch(`/api/posts/${currentUserPost.id}`)
+        .send(updateData);
 
-    const updatedPost = res.body.data.post;
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
 
-    expect(res.status).toBe(200);
-    expect(res.body.success).toBe(true);
-    expect(updatedPost.title).toBe(updateData.title);
-    expect(updatedPost.content).toBe(currentUserPost.content);
-  });
+      const updatedPost = res.body.data;
+      expect(updatedPost.title).toBe(updateData.title);
+      expect(updatedPost.content).toBe(currentUserPost.content);
+    });
 
-  test('should not allow empty update post', async () => {
-    const currentUserPost = await postTestHelper.createPost(currentUser.id);
+    test('should not allow empty update post', async () => {
+      const currentUserPost = await postTestHelper.createPost(currentUser.id);
 
-    const res = await agentA.patch(`/api/posts/${currentUserPost.id}`).send({});
+      const res = await agentA
+        .patch(`/api/posts/${currentUserPost.id}`)
+        .send({});
 
-    expect(res.status).toBe(400);
-    expect(res.body.success).toBe(false);
-    expect(res.body.errors[0].message).toMatch(/at least one field/i);
-  });
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+      expect(res.body.errors[0].message).toMatch(/at least one field/i);
+    });
 
-  test('should return 404 when post does not exist', async () => {
-    const nonExistentId = '00000000-0000-0000-0000-000000000000';
-    const updateData: UpdatePostInput = {
-      title: 'new title',
-    };
+    test('should return 404 when post does not exist', async () => {
+      const nonExistentId = '00000000-0000-0000-0000-000000000000';
+      const updateData: UpdatePostInput = {
+        title: 'new title',
+      };
 
-    const res = await agentA
-      .patch(`/api/posts/${nonExistentId}`)
-      .send(updateData);
+      const res = await agentA
+        .patch(`/api/posts/${nonExistentId}`)
+        .send(updateData);
 
-    expect(res.status).toBe(404);
-    expect(res.body.success).toBe(false);
-    expect(res.body.message).toMatch(/not found/i);
-  });
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toMatch(/not found/i);
+    });
 
-  test('should not allow updating different users post', async () => {
-    const userCharliePost = await postTestHelper.createPost(userCharlie.id);
-    const updateData: UpdatePostInput = {
-      title: 'new title',
-    };
+    test('should not allow updating different users post', async () => {
+      const userCharliePost = await postTestHelper.createPost(userCharlie.id);
+      const updateData: UpdatePostInput = {
+        title: 'new title',
+      };
 
-    const res = await agentA
-      .patch(`/api/posts/${userCharliePost.id}`)
-      .send(updateData);
+      const res = await agentA
+        .patch(`/api/posts/${userCharliePost.id}`)
+        .send(updateData);
 
-    expect(res.status).toBe(403);
-    expect(res.body.success).toBe(false);
-    expect(res.body.message).toMatch(/not authorized/i);
+      expect(res.status).toBe(403);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toMatch(/not authorized/i);
+    });
   });
 
   describe('DELETE /api/posts/:postId', () => {
@@ -317,15 +321,15 @@ describe('Post Routes Integration Tests', () => {
       expect(res.body.success).toBe(false);
       expect(res.body.message).toMatch(/not found/i);
     });
-  });
 
-  test('should not allow deleting different users post', async () => {
-    const userCharliePost = await postTestHelper.createPost(userCharlie.id);
+    test('should not allow deleting different users post', async () => {
+      const userCharliePost = await postTestHelper.createPost(userCharlie.id);
 
-    const res = await agentA.delete(`/api/posts/${userCharliePost.id}`);
+      const res = await agentA.delete(`/api/posts/${userCharliePost.id}`);
 
-    expect(res.status).toBe(403);
-    expect(res.body.success).toBe(false);
-    expect(res.body.message).toMatch(/not authorized/i);
+      expect(res.status).toBe(403);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toMatch(/not authorized/i);
+    });
   });
 });

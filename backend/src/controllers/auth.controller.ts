@@ -6,14 +6,12 @@ import type { RegisterUserInput } from '../schemas/auth.schema';
 export const registerUser: RequestHandler = async (req, res) => {
   const { username, password } = req.body as RegisterUserInput;
 
-  const user = await authService.createUser(username, password);
+  const { data } = await authService.createUser(username, password);
 
   return res.status(201).json({
     success: true,
     message: 'Registration complete.',
-    data: {
-      user,
-    },
+    data,
   });
 };
 
@@ -46,13 +44,11 @@ export const loginUser: RequestHandler = (req, res, next) => {
           success: true,
           message: 'Login successful.',
           data: {
-            user: {
-              id: user.id,
-              username: user.username,
-              createdAt: user.createdAt,
-              updatedAt: user.updatedAt,
-              profile: user.profile,
-            },
+            id: user.id,
+            username: user.username,
+            createdAt: user.createdAt,
+            updatedAt: user.updatedAt,
+            profile: user.profile,
           },
         });
       });
@@ -85,8 +81,6 @@ export const getMe: RequestHandler = (req, res) => {
   return res.json({
     success: true,
     message: 'Current user found.',
-    data: {
-      user: req.user || null,
-    },
+    data: req.user || null,
   });
 };

@@ -30,14 +30,6 @@ interface PaginatedData<T> {
   nextCursor: string | null;
 }
 
-export interface PaginatedResult<T> {
-  items: T[];
-  pagination: {
-    hasMore: boolean;
-    nextCursor: string | null;
-  };
-}
-
 /**
  * Slices the look-ahead record from a `limit + 1` query result, determines
  * whether more pages exist, and extracts the unique next cursor.

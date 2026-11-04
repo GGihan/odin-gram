@@ -46,27 +46,30 @@ describe('User Routes Integration Tests', () => {
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
-      expect(res.body.data.users).toHaveLength(1);
-      expect(res.body.data.users[0]).toEqual(
+
+      expect(Array.isArray(res.body.data)).toBe(true);
+      expect(res.body.data).toHaveLength(1);
+      expect(res.body.data[0]).toEqual(
         expect.objectContaining({
           id: userAlice.id,
           username: userAlice.username,
           createdAt: expect.any(String),
           profile: expect.objectContaining({
             displayName: userAlice.profile?.displayName,
+            avatarUrl: userAlice.profile?.avatarUrl,
             bio: userAlice.profile?.bio,
           }),
         }),
       );
-      expect(res.body.data.users[0]).not.toHaveProperty('password');
+      expect(res.body.data[0]).not.toHaveProperty('password');
     });
 
     test('should perform case-insensitive search', async () => {
       const res = await agent.get('/api/users?search=BOB');
 
       expect(res.status).toBe(200);
-      expect(res.body.data.users).toHaveLength(1);
-      expect(res.body.data.users[0].profile.displayName).toBe(
+      expect(res.body.data).toHaveLength(1);
+      expect(res.body.data[0].profile.displayName).toBe(
         userBob.profile?.displayName,
       );
     });
@@ -76,33 +79,38 @@ describe('User Routes Integration Tests', () => {
 
       expect(page1.status).toBe(200);
       expect(page1.body.success).toBe(true);
-      expect(page1.body.data.users).toHaveLength(1);
-      expect(page1.body.data.pagination).toEqual({
+      expect(page1.body.data).toHaveLength(1);
+      expect(page1.body.pagination).toEqual({
         hasMore: true,
         nextCursor: expect.any(String),
       });
 
-      const firstUser = page1.body.data.users[0];
-      const nextCursor = page1.body.data.pagination.nextCursor;
+      const firstUser = page1.body.data[0];
+      expect(page1.body.context?.users?.[firstUser.id]).toBeDefined();
 
+      const nextCursor = page1.body.pagination.nextCursor;
       const page2 = await agent.get(
         `/api/users?search=Dylan&limit=1&cursor=${nextCursor}`,
       );
+
       expect(page2.status).toBe(200);
       expect(page2.body.success).toBe(true);
-      expect(page2.body.data.users).toHaveLength(1);
-      expect(page2.body.data.users[0].id).not.toBe(firstUser.id);
-      expect(page2.body.data.pagination).toEqual({
+      expect(page2.body.data).toHaveLength(1);
+      expect(page2.body.data[0].id).not.toBe(firstUser.id);
+      expect(page2.body.pagination).toEqual({
         hasMore: false,
         nextCursor: null,
       });
+
+      const secondUser = page2.body.data[0];
+      expect(page2.body.context?.users?.[secondUser.id]).toBeDefined();
     });
 
     test('should exclude the current user from search results', async () => {
       const res = await agent.get('/api/users?search=Test');
 
       expect(res.status).toBe(200);
-      const foundCurrent = res.body.data.users.some(
+      const foundCurrent = res.body.data.some(
         (user: UserSummary) => user.id === currentUser.id,
       );
       expect(foundCurrent).toBe(false);
@@ -112,29 +120,77 @@ describe('User Routes Integration Tests', () => {
       const res = await agent.get('/api/users');
 
       expect(res.status).toBe(200);
-      expect(res.body.data.users).toHaveLength(0);
+      expect(res.body.data).toHaveLength(0);
+      expect(res.body.pagination).toEqual({
+        hasMore: false,
+        nextCursor: null,
+      });
+    });
+
+    test('should include viewer context alongside data', async () => {
+      const res = await agent.get('/api/users?search=ali');
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data).toHaveLength(1);
+
+      expect(res.body.data[0].id).toBe(userAlice.id);
+
+      expect(res.body.context).toBeDefined();
+      expect(res.body.context.users[userAlice.id]).toEqual(
+        expect.objectContaining({
+          isSelf: false,
+          isFollowing: false,
+          isFollowedBy: false,
+          hasPendingRequest: false,
+        }),
+      );
     });
   });
 
   describe('GET /api/user/:userId', () => {
-    test('should return user with count', async () => {
+    test('should return user directly under data', async () => {
       const res = await agent.get(`/api/users/${userAlice.id}`);
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
-      expect(res.body.data.user).toEqual(
+      expect(res.body.data).toEqual(
         expect.objectContaining({
           id: userAlice.id,
+          username: userAlice.username,
           profile: expect.any(Object),
         }),
       );
+      expect(res.body.data).not.toHaveProperty('user');
+    });
 
-      expect(res.body.data.user._count).toEqual({
-        posts: expect.any(Number),
-        comments: expect.any(Number),
-        outgoingFollows: expect.any(Number),
-        incomingFollows: expect.any(Number),
-      });
+    test('should return user with viewer context outside data and counts inside entity', async () => {
+      const res = await agent.get(`/api/users/${userAlice.id}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      expect(res.body.data).toEqual(
+        expect.objectContaining({
+          id: userAlice.id,
+          _count: expect.objectContaining({
+            posts: expect.any(Number),
+            comments: expect.any(Number),
+          }),
+        }),
+      );
+      expect(res.body.data).not.toHaveProperty('viewerContext');
+
+      expect(res.body.context).toBeDefined();
+      expect(res.body.context.users).toBeDefined();
+      expect(res.body.context.users[userAlice.id]).toEqual(
+        expect.objectContaining({
+          isSelf: false,
+          isFollowing: false,
+          isFollowedBy: false,
+          hasPendingRequest: false,
+        }),
+      );
     });
 
     test('returns 404 when target user does not exist', async () => {
@@ -151,9 +207,7 @@ describe('User Routes Integration Tests', () => {
       const olderDate = new Date(Date.now() - 60_000);
       const oldCurrentUserPost = await postTestHelper.createPost(
         currentUser.id,
-        {
-          createdAt: olderDate,
-        },
+        { createdAt: olderDate },
       );
       const newCurrentUserPost = await postTestHelper.createPost(
         currentUser.id,
@@ -162,17 +216,17 @@ describe('User Routes Integration Tests', () => {
 
       const res = await agent.get(`/api/users/${currentUser.id}/posts`);
 
-      const posts = res.body.data.posts;
-
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
+
+      const posts = res.body.data;
       expect(Array.isArray(posts)).toBe(true);
 
       const postIds = posts.map((p: { id: string }) => p.id);
       expect(postIds).toContain(oldCurrentUserPost.id);
       expect(postIds).toContain(newCurrentUserPost.id);
-
       expect(postIds).not.toContain(otherUserPost.id);
+
       const firstDate = new Date(posts[0].createdAt).getTime();
       const secondDate = new Date(posts[1].createdAt).getTime();
       expect(firstDate).toBeGreaterThanOrEqual(secondDate);
@@ -181,12 +235,10 @@ describe('User Routes Integration Tests', () => {
     test('should return empty posts array when posts do not exist', async () => {
       const res = await agent.get(`/api/users/${currentUser.id}/posts`);
 
-      const posts = res.body.data.posts;
-
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
-      expect(Array.isArray(posts)).toBe(true);
-      expect(posts.length).toBeLessThan(1);
+      expect(Array.isArray(res.body.data)).toBe(true);
+      expect(res.body.data).toHaveLength(0);
     });
 
     test('should paginate user posts correctly across pages', async () => {
@@ -203,21 +255,21 @@ describe('User Routes Integration Tests', () => {
       );
       expect(page1.status).toBe(200);
       expect(page1.body.success).toBe(true);
-      expect(page1.body.data.posts).toHaveLength(1);
-      expect(page1.body.data.posts[0].id).toBe(newerPost.id);
-      expect(page1.body.data.pagination).toEqual({
+      expect(page1.body.data).toHaveLength(1);
+      expect(page1.body.data[0].id).toBe(newerPost.id);
+      expect(page1.body.pagination).toEqual({
         hasMore: true,
         nextCursor: newerPost.id,
       });
 
       const page2 = await agent.get(
-        `/api/users/${currentUser.id}/posts?limit=1&cursor=${page1.body.data.pagination.nextCursor}`,
+        `/api/users/${currentUser.id}/posts?limit=1&cursor=${page1.body.pagination.nextCursor}`,
       );
       expect(page2.status).toBe(200);
       expect(page2.body.success).toBe(true);
-      expect(page2.body.data.posts).toHaveLength(1);
-      expect(page2.body.data.posts[0].id).toBe(olderPost.id);
-      expect(page2.body.data.pagination).toEqual({
+      expect(page2.body.data).toHaveLength(1);
+      expect(page2.body.data[0].id).toBe(olderPost.id);
+      expect(page2.body.pagination).toEqual({
         hasMore: false,
         nextCursor: null,
       });
@@ -247,7 +299,7 @@ describe('User Routes Integration Tests', () => {
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
 
-      const followers = res.body.data.followers ?? res.body.data.items;
+      const followers = res.body.data;
       expect(Array.isArray(followers)).toBe(true);
       expect(followers).toHaveLength(2);
 
@@ -265,9 +317,7 @@ describe('User Routes Integration Tests', () => {
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
-
-      const followers = res.body.data.followers ?? res.body.data.items;
-      expect(followers).toHaveLength(0);
+      expect(res.body.data).toHaveLength(0);
     });
 
     test('should paginate followers correctly across pages', async () => {
@@ -288,28 +338,24 @@ describe('User Routes Integration Tests', () => {
 
       expect(page1.status).toBe(200);
       expect(page1.body.success).toBe(true);
-
-      const page1Items = page1.body.data.followers ?? page1.body.data.items;
-      expect(page1Items).toHaveLength(1);
-      expect(page1.body.data.pagination).toEqual({
+      expect(page1.body.data).toHaveLength(1);
+      expect(page1.body.pagination).toEqual({
         hasMore: true,
         nextCursor: expect.any(String),
       });
 
-      const nextCursor = page1.body.data.pagination.nextCursor;
+      const nextCursor = page1.body.pagination.nextCursor;
       const page2 = await agent.get(
         `/api/users/${currentUser.id}/followers?limit=1&cursor=${nextCursor}`,
       );
 
       expect(page2.status).toBe(200);
       expect(page2.body.success).toBe(true);
-
-      const page2Items = page2.body.data.followers ?? page2.body.data.items;
-      expect(page2Items).toHaveLength(1);
-      expect(page2Items[0].sourceId ?? page2Items[0].source?.id).not.toBe(
-        page1Items[0].sourceId ?? page1Items[0].source?.id,
-      );
-      expect(page2.body.data.pagination).toEqual({
+      expect(page2.body.data).toHaveLength(1);
+      expect(
+        page2.body.data[0].sourceId ?? page2.body.data[0].source?.id,
+      ).not.toBe(page1.body.data[0].sourceId ?? page1.body.data[0].source?.id);
+      expect(page2.body.pagination).toEqual({
         hasMore: false,
         nextCursor: null,
       });
@@ -339,7 +385,7 @@ describe('User Routes Integration Tests', () => {
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
 
-      const following = res.body.data.following ?? res.body.data.items;
+      const following = res.body.data;
       expect(Array.isArray(following)).toBe(true);
       expect(following).toHaveLength(2);
 
@@ -357,9 +403,7 @@ describe('User Routes Integration Tests', () => {
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
-
-      const following = res.body.data.following ?? res.body.data.items;
-      expect(following).toHaveLength(0);
+      expect(res.body.data).toHaveLength(0);
     });
 
     test('should paginate following correctly across pages', async () => {
@@ -380,28 +424,24 @@ describe('User Routes Integration Tests', () => {
 
       expect(page1.status).toBe(200);
       expect(page1.body.success).toBe(true);
-
-      const page1Items = page1.body.data.following ?? page1.body.data.items;
-      expect(page1Items).toHaveLength(1);
-      expect(page1.body.data.pagination).toEqual({
+      expect(page1.body.data).toHaveLength(1);
+      expect(page1.body.pagination).toEqual({
         hasMore: true,
         nextCursor: expect.any(String),
       });
 
-      const nextCursor = page1.body.data.pagination.nextCursor;
+      const nextCursor = page1.body.pagination.nextCursor;
       const page2 = await agent.get(
         `/api/users/${currentUser.id}/following?limit=1&cursor=${nextCursor}`,
       );
 
       expect(page2.status).toBe(200);
       expect(page2.body.success).toBe(true);
-
-      const page2Items = page2.body.data.following ?? page2.body.data.items;
-      expect(page2Items).toHaveLength(1);
-      expect(page2Items[0].targetId ?? page2Items[0].target?.id).not.toBe(
-        page1Items[0].targetId ?? page1Items[0].target?.id,
-      );
-      expect(page2.body.data.pagination).toEqual({
+      expect(page2.body.data).toHaveLength(1);
+      expect(
+        page2.body.data[0].targetId ?? page2.body.data[0].target?.id,
+      ).not.toBe(page1.body.data[0].targetId ?? page1.body.data[0].target?.id);
+      expect(page2.body.pagination).toEqual({
         hasMore: false,
         nextCursor: null,
       });

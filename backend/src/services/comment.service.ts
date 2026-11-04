@@ -1,5 +1,5 @@
 import { ForbiddenError, NotFoundError } from '../errors/app.error';
-import { paginate, type PaginatedResult } from '../helpers/pagination-helpers';
+import { paginate } from '../helpers/pagination-helpers';
 import { prisma } from '../lib/prisma';
 import {
   commentCardSelect,
@@ -10,13 +10,14 @@ import type {
   GetPostCommentsQuery,
   UpdateCommentInput,
 } from '../schemas/comment.schema';
+import type { ServiceResult } from '../types/service.types';
 
 export const commentService = {
   async createComment(
     userId: string,
     postId: string,
     data: CreateCommentInput,
-  ): Promise<CommentCard> {
+  ): Promise<ServiceResult<CommentCard>> {
     const post = await prisma.post.findUnique({
       where: { id: postId },
       select: { id: true },
@@ -35,13 +36,13 @@ export const commentService = {
       select: commentCardSelect,
     });
 
-    return newComment;
+    return { data: newComment };
   },
 
   async getPostComments(
     postId: string,
     query: GetPostCommentsQuery,
-  ): Promise<PaginatedResult<CommentCard>> {
+  ): Promise<ServiceResult<CommentCard[]>> {
     const { limit, cursor } = query;
 
     const post = await prisma.post.findUnique({
@@ -75,7 +76,7 @@ export const commentService = {
     });
 
     return {
-      items,
+      data: items,
       pagination: {
         hasMore,
         nextCursor,
@@ -87,7 +88,7 @@ export const commentService = {
     userId: string,
     commentId: string,
     data: UpdateCommentInput,
-  ): Promise<CommentCard> {
+  ): Promise<ServiceResult<CommentCard>> {
     const comment = await prisma.comment.findUnique({
       where: { id: commentId },
       select: { authorId: true },
@@ -101,13 +102,15 @@ export const commentService = {
       throw new ForbiddenError('You are not authorized to edit this comment');
     }
 
-    return prisma.comment.update({
+    const updatedComment = await prisma.comment.update({
       where: {
         id: commentId,
       },
       data,
       select: commentCardSelect,
     });
+
+    return { data: updatedComment };
   },
 
   async deleteComment(userId: string, commentId: string) {

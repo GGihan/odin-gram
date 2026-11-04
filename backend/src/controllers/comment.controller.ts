@@ -15,13 +15,15 @@ export const createComment: RequestHandler = async (req, res) => {
   const { postId } = req.params as CreateCommentParams;
   const data = req.body as CreateCommentInput;
 
-  const comment = await commentService.createComment(userId, postId, data);
+  const { data: comment } = await commentService.createComment(
+    userId,
+    postId,
+    data,
+  );
 
   res.status(201).json({
     success: true,
-    data: {
-      comment,
-    },
+    data: comment,
   });
 };
 
@@ -29,17 +31,15 @@ export const getPostComments: RequestHandler = async (req, res) => {
   const { postId } = req.params as GetPostCommentsParams;
   const query = req.query as unknown as GetPostCommentsQuery;
 
-  const { items, pagination } = await commentService.getPostComments(
+  const { data, pagination } = await commentService.getPostComments(
     postId,
     query,
   );
 
   return res.json({
     success: true,
-    data: {
-      comments: items,
-      pagination,
-    },
+    data,
+    pagination,
   });
 };
 
@@ -48,7 +48,7 @@ export const updateComment: RequestHandler = async (req, res) => {
   const { commentId } = req.params as UpdateCommentParams;
   const updateData = req.body as UpdateCommentInput;
 
-  const updatedComment = await commentService.updateComment(
+  const { data } = await commentService.updateComment(
     userId,
     commentId,
     updateData,
@@ -56,9 +56,7 @@ export const updateComment: RequestHandler = async (req, res) => {
 
   return res.json({
     success: true,
-    data: {
-      comment: updatedComment,
-    },
+    data,
   });
 };
 

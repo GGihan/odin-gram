@@ -1,6 +1,6 @@
 import { RequestStatus } from '../../generated/prisma/enums';
 import { assertNotSelf } from '../helpers/guard-helpers';
-import { paginate, type PaginatedResult } from '../helpers/pagination-helpers';
+import { paginate } from '../helpers/pagination-helpers';
 import { prisma } from '../lib/prisma';
 import {
   followerRecordSelect,
@@ -13,6 +13,7 @@ import type {
   GetFollowersQuery,
   GetFollowingQuery,
 } from '../schemas/user.schema';
+import type { ServiceResult } from '../types/service.types';
 
 export const followService = {
   async getFollowedUserIds(
@@ -33,7 +34,7 @@ export const followService = {
   async createFollowRequest(
     sourceId: string,
     targetId: string,
-  ): Promise<FollowingRecord> {
+  ): Promise<ServiceResult<FollowingRecord>> {
     assertNotSelf(sourceId, targetId, 'follow');
 
     const follow = await prisma.follow.create({
@@ -45,13 +46,13 @@ export const followService = {
       select: followingRecordSelect,
     });
 
-    return follow;
+    return { data: follow };
   },
 
   async getIncomingFollowRequests(
     userId: string,
     query: GetIncomingFollowRequestsQuery,
-  ): Promise<PaginatedResult<FollowerRecord>> {
+  ): Promise<ServiceResult<FollowerRecord[]>> {
     const { limit, cursor } = query;
 
     const result = await prisma.follow.findMany({
@@ -80,7 +81,7 @@ export const followService = {
     });
 
     return {
-      items,
+      data: items,
       pagination: {
         hasMore,
         nextCursor,
@@ -103,7 +104,7 @@ export const followService = {
   async acceptFollowRequest(
     sourceId: string,
     targetId: string,
-  ): Promise<FollowerRecord> {
+  ): Promise<ServiceResult<FollowerRecord>> {
     const follow = await prisma.follow.update({
       where: {
         sourceId_targetId: {
@@ -118,7 +119,7 @@ export const followService = {
       select: followerRecordSelect,
     });
 
-    return follow;
+    return { data: follow };
   },
 
   async declineFollowRequest(
@@ -163,7 +164,7 @@ export const followService = {
   async getFollowers(
     targetId: string,
     query: GetFollowersQuery,
-  ): Promise<PaginatedResult<FollowerRecord>> {
+  ): Promise<ServiceResult<FollowerRecord[]>> {
     const { limit, cursor } = query;
 
     const result = await prisma.follow.findMany({
@@ -192,7 +193,7 @@ export const followService = {
     });
 
     return {
-      items,
+      data: items,
       pagination: {
         hasMore,
         nextCursor,
@@ -203,7 +204,7 @@ export const followService = {
   async getFollowing(
     sourceId: string,
     query: GetFollowingQuery,
-  ): Promise<PaginatedResult<FollowerRecord>> {
+  ): Promise<ServiceResult<FollowerRecord[]>> {
     const { limit, cursor } = query;
 
     const result = await prisma.follow.findMany({
@@ -232,7 +233,7 @@ export const followService = {
     });
 
     return {
-      items,
+      data: items,
       pagination: {
         hasMore,
         nextCursor,

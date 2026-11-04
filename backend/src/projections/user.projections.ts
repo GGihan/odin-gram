@@ -1,4 +1,4 @@
-import { Prisma } from '../../generated/prisma/client';
+import { Prisma, RequestStatus } from '../../generated/prisma/client';
 
 /**
  * Define the selection object.
@@ -25,8 +25,16 @@ export const userPageSelect = {
     select: {
       posts: true,
       comments: true,
-      outgoingFollows: true,
-      incomingFollows: true,
+      outgoingFollows: {
+        where: {
+          status: RequestStatus.ACCEPTED,
+        },
+      },
+      incomingFollows: {
+        where: {
+          status: RequestStatus.ACCEPTED,
+        },
+      },
     },
   },
 } as const satisfies Prisma.UserSelect;

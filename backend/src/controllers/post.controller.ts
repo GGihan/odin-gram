@@ -17,13 +17,11 @@ export const createPost: RequestHandler = async (req, res) => {
   const userId = req.user!.id;
   const data = req.body as CreatePostInput;
 
-  const post = await postService.createPost(userId, data);
+  const { data: newPost } = await postService.createPost(userId, data);
 
   return res.status(201).json({
     success: true,
-    data: {
-      post,
-    },
+    data: newPost,
   });
 };
 
@@ -31,27 +29,23 @@ export const getFeed: RequestHandler = async (req, res) => {
   const userId = req.user!.id;
   const query = req.query as unknown as GetFeedQuery;
 
-  const { items, pagination } = await postService.getFeed(userId, query);
+  const { data, pagination } = await postService.getFeed(userId, query);
 
   return res.json({
     success: true,
-    data: {
-      posts: items,
-      pagination,
-    },
+    data,
+    pagination,
   });
 };
 
 export const getPostById: RequestHandler = async (req, res) => {
   const { postId: targetPostId } = req.params as GetPostByIdParams;
 
-  const targetPost = await postService.getPostById(targetPostId);
+  const { data } = await postService.getPostById(targetPostId);
 
   return res.json({
     success: true,
-    data: {
-      post: targetPost,
-    },
+    data,
   });
 };
 
@@ -59,17 +53,15 @@ export const getUserPosts: RequestHandler = async (req, res) => {
   const { userId: targetUserId } = req.params as GetUserPostsParams;
   const query = req.query as unknown as GetUserPostsQuery;
 
-  const { items, pagination } = await postService.getUserPosts(
+  const { data, pagination } = await postService.getUserPosts(
     targetUserId,
     query,
   );
 
   return res.json({
     success: true,
-    data: {
-      posts: items,
-      pagination,
-    },
+    data,
+    pagination,
   });
 };
 
@@ -78,13 +70,11 @@ export const updatePost: RequestHandler = async (req, res) => {
   const { postId } = req.params as UpdatePostParams;
   const updateData = req.body as UpdatePostInput;
 
-  const updatedPost = await postService.updatePost(userId, postId, updateData);
+  const { data } = await postService.updatePost(userId, postId, updateData);
 
   return res.json({
     success: true,
-    data: {
-      post: updatedPost,
-    },
+    data,
   });
 };
 

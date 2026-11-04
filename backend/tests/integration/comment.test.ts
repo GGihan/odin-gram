@@ -11,7 +11,7 @@ import { postTestHelper } from '../helpers/post-helper';
 import type { Post } from '../../generated/prisma/client';
 import { commentTestHelper } from '../helpers/comment-helper';
 
-describe('Chat Routes Integration Tests', () => {
+describe('Comment Routes Integration Tests', () => {
   let agentA: TestAgent;
   let agentB: TestAgent;
   let agentC: TestAgent;
@@ -60,10 +60,10 @@ describe('Chat Routes Integration Tests', () => {
         .post(`/api/posts/${currentUserPost.id}/comments`)
         .send(commentData);
 
-      const comment = res.body.data.comment;
-
       expect(res.status).toBe(201);
       expect(res.body.success).toBe(true);
+
+      const comment = res.body.data;
       expect(comment.content).toBe(commentData.content);
       expect(comment.authorId).toBe(currentUser.id);
     });
@@ -111,10 +111,10 @@ describe('Chat Routes Integration Tests', () => {
 
       const res = await agentA.get(`/api/posts/${currentUserPost.id}/comments`);
 
-      const comments = res.body.data.comments;
-
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
+
+      const comments = res.body.data;
       expect(Array.isArray(comments)).toBe(true);
 
       const firstDate = new Date(comments[0].createdAt).getTime();
@@ -158,20 +158,22 @@ describe('Chat Routes Integration Tests', () => {
         `/api/posts/${currentUserPost.id}/comments?limit=1`,
       );
       expect(page1.status).toBe(200);
-      expect(page1.body.data.comments).toHaveLength(1);
-      expect(page1.body.data.comments[0].id).toBe(c2.id);
-      expect(page1.body.data.pagination).toEqual({
+      expect(page1.body.success).toBe(true);
+      expect(page1.body.data).toHaveLength(1);
+      expect(page1.body.data[0].id).toBe(c2.id);
+      expect(page1.body.pagination).toEqual({
         hasMore: true,
         nextCursor: c2.id,
       });
 
       const page2 = await agentA.get(
-        `/api/posts/${currentUserPost.id}/comments?limit=1&cursor=${page1.body.data.pagination.nextCursor}`,
+        `/api/posts/${currentUserPost.id}/comments?limit=1&cursor=${page1.body.pagination.nextCursor}`,
       );
       expect(page2.status).toBe(200);
-      expect(page2.body.data.comments).toHaveLength(1);
-      expect(page2.body.data.comments[0].id).toBe(c1.id);
-      expect(page2.body.data.pagination).toEqual({
+      expect(page2.body.success).toBe(true);
+      expect(page2.body.data).toHaveLength(1);
+      expect(page2.body.data[0].id).toBe(c1.id);
+      expect(page2.body.pagination).toEqual({
         hasMore: false,
         nextCursor: null,
       });
@@ -202,10 +204,10 @@ describe('Chat Routes Integration Tests', () => {
         .patch(`/api/comments/${firstComment.id}`)
         .send(updateData);
 
-      const comment = res.body.data.comment;
-
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
+
+      const comment = res.body.data;
       expect(comment).toEqual(
         expect.objectContaining({
           id: firstComment.id,
@@ -303,18 +305,18 @@ describe('Chat Routes Integration Tests', () => {
       expect(res.body.success).toBe(false);
       expect(res.body.message).toMatch(/not found/i);
     });
-  });
 
-  test('should not allow deleting different users comment', async () => {
-    const bobComment = await commentTestHelper.createComment(
-      userBob.id,
-      currentUserPost.id,
-    );
+    test('should not allow deleting different users comment', async () => {
+      const bobComment = await commentTestHelper.createComment(
+        userBob.id,
+        currentUserPost.id,
+      );
 
-    const res = await agentA.delete(`/api/comments/${bobComment.id}`);
+      const res = await agentA.delete(`/api/comments/${bobComment.id}`);
 
-    expect(res.status).toBe(403);
-    expect(res.body.success).toBe(false);
-    expect(res.body.message).toMatch(/not authorized/i);
+      expect(res.status).toBe(403);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toMatch(/not authorized/i);
+    });
   });
 });

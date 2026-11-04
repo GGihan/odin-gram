@@ -6,6 +6,7 @@ import {
   type ProfileBase,
 } from '../projections/profile.projections';
 import type { UpdateProfileInput } from '../schemas/profile.schema';
+import type { ServiceResult } from '../types/service.types';
 import { cloudinaryService } from './cloudinary.service';
 
 export const profileService = {
@@ -19,20 +20,20 @@ export const profileService = {
   async updateProfile(
     userId: string,
     updateData: UpdateProfileInput,
-  ): Promise<ProfileBase> {
+  ): Promise<ServiceResult<ProfileBase>> {
     const updatedProfile = await prisma.profile.update({
       where: { userId },
       data: updateData,
       select: profileBaseSelect,
     });
 
-    return updatedProfile;
+    return { data: updatedProfile };
   },
 
   async updateUserAvatar(
     userId: string,
     fileBuffer: Buffer | undefined,
-  ): Promise<ProfileBase> {
+  ): Promise<ServiceResult<ProfileBase>> {
     if (!fileBuffer) {
       throw new BadRequestError('File not found');
     }
@@ -49,13 +50,13 @@ export const profileService = {
       select: profileBaseSelect,
     });
 
-    return updatedProfile;
+    return { data: updatedProfile };
   },
 
   async deleteUserAvatar(
     userId: string,
     username: string,
-  ): Promise<ProfileBase> {
+  ): Promise<ServiceResult<ProfileBase>> {
     const profile = await prisma.profile.findUnique({
       where: { userId },
       select: { avatarUrl: true },
@@ -79,6 +80,6 @@ export const profileService = {
       cloudinaryService.deleteFromCloud(publicId).catch(() => null);
     }
 
-    return updatedProfile;
+    return { data: updatedProfile };
   },
 };

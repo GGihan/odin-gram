@@ -1,5 +1,5 @@
 import { ForbiddenError, NotFoundError } from '../errors/app.error';
-import { paginate, type PaginatedResult } from '../helpers/pagination-helpers';
+import { paginate } from '../helpers/pagination-helpers';
 import { prisma } from '../lib/prisma';
 import { postCardSelect, type PostCard } from '../projections/post.projections';
 import type {
@@ -8,10 +8,14 @@ import type {
   UpdatePostInput,
 } from '../schemas/post.schema';
 import type { GetUserPostsQuery } from '../schemas/user.schema';
+import type { ServiceResult } from '../types/service.types';
 import { followService } from './follow.service';
 
 export const postService = {
-  async createPost(userId: string, data: CreatePostInput): Promise<PostCard> {
+  async createPost(
+    userId: string,
+    data: CreatePostInput,
+  ): Promise<ServiceResult<PostCard>> {
     const newPost = await prisma.post.create({
       data: {
         ...data,
@@ -20,13 +24,13 @@ export const postService = {
       select: postCardSelect,
     });
 
-    return newPost;
+    return { data: newPost };
   },
 
   async getFeed(
     userId: string,
     query: GetFeedQuery,
-  ): Promise<PaginatedResult<PostCard>> {
+  ): Promise<ServiceResult<PostCard[]>> {
     const { limit, cursor } = query;
     const followedUserIds = await followService.getFollowedUserIds(userId);
     followedUserIds.push(userId);
@@ -55,7 +59,7 @@ export const postService = {
     });
 
     return {
-      items,
+      data: items,
       pagination: {
         hasMore,
         nextCursor,
@@ -63,7 +67,7 @@ export const postService = {
     };
   },
 
-  async getPostById(postId: string): Promise<PostCard> {
+  async getPostById(postId: string): Promise<ServiceResult<PostCard>> {
     const post = await prisma.post.findUnique({
       where: {
         id: postId,
@@ -75,13 +79,13 @@ export const postService = {
       throw new NotFoundError('Post not found');
     }
 
-    return post;
+    return { data: post };
   },
 
   async getUserPosts(
     userId: string,
     query: GetUserPostsQuery,
-  ): Promise<PaginatedResult<PostCard>> {
+  ): Promise<ServiceResult<PostCard[]>> {
     const { limit, cursor } = query;
 
     const result = await prisma.post.findMany({
@@ -106,7 +110,7 @@ export const postService = {
     });
 
     return {
-      items,
+      data: items,
       pagination: {
         hasMore,
         nextCursor,
@@ -114,7 +118,11 @@ export const postService = {
     };
   },
 
-  async updatePost(userId: string, postId: string, data: UpdatePostInput) {
+  async updatePost(
+    userId: string,
+    postId: string,
+    data: UpdatePostInput,
+  ): Promise<ServiceResult<PostCard>> {
     const post = await prisma.post.findUnique({
       where: {
         id: postId,
@@ -132,13 +140,15 @@ export const postService = {
       throw new ForbiddenError('You are not authorized to edit this post');
     }
 
-    return prisma.post.update({
+    const updatedPost = await prisma.post.update({
       where: {
         id: postId,
       },
       data,
       select: postCardSelect,
     });
+
+    return { data: updatedPost };
   },
 
   async deletePost(userId: string, postId: string) {

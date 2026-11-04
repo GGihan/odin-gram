@@ -26,7 +26,9 @@ describe('Auth Routes Integration Tests', () => {
 
       expect(response.status).toBe(201);
       expect(response.body.success).toBe(true);
-      expect(response.body.data.user).toEqual(
+
+      const user = response.body.data;
+      expect(user).toEqual(
         expect.objectContaining({
           id: expect.any(String),
           username: newUser.username,
@@ -39,10 +41,10 @@ describe('Auth Routes Integration Tests', () => {
         }),
       );
 
-      expect(response.body.data.user.password).toBeUndefined();
+      expect(user.password).toBeUndefined();
 
       const dbUser = await prisma.user.findUnique({
-        where: { id: response.body.data.user.id },
+        where: { id: user.id },
       });
 
       expect(dbUser).not.toBeNull();
@@ -114,7 +116,9 @@ describe('Auth Routes Integration Tests', () => {
 
       expect(response.status).toBe(200);
       expect(response.body.success).toBe(true);
-      expect(response.body.data.user).toEqual(
+
+      const user = response.body.data;
+      expect(user).toEqual(
         expect.objectContaining({
           id: testUser.id,
           username: testUser.username,
@@ -127,7 +131,7 @@ describe('Auth Routes Integration Tests', () => {
         }),
       );
 
-      expect(response.body.data.user.password).toBeUndefined();
+      expect(user.password).toBeUndefined();
 
       expect(response.headers['set-cookie']).toBeDefined();
       expect(response.headers['set-cookie'][0]).toMatch(/sid/);
@@ -184,7 +188,9 @@ describe('Auth Routes Integration Tests', () => {
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
-      expect(res.body.data.user).toEqual(
+
+      const currentUserData = res.body.data;
+      expect(currentUserData).toEqual(
         expect.objectContaining({
           id: user.id,
           username: user.username,
@@ -197,7 +203,7 @@ describe('Auth Routes Integration Tests', () => {
         }),
       );
 
-      expect(res.body.data.user.password).toBeUndefined();
+      expect(currentUserData.password).toBeUndefined();
     });
 
     test('should send NULL when not logged in', async () => {
@@ -205,7 +211,7 @@ describe('Auth Routes Integration Tests', () => {
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
-      expect(res.body.data.user).toBeNull();
+      expect(res.body.data).toBeNull();
     });
   });
 });

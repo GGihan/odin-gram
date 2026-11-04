@@ -7,14 +7,26 @@ import {
 import { prisma } from '../lib/prisma';
 import { NotFoundError } from '../errors/app.error';
 import type { SearchUserQuery } from '../schemas/user.schema';
-import { paginate, type PaginatedResult } from '../helpers/pagination-helpers';
+import { paginate } from '../helpers/pagination-helpers';
+import { buildViewerContext } from '../context/build-context';
+import type { ServiceResult } from '../types/service.types';
 
 export const userService = {
   async searchUser(
     userId: string,
     query: SearchUserQuery,
-  ): Promise<PaginatedResult<UserSummary>> {
+  ): Promise<ServiceResult<UserSummary[]>> {
     const { search, limit, cursor } = query;
+
+    if (!search || search.length === 0) {
+      return {
+        data: [],
+        pagination: {
+          hasMore: false,
+          nextCursor: null,
+        },
+      };
+    }
 
     const result = await prisma.user.findMany({
       where: {
@@ -47,27 +59,44 @@ export const userService = {
       cursorKey: 'id',
     });
 
+    const context = await buildViewerContext({
+      viewerId: userId,
+      userIds: items.map((user) => user.id),
+    });
+
     return {
-      items,
+      data: items,
       pagination: {
         hasMore,
         nextCursor,
       },
+      context,
     };
   },
 
-  async getUser(userId: string): Promise<UserPageData> {
-    const user = await prisma.user.findUnique({
+  async getUser(
+    targetUserId: string,
+    viewerId: string,
+  ): Promise<ServiceResult<UserPageData>> {
+    const targetUser = await prisma.user.findUnique({
       where: {
-        id: userId,
+        id: targetUserId,
       },
       select: userPageSelect,
     });
 
-    if (!user) {
+    if (!targetUser) {
       throw new NotFoundError('User not found');
     }
 
-    return user;
+    const context = await buildViewerContext({
+      viewerId,
+      userIds: [targetUser.id],
+    });
+
+    return {
+      data: targetUser,
+      context,
+    };
   },
 };

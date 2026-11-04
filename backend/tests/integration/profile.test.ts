@@ -51,12 +51,11 @@ describe('Profile Routes Integration Tests', () => {
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
-      expect(res.body.data.profile.displayName).toBe('New Name');
-      expect(res.body.data.profile.bio).toBe('New Bio');
 
-      expect(res.body.data.profile.avatarUrl).toBe(
-        currentUser.profile?.avatarUrl,
-      );
+      const profile = res.body.data;
+      expect(profile.displayName).toBe('New Name');
+      expect(profile.bio).toBe('New Bio');
+      expect(profile.avatarUrl).toBe(currentUser.profile?.avatarUrl);
     });
 
     test('should update bio without changing displayName', async () => {
@@ -64,8 +63,10 @@ describe('Profile Routes Integration Tests', () => {
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
-      expect(res.body.data.profile.bio).toBe('New Bio');
-      expect(res.body.data.profile.displayName).toBe('Old Name');
+
+      const profile = res.body.data;
+      expect(profile.bio).toBe('New Bio');
+      expect(profile.displayName).toBe('Old Name');
     });
   });
 
@@ -92,8 +93,10 @@ describe('Profile Routes Integration Tests', () => {
         expect.any(Buffer),
         currentUser.id,
       );
-      expect(res.body.data.profile.avatarUrl).toBe(fakeSecureUrl);
-      expect(res.body.data.profile.displayName).toBe('Old Name');
+
+      const profile = res.body.data;
+      expect(profile.avatarUrl).toBe(fakeSecureUrl);
+      expect(profile.displayName).toBe('Old Name');
 
       const dbProfile = await prisma.profile.findUnique({
         where: { userId: currentUser.id },
@@ -144,10 +147,10 @@ describe('Profile Routes Integration Tests', () => {
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
-      expect(res.body.data.profile.avatarUrl).toBe(expectedDefaultAvatarUrl);
-      expect(res.body.data.profile.displayName).toBe(
-        currentUser.profile?.displayName,
-      );
+
+      const profile = res.body.data;
+      expect(profile.avatarUrl).toBe(expectedDefaultAvatarUrl);
+      expect(profile.displayName).toBe(currentUser.profile?.displayName);
 
       expect(deleteSpy).toHaveBeenCalledTimes(1);
       expect(deleteSpy).toHaveBeenCalledWith(publicId);
@@ -171,7 +174,7 @@ describe('Profile Routes Integration Tests', () => {
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
-      expect(res.body.data.profile.avatarUrl).toBe(expectedDefaultAvatarUrl);
+      expect(res.body.data.avatarUrl).toBe(expectedDefaultAvatarUrl);
 
       const dbProfile = await prisma.profile.findUnique({
         where: { userId: currentUser.id },

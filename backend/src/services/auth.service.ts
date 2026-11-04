@@ -6,9 +6,13 @@ import {
   userSummarySelect,
   type UserSummary,
 } from '../projections/user.projections';
+import type { ServiceResult } from '../types/service.types';
 
 export const authService = {
-  async createUser(username: string, password: string): Promise<UserSummary> {
+  async createUser(
+    username: string,
+    password: string,
+  ): Promise<ServiceResult<UserSummary>> {
     const hashedPassword = await bcrypt.hash(password, 10);
     const displayName = username;
     const avatarUrl = profileService.getDefaultAvatarUrl(username);
@@ -35,6 +39,6 @@ export const authService = {
       select: userSummarySelect,
     });
 
-    return newUser;
+    return { data: newUser };
   },
 };

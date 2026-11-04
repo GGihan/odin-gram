@@ -14,11 +14,11 @@ export const createFollowRequest: RequestHandler = async (req, res) => {
   const userId = req.user!.id;
   const { targetId } = req.body as CreateFollowRequestInput;
 
-  const follow = await followService.createFollowRequest(userId, targetId);
+  const { data } = await followService.createFollowRequest(userId, targetId);
 
   return res.status(201).json({
     success: true,
-    data: { follow },
+    data,
   });
 };
 
@@ -26,17 +26,15 @@ export const getIncomingFollowRequests: RequestHandler = async (req, res) => {
   const userId = req.user!.id;
   const query = req.query as unknown as GetIncomingFollowRequestsQuery;
 
-  const { items, pagination } = await followService.getIncomingFollowRequests(
+  const { data, pagination } = await followService.getIncomingFollowRequests(
     userId,
     query,
   );
 
   return res.json({
     success: true,
-    data: {
-      followers: items,
-      pagination,
-    },
+    data,
+    pagination,
   });
 };
 
@@ -56,13 +54,11 @@ export const acceptFollowRequest: RequestHandler = async (req, res) => {
   const userId = req.user!.id;
   const { sourceId } = req.params as AcceptFollowRequestParams;
 
-  const follow = await followService.acceptFollowRequest(sourceId, userId);
+  const { data } = await followService.acceptFollowRequest(sourceId, userId);
 
   return res.json({
     success: true,
-    data: {
-      follow,
-    },
+    data,
   });
 };
 
