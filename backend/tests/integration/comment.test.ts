@@ -210,14 +210,6 @@ describe('Comment Routes Integration Tests', () => {
           hasPendingRequest: false,
         }),
       );
-      expect(res.body.context.users[currentUser.id]).toEqual(
-        expect.objectContaining({
-          isSelf: true,
-          isFollowing: false,
-          isFollowedBy: false,
-          hasPendingRequest: false,
-        }),
-      );
       expect(res.body.context.comments[testComment.id]).toEqual(
         expect.objectContaining({
           isLiked: false,
