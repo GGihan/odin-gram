@@ -9,6 +9,7 @@ import type {
 } from '../../src/schemas/post.schema';
 import { postTestHelper } from '../helpers/post-helper';
 import { followTestHelper } from '../helpers/follow-helper';
+import { commentTestHelper } from '../helpers/comment-helper';
 
 describe('Post Routes Integration Tests', () => {
   let agentA: TestAgent;
@@ -115,6 +116,10 @@ describe('Post Routes Integration Tests', () => {
 
     test('should return post with viewer context', async () => {
       const testPost = await postTestHelper.createPost(currentUser.id);
+      const testComment = await commentTestHelper.createComment(
+        currentUser.id,
+        testPost.id,
+      );
 
       const res = await agentA.get(`/api/posts/${testPost.id}`);
 
@@ -142,6 +147,7 @@ describe('Post Routes Integration Tests', () => {
           isLiked: false,
         }),
       );
+      expect(res.body.context.comments[testComment.id]).toBeDefined();
     });
   });
 
@@ -231,6 +237,10 @@ describe('Post Routes Integration Tests', () => {
 
     test('should return posts with viewer context', async () => {
       const testPost = await postTestHelper.createPost(currentUser.id);
+      const testComment = await commentTestHelper.createComment(
+        currentUser.id,
+        testPost.id,
+      );
 
       const res = await agentA.get(`/api/posts/feed`);
 
@@ -258,6 +268,7 @@ describe('Post Routes Integration Tests', () => {
           isLiked: false,
         }),
       );
+      expect(res.body.context.comments[testComment.id]).toBeDefined();
     });
   });
 

@@ -80,6 +80,7 @@ export const commentService = {
     const context = await buildViewerContext({
       viewerId: userId,
       userIds: items.map((comment) => comment.authorId),
+      commentIds: items.map((comment) => comment.id),
     });
 
     return {

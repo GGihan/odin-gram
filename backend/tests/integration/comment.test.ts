@@ -190,7 +190,10 @@ describe('Comment Routes Integration Tests', () => {
     });
 
     test('should return comments with viewer context', async () => {
-      await commentTestHelper.createComment(currentUser.id, currentUserPost.id);
+      const testComment = await commentTestHelper.createComment(
+        currentUser.id,
+        currentUserPost.id,
+      );
 
       const res = await agentA.get(`/api/posts/${currentUserPost.id}/comments`);
 
@@ -205,6 +208,19 @@ describe('Comment Routes Integration Tests', () => {
           isFollowing: false,
           isFollowedBy: false,
           hasPendingRequest: false,
+        }),
+      );
+      expect(res.body.context.users[currentUser.id]).toEqual(
+        expect.objectContaining({
+          isSelf: true,
+          isFollowing: false,
+          isFollowedBy: false,
+          hasPendingRequest: false,
+        }),
+      );
+      expect(res.body.context.comments[testComment.id]).toEqual(
+        expect.objectContaining({
+          isLiked: false,
         }),
       );
     });

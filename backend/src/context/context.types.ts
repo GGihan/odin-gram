@@ -1,8 +1,8 @@
 export interface ViewerContext {
   users?: Record<string, UserViewerContext>;
   posts?: Record<string, PostViewerContext>;
+  comments?: Record<string, CommentViewerContext>;
   // Future domains add here:
-  // comments?: Record<string, CommentViewerContext>;
 }
 
 export interface BuildContextInput {
@@ -10,7 +10,7 @@ export interface BuildContextInput {
   userIds?: string[];
   userOptions?: UserContextOptions;
   postIds?: string[];
-  // commentsIds?: string[];
+  commentIds?: string[];
 }
 
 // User Context
@@ -42,3 +42,12 @@ export interface PostLikeContext {
 
 // combined post context
 export type PostViewerContext = PostLikeContext;
+
+// Comment Context
+
+export interface CommentLikeContext {
+  isLiked: boolean;
+}
+
+// combined comment context
+export type CommentViewerContext = CommentLikeContext;
