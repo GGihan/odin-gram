@@ -28,10 +28,12 @@ export const createComment: RequestHandler = async (req, res) => {
 };
 
 export const getPostComments: RequestHandler = async (req, res) => {
+  const userId = req.user!.id;
   const { postId } = req.params as GetPostCommentsParams;
   const query = req.query as unknown as GetPostCommentsQuery;
 
-  const { data, pagination } = await commentService.getPostComments(
+  const { data, pagination, context } = await commentService.getPostComments(
+    userId,
     postId,
     query,
   );
@@ -40,6 +42,7 @@ export const getPostComments: RequestHandler = async (req, res) => {
     success: true,
     data,
     pagination,
+    context,
   });
 };
 

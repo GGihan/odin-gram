@@ -189,6 +189,40 @@ describe('Follow Routes Integration Tests', () => {
         nextCursor: null,
       });
     });
+
+    test('should return followers with viewer context', async () => {
+      await followTestHelper.createFollow(
+        userAlice.id,
+        currentUser.id,
+        RequestStatus.PENDING,
+      );
+      await followTestHelper.createFollow(
+        userBob.id,
+        currentUser.id,
+        RequestStatus.PENDING,
+      );
+
+      const res = await agent.get('/api/follows/requests');
+
+      expect(res.body.context).toBeDefined();
+      expect(res.body.context.users).toBeDefined();
+      expect(res.body.context.users[userAlice.id]).toEqual(
+        expect.objectContaining({
+          isSelf: false,
+          isFollowing: false,
+          isFollowedBy: false,
+          hasPendingRequest: false,
+        }),
+      );
+      expect(res.body.context.users[userBob.id]).toEqual(
+        expect.objectContaining({
+          isSelf: false,
+          isFollowing: false,
+          isFollowedBy: false,
+          hasPendingRequest: false,
+        }),
+      );
+    });
   });
 
   describe('DELETE /api/follows/requests/:targetId', () => {

@@ -29,23 +29,29 @@ export const getFeed: RequestHandler = async (req, res) => {
   const userId = req.user!.id;
   const query = req.query as unknown as GetFeedQuery;
 
-  const { data, pagination } = await postService.getFeed(userId, query);
+  const { data, pagination, context } = await postService.getFeed(
+    userId,
+    query,
+  );
 
   return res.json({
     success: true,
     data,
     pagination,
+    context,
   });
 };
 
 export const getPostById: RequestHandler = async (req, res) => {
+  const userId = req.user!.id;
   const { postId: targetPostId } = req.params as GetPostByIdParams;
 
-  const { data } = await postService.getPostById(targetPostId);
+  const { data, context } = await postService.getPostById(userId, targetPostId);
 
   return res.json({
     success: true,
     data,
+    context,
   });
 };
 
@@ -53,7 +59,7 @@ export const getUserPosts: RequestHandler = async (req, res) => {
   const { userId: targetUserId } = req.params as GetUserPostsParams;
   const query = req.query as unknown as GetUserPostsQuery;
 
-  const { data, pagination } = await postService.getUserPosts(
+  const { data, pagination, context } = await postService.getUserPosts(
     targetUserId,
     query,
   );
@@ -62,6 +68,7 @@ export const getUserPosts: RequestHandler = async (req, res) => {
     success: true,
     data,
     pagination,
+    context,
   });
 };
 

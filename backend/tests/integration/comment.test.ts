@@ -188,6 +188,26 @@ describe('Comment Routes Integration Tests', () => {
       expect(res.body.success).toBe(false);
       expect(res.body.message).toMatch(/not found/i);
     });
+
+    test('should return comments with viewer context', async () => {
+      await commentTestHelper.createComment(currentUser.id, currentUserPost.id);
+
+      const res = await agentA.get(`/api/posts/${currentUserPost.id}/comments`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      expect(res.body.context).toBeDefined();
+      expect(res.body.context.users).toBeDefined();
+      expect(res.body.context.users[currentUser.id]).toEqual(
+        expect.objectContaining({
+          isSelf: true,
+          isFollowing: false,
+          isFollowedBy: false,
+          hasPendingRequest: false,
+        }),
+      );
+    });
   });
 
   describe('PATCH /api/comments/:commentId', () => {

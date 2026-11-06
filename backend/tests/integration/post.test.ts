@@ -112,6 +112,32 @@ describe('Post Routes Integration Tests', () => {
       expect(res.body.success).toBe(false);
       expect(res.body.message).toMatch(/not found/i);
     });
+
+    test('should return post with viewer context', async () => {
+      const testPost = await postTestHelper.createPost(currentUser.id);
+
+      const res = await agentA.get(`/api/posts/${testPost.id}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      expect(res.body.data).toEqual(
+        expect.objectContaining({
+          id: testPost.id,
+        }),
+      );
+
+      expect(res.body.context).toBeDefined();
+      expect(res.body.context.users).toBeDefined();
+      expect(res.body.context.users[currentUser.id]).toEqual(
+        expect.objectContaining({
+          isSelf: true,
+          isFollowing: false,
+          isFollowedBy: false,
+          hasPendingRequest: false,
+        }),
+      );
+    });
   });
 
   describe('GET /api/posts/feed', () => {
@@ -196,6 +222,32 @@ describe('Post Routes Integration Tests', () => {
         hasMore: false,
         nextCursor: null,
       });
+    });
+
+    test('should return posts with viewer context', async () => {
+      const testPost = await postTestHelper.createPost(currentUser.id);
+
+      const res = await agentA.get(`/api/posts/feed`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      expect(res.body.data[0]).toEqual(
+        expect.objectContaining({
+          id: testPost.id,
+        }),
+      );
+
+      expect(res.body.context).toBeDefined();
+      expect(res.body.context.users).toBeDefined();
+      expect(res.body.context.users[currentUser.id]).toEqual(
+        expect.objectContaining({
+          isSelf: true,
+          isFollowing: false,
+          isFollowedBy: false,
+          hasPendingRequest: false,
+        }),
+      );
     });
   });
 

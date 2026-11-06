@@ -26,15 +26,14 @@ export const getIncomingFollowRequests: RequestHandler = async (req, res) => {
   const userId = req.user!.id;
   const query = req.query as unknown as GetIncomingFollowRequestsQuery;
 
-  const { data, pagination } = await followService.getIncomingFollowRequests(
-    userId,
-    query,
-  );
+  const { data, pagination, context } =
+    await followService.getIncomingFollowRequests(userId, query);
 
   return res.json({
     success: true,
     data,
     pagination,
+    context,
   });
 };
 

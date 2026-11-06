@@ -1,3 +1,4 @@
+import { buildViewerContext } from '../context/build-context';
 import { ForbiddenError, NotFoundError } from '../errors/app.error';
 import { paginate } from '../helpers/pagination-helpers';
 import { prisma } from '../lib/prisma';
@@ -40,6 +41,7 @@ export const commentService = {
   },
 
   async getPostComments(
+    userId: string,
     postId: string,
     query: GetPostCommentsQuery,
   ): Promise<ServiceResult<CommentCard[]>> {
@@ -75,12 +77,18 @@ export const commentService = {
       cursorKey: 'id',
     });
 
+    const context = await buildViewerContext({
+      viewerId: userId,
+      userIds: items.map((comment) => comment.authorId),
+    });
+
     return {
       data: items,
       pagination: {
         hasMore,
         nextCursor,
       },
+      context,
     };
   },
 

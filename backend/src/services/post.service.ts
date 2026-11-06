@@ -1,3 +1,5 @@
+import { buildViewerContext } from '../context/build-context';
+import { extractPostContextIds } from '../context/context.extractors';
 import { ForbiddenError, NotFoundError } from '../errors/app.error';
 import { paginate } from '../helpers/pagination-helpers';
 import { prisma } from '../lib/prisma';
@@ -58,16 +60,27 @@ export const postService = {
       cursorKey: 'id',
     });
 
+    const { userIds } = extractPostContextIds(items);
+
+    const context = await buildViewerContext({
+      viewerId: userId,
+      userIds,
+    });
+
     return {
       data: items,
       pagination: {
         hasMore,
         nextCursor,
       },
+      context,
     };
   },
 
-  async getPostById(postId: string): Promise<ServiceResult<PostCard>> {
+  async getPostById(
+    userId: string,
+    postId: string,
+  ): Promise<ServiceResult<PostCard>> {
     const post = await prisma.post.findUnique({
       where: {
         id: postId,
@@ -79,7 +92,17 @@ export const postService = {
       throw new NotFoundError('Post not found');
     }
 
-    return { data: post };
+    const { userIds } = extractPostContextIds([post]);
+
+    const context = await buildViewerContext({
+      viewerId: userId,
+      userIds,
+    });
+
+    return {
+      data: post,
+      context,
+    };
   },
 
   async getUserPosts(
@@ -109,12 +132,20 @@ export const postService = {
       cursorKey: 'id',
     });
 
+    const { userIds } = extractPostContextIds(items);
+
+    const context = await buildViewerContext({
+      viewerId: userId,
+      userIds,
+    });
+
     return {
       data: items,
       pagination: {
         hasMore,
         nextCursor,
       },
+      context,
     };
   },
 

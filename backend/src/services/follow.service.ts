@@ -82,12 +82,18 @@ export const followService = {
       cursorKey: 'sourceId',
     });
 
+    const context = await buildViewerContext({
+      viewerId: userId,
+      userIds: items.map((follow) => follow.sourceId),
+    });
+
     return {
       data: items,
       pagination: {
         hasMore,
         nextCursor,
       },
+      context,
     };
   },
 
