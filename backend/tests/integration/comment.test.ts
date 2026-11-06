@@ -340,11 +340,32 @@ describe('Comment Routes Integration Tests', () => {
         currentUserPost.id,
       );
 
-      const res = await agentA.delete(`/api/comments/${bobComment.id}`);
+      const res = await agentC.delete(`/api/comments/${bobComment.id}`);
 
       expect(res.status).toBe(403);
       expect(res.body.success).toBe(false);
       expect(res.body.message).toMatch(/not authorized/i);
+    });
+
+    test('should allow post author to delete any post comment', async () => {
+      const bobComment = await commentTestHelper.createComment(
+        userBob.id,
+        currentUserPost.id,
+      );
+
+      const res = await agentA.delete(`/api/comments/${bobComment.id}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.message).toMatch(/deleted/i);
+
+      const deletedComment = await prisma.comment.findUnique({
+        where: {
+          id: bobComment.id,
+        },
+      });
+
+      expect(deletedComment).toBeNull();
     });
   });
 

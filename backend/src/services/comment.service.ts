@@ -125,14 +125,24 @@ export const commentService = {
   async deleteComment(userId: string, commentId: string) {
     const comment = await prisma.comment.findUnique({
       where: { id: commentId },
-      select: { authorId: true },
+      select: {
+        authorId: true,
+        post: {
+          select: {
+            authorId: true,
+          },
+        },
+      },
     });
 
     if (!comment) {
       throw new NotFoundError('Comment not found');
     }
 
-    if (comment.authorId !== userId) {
+    const isCommentAuthor = comment.authorId === userId;
+    const isPostAuthor = comment.post.authorId === userId;
+
+    if (!isCommentAuthor && !isPostAuthor) {
       throw new ForbiddenError('You are not authorized to delete this comment');
     }
 
