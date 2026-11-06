@@ -11,6 +11,7 @@ import type {
 } from '../schemas/post.schema';
 import type { GetUserPostsQuery } from '../schemas/user.schema';
 import type { ServiceResult } from '../types/service.types';
+import { cloudinaryService } from './cloudinary.service';
 import { followService } from './follow.service';
 
 export const postService = {
@@ -18,10 +19,19 @@ export const postService = {
     userId: string,
     data: CreatePostInput,
   ): Promise<ServiceResult<PostCard>> {
+    const hasAttachments = data.attachmentIds && data.attachmentIds.length > 0;
+
     const newPost = await prisma.post.create({
       data: {
-        ...data,
+        title: data.title,
+        content: data.content,
         authorId: userId,
+        // connecting post to preuploaded attachments
+        attachments: hasAttachments
+          ? {
+              connect: data.attachmentIds.map((id) => ({ id })),
+            }
+          : undefined,
       },
       select: postCardSelect,
     });
@@ -191,7 +201,15 @@ export const postService = {
   async deletePost(userId: string, postId: string) {
     const post = await prisma.post.findUnique({
       where: { id: postId },
-      select: { authorId: true },
+      select: {
+        authorId: true,
+        attachments: {
+          select: {
+            id: true,
+            url: true,
+          },
+        },
+      },
     });
 
     if (!post) {
@@ -200,6 +218,17 @@ export const postService = {
 
     if (post.authorId !== userId) {
       throw new ForbiddenError('You are not authorized to delete this post');
+    }
+
+    if (post.attachments.length > 0) {
+      const publicIds = post.attachments
+        .map((attachment) =>
+          cloudinaryService.getPublicIdFromUrl(attachment.url),
+        )
+        .filter((id): id is string => Boolean(id));
+      await Promise.allSettled(
+        publicIds.map((id) => cloudinaryService.deleteFromCloud(id)),
+      );
     }
 
     await prisma.post.delete({

@@ -9,7 +9,7 @@ export function handleMulterError(err: unknown): AppError | null {
   switch (err.code) {
     case 'LIMIT_FILE_SIZE':
       return new BadRequestError(
-        'File is too large. Maximum size allowed is 10MB.',
+        'File is too large. Maximum size allowed is 5MB.',
       );
     case 'LIMIT_UNEXPECTED_FILE':
       return new BadRequestError(

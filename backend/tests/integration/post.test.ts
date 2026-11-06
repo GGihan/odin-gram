@@ -4,12 +4,14 @@ import { createAuthenticatedAgent } from '../helpers/auth-helper';
 import { prisma } from '../../src/lib/prisma';
 import type TestAgent from 'supertest/lib/agent';
 import type {
-  CreatePostInput,
+  CreatePostRawInput,
   UpdatePostInput,
 } from '../../src/schemas/post.schema';
 import { postTestHelper } from '../helpers/post-helper';
 import { followTestHelper } from '../helpers/follow-helper';
 import { commentTestHelper } from '../helpers/comment-helper';
+import { attachmentTestHelper } from '../helpers/attachment-helper';
+import { cloudinaryService } from '../../src/services/cloudinary.service';
 
 describe('Post Routes Integration Tests', () => {
   let agentA: TestAgent;
@@ -49,7 +51,7 @@ describe('Post Routes Integration Tests', () => {
 
   describe('POST /api/posts', () => {
     test('should create a new post with the given data', async () => {
-      const postData: CreatePostInput = {
+      const postData: CreatePostRawInput = {
         title: 'New post',
         content: 'Hello test',
       };
@@ -71,6 +73,74 @@ describe('Post Routes Integration Tests', () => {
       expect(res.status).toBe(400);
       expect(res.body.success).toBe(false);
       expect(res.body.message).toMatch(/validation/i);
+    });
+
+    test('should create a post with attached media and link attachments in database', async () => {
+      const att1 = await attachmentTestHelper.createAttachment(currentUser.id, {
+        order: 0,
+      });
+      const att2 = await attachmentTestHelper.createAttachment(currentUser.id, {
+        order: 1,
+      });
+
+      const postData: CreatePostRawInput = {
+        title: 'Post with Photos',
+        content: 'Look at these pictures',
+        attachmentIds: [att1.id, att2.id],
+      };
+
+      const res = await agentA.post('/api/posts').send(postData);
+
+      expect(res.status).toBe(201);
+      expect(res.body.success).toBe(true);
+
+      const post = res.body.data;
+      expect(post.attachments).toHaveLength(2);
+      expect(post.attachments).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ id: att1.id, order: 0 }),
+          expect.objectContaining({ id: att2.id, order: 1 }),
+        ]),
+      );
+
+      const updatedAttachments = await prisma.attachment.findMany({
+        where: { id: { in: [att1.id, att2.id] } },
+      });
+      expect(updatedAttachments).toHaveLength(2);
+      expect(updatedAttachments[0].postId).toBe(post.id);
+      expect(updatedAttachments[1].postId).toBe(post.id);
+    });
+
+    test('should return 400 if attachmentIds contains more than 4 items', async () => {
+      const postData: CreatePostRawInput = {
+        title: 'Too many files',
+        content: 'Exceeding limits',
+        attachmentIds: [
+          '00000000-0000-0000-0000-000000000001',
+          '00000000-0000-0000-0000-000000000002',
+          '00000000-0000-0000-0000-000000000003',
+          '00000000-0000-0000-0000-000000000004',
+          '00000000-0000-0000-0000-000000000005',
+        ],
+      };
+
+      const res = await agentA.post('/api/posts').send(postData);
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+    });
+
+    test('should return 400 if an attachmentId is not a valid UUID', async () => {
+      const postData: CreatePostRawInput = {
+        title: 'Invalid ID post',
+        content: 'Testing invalid UUID format',
+        attachmentIds: ['not-a-uuid'],
+      };
+
+      const res = await agentA.post('/api/posts').send(postData);
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
     });
   });
 
@@ -403,6 +473,71 @@ describe('Post Routes Integration Tests', () => {
       expect(res.status).toBe(403);
       expect(res.body.success).toBe(false);
       expect(res.body.message).toMatch(/not authorized/i);
+    });
+
+    test('should delete post, cascade delete attachments in DB, and trigger Cloudinary deletion', async () => {
+      const currentUserPost = await postTestHelper.createPost(currentUser.id);
+
+      const att1 = await attachmentTestHelper.createAttachment(currentUser.id, {
+        postId: currentUserPost.id,
+        url: 'https://res.cloudinary.com/test/image/upload/v1234567890/odin-gram/dev/attachments/sample1.png',
+        order: 0,
+      });
+      const att2 = await attachmentTestHelper.createAttachment(currentUser.id, {
+        postId: currentUserPost.id,
+        url: 'https://res.cloudinary.com/test/image/upload/v1234567890/odin-gram/dev/attachments/sample2.png',
+        order: 1,
+      });
+
+      const deleteSpy = vitest
+        .spyOn(cloudinaryService, 'deleteFromCloud')
+        .mockResolvedValue({ result: 'ok' });
+
+      const res = await agentA.delete(`/api/posts/${currentUserPost.id}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      expect(deleteSpy).toHaveBeenCalledTimes(2);
+      expect(deleteSpy).toHaveBeenCalledWith(
+        'odin-gram/dev/attachments/sample1',
+      );
+      expect(deleteSpy).toHaveBeenCalledWith(
+        'odin-gram/dev/attachments/sample2',
+      );
+
+      const dbPost = await prisma.post.findUnique({
+        where: { id: currentUserPost.id },
+      });
+      expect(dbPost).toBeNull();
+
+      const dbAttachments = await prisma.attachment.findMany({
+        where: { id: { in: [att1.id, att2.id] } },
+      });
+      expect(dbAttachments).toHaveLength(0);
+    });
+
+    test('should successfully delete post even if Cloudinary deletion rejects (resilience via Promise.allSettled)', async () => {
+      const currentUserPost = await postTestHelper.createPost(currentUser.id);
+
+      await attachmentTestHelper.createAttachment(currentUser.id, {
+        postId: currentUserPost.id,
+        url: 'https://res.cloudinary.com/test/image/upload/v1234567890/odin-gram/dev/attachments/orphan.png',
+      });
+
+      vitest
+        .spyOn(cloudinaryService, 'deleteFromCloud')
+        .mockRejectedValue(new Error('Cloudinary timeout'));
+
+      const res = await agentA.delete(`/api/posts/${currentUserPost.id}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      const dbPost = await prisma.post.findUnique({
+        where: { id: currentUserPost.id },
+      });
+      expect(dbPost).toBeNull();
     });
   });
 

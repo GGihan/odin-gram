@@ -64,18 +64,18 @@ export async function uploadUserAvatar(fileBuffer: Buffer, userId: string) {
 //   );
 // }
 
-export async function uploadPostAttachment(fileBuffer: Buffer, postId: string) {
+export async function uploadAttachment(fileBuffer: Buffer, userId: string) {
   return executeUpload(
     fileBuffer,
     {
-      folder: `${BASE_FOLDER}/posts/${postId}`,
+      folder: `${BASE_FOLDER}/attachments/${userId}`,
       overwrite: false,
       transformation: [
         { width: 1200, height: 1200, crop: 'limit' },
         { fetch_format: 'auto', quality: 'auto' },
       ],
     },
-    { postId, context: 'post_attachment_upload' },
+    { userId, context: 'attachment_upload' },
   );
 }
 
@@ -97,7 +97,7 @@ export function getPublicIdFromUrl(url: string) {
 export const cloudinaryService = {
   uploadUserAvatar,
   // uploadChatAvatar,
-  uploadPostAttachment,
+  uploadAttachment,
   deleteFromCloud,
   getPublicIdFromUrl,
 };

@@ -2,25 +2,33 @@ import z from 'zod';
 import { VMSG } from '../constants/error-messages';
 import { cursorPaginationSchema, uuidSchema } from './common.schema';
 
-export const titleField = z
+const titleField = z
   .string(VMSG.INVALID_TYPE('title', 'string'))
   .trim()
   .min(3, VMSG.MIN_LENGTH('title', 3))
   .max(50, VMSG.MAX_LENGTH('title', 50));
 
-export const contentField = z
+const contentField = z
   .string(VMSG.INVALID_TYPE('content', 'string'))
   .trim()
   .min(3, VMSG.MIN_LENGTH('content', 3))
   .max(1000, VMSG.MAX_LENGTH('content', 1000));
 
+const attachmentIdsField = z
+  .array(z.uuid(VMSG.INVALID_UUID()))
+  .max(4, VMSG.MAX_VALUE('attachments', 4))
+  .optional()
+  .default([]);
+
 export const createPostSchema = {
   body: z.object({
     title: titleField,
     content: contentField,
+    attachmentIds: attachmentIdsField,
   }),
 };
 
+export type CreatePostRawInput = z.input<typeof createPostSchema.body>;
 export type CreatePostInput = z.infer<typeof createPostSchema.body>;
 
 export const getFeedSchema = {

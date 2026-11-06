@@ -1,6 +1,6 @@
 import type { Prisma } from '../../generated/prisma/client';
 import { prisma } from '../../src/lib/prisma';
-import type { CreatePostInput } from '../../src/schemas/post.schema';
+import type { CreatePostRawInput } from '../../src/schemas/post.schema';
 
 type PostOverrides = Partial<Prisma.PostUncheckedCreateInput>;
 
@@ -11,7 +11,7 @@ const DEFAULT_POST = {
 
 export const postTestHelper = {
   async createPost(authorId: string, overrides: PostOverrides = {}) {
-    const postData: CreatePostInput = {
+    const postData: CreatePostRawInput = {
       ...DEFAULT_POST,
       ...overrides,
     };

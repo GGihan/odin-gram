@@ -13,6 +13,17 @@ const authorSelect = {
   },
 } as const satisfies Prisma.UserSelect;
 
+const attachmentSelect = {
+  id: true,
+  url: true,
+  fileType: true,
+  size: true,
+  order: true,
+  createdAt: true,
+  userId: true,
+  postId: true,
+} as const satisfies Prisma.AttachmentSelect;
+
 const postBaseSelect = {
   id: true,
   title: true,
@@ -27,7 +38,10 @@ export const postCardSelect = {
   author: {
     select: authorSelect,
   },
-  attachments: true,
+  attachments: {
+    select: attachmentSelect,
+    orderBy: { order: 'asc' },
+  },
   comments: {
     select: commentCardSelect,
     take: 5,

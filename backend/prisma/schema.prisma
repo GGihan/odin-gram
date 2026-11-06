@@ -33,6 +33,7 @@ model User {
   commentLikes    CommentLike[]
   outgoingFollows Follow[]      @relation("OutgoingFollows")
   incomingFollows Follow[]      @relation("IncomingFollows")
+  postAttachments Attachment[]
 }
 
 model Profile {
@@ -69,10 +70,14 @@ model Attachment {
   order     Int      @default(0)
   createdAt DateTime @default(now())
 
-  postId String
-  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId String
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  postId String?
+  post   Post?   @relation(fields: [postId], references: [id], onDelete: Cascade)
 
   @@unique([postId, order])
+  @@index([userId])
+  @@index([postId, createdAt])
 }
 
 model Comment {
