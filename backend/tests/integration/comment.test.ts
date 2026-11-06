@@ -339,4 +339,118 @@ describe('Comment Routes Integration Tests', () => {
       expect(res.body.message).toMatch(/not authorized/i);
     });
   });
+
+  describe('POST /api/comments/:commentId/likes', () => {
+    test('should like a comment successfully', async () => {
+      const comment = await commentTestHelper.createComment(
+        userBob.id,
+        currentUserPost.id,
+      );
+
+      const res = await agentA.post(`/api/comments/${comment.id}/likes`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      const likeRecord = await prisma.commentLike.findUnique({
+        where: {
+          userId_commentId: {
+            userId: currentUser.id,
+            commentId: comment.id,
+          },
+        },
+      });
+      expect(likeRecord).not.toBeNull();
+    });
+
+    test('should be idempotent when liking an already liked comment', async () => {
+      const comment = await commentTestHelper.createComment(
+        userBob.id,
+        currentUserPost.id,
+      );
+
+      await prisma.commentLike.create({
+        data: {
+          commentId: comment.id,
+          userId: currentUser.id,
+        },
+      });
+
+      const res = await agentA.post(`/api/comments/${comment.id}/likes`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      const likes = await prisma.commentLike.findMany({
+        where: {
+          commentId: comment.id,
+          userId: currentUser.id,
+        },
+      });
+      expect(likes).toHaveLength(1);
+    });
+
+    test('should return 404 when comment does not exist', async () => {
+      const nonExistentId = '00000000-0000-0000-0000-000000000000';
+
+      const res = await agentA.post(`/api/comments/${nonExistentId}/likes`);
+
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toMatch(/not found/i);
+    });
+  });
+
+  describe('DELETE /api/comments/:commentId/likes', () => {
+    test('should unlike a previously liked comment', async () => {
+      const comment = await commentTestHelper.createComment(
+        userBob.id,
+        currentUserPost.id,
+      );
+
+      await prisma.commentLike.create({
+        data: {
+          commentId: comment.id,
+          userId: currentUser.id,
+        },
+      });
+
+      const res = await agentA.delete(`/api/comments/${comment.id}/likes`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      const likeRecord = await prisma.commentLike.findUnique({
+        where: {
+          userId_commentId: {
+            userId: currentUser.id,
+            commentId: comment.id,
+          },
+        },
+      });
+      expect(likeRecord).toBeNull();
+    });
+
+    test('should be idempotent when unliking a comment that is not liked', async () => {
+      const comment = await commentTestHelper.createComment(
+        userBob.id,
+        currentUserPost.id,
+      );
+
+      const res = await agentA.delete(`/api/comments/${comment.id}/likes`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+    });
+
+    test('should return 404 when comment does not exist', async () => {
+      const nonExistentId = '00000000-0000-0000-0000-000000000000';
+
+      const res = await agentA.delete(`/api/comments/${nonExistentId}/likes`);
+
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toMatch(/not found/i);
+    });
+  });
 });

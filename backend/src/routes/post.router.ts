@@ -6,6 +6,7 @@ import {
   deletePostSchema,
   getFeedSchema,
   getPostByIdSchema,
+  likePostSchema,
   updatePostSchema,
 } from '../schemas/post.schema';
 import {
@@ -16,6 +17,7 @@ import {
   updatePost,
 } from '../controllers/post.controller';
 import { postCommentRouter } from './comment.router';
+import { likePost, unlikePost } from '../controllers/post-like.controller';
 
 const postRouter = Router();
 
@@ -30,6 +32,14 @@ postRouter.get('/:postId', handleValidation(getPostByIdSchema), getPostById);
 postRouter.patch('/:postId', handleValidation(updatePostSchema), updatePost);
 
 postRouter.delete('/:postId', handleValidation(deletePostSchema), deletePost);
+
+postRouter.post('/:postId/likes', handleValidation(likePostSchema), likePost);
+
+postRouter.delete(
+  '/:postId/likes',
+  handleValidation(likePostSchema),
+  unlikePost,
+);
 
 postRouter.use('/:postId/comments', postCommentRouter);
 

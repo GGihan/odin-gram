@@ -55,3 +55,9 @@ export const deletePostSchema = {
 };
 
 export type DeletePostParams = z.infer<typeof deletePostSchema.params>;
+
+export const likePostSchema = {
+  params: uuidSchema('postId'),
+};
+
+export type LikePostParams = z.infer<typeof likePostSchema.params>;

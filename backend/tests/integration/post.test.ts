@@ -384,4 +384,106 @@ describe('Post Routes Integration Tests', () => {
       expect(res.body.message).toMatch(/not authorized/i);
     });
   });
+
+  describe('POST /api/posts/:postId/likes', () => {
+    test('should like a post successfully', async () => {
+      const targetPost = await postTestHelper.createPost(userBob.id);
+
+      const res = await agentA.post(`/api/posts/${targetPost.id}/likes`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      const likeRecord = await prisma.postLike.findUnique({
+        where: {
+          userId_postId: {
+            userId: currentUser.id,
+            postId: targetPost.id,
+          },
+        },
+      });
+      expect(likeRecord).not.toBeNull();
+    });
+
+    test('should be idempotent when liking an already liked post', async () => {
+      const targetPost = await postTestHelper.createPost(userBob.id);
+
+      await prisma.postLike.create({
+        data: {
+          postId: targetPost.id,
+          userId: currentUser.id,
+        },
+      });
+
+      const res = await agentA.post(`/api/posts/${targetPost.id}/likes`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      const likes = await prisma.postLike.findMany({
+        where: {
+          postId: targetPost.id,
+          userId: currentUser.id,
+        },
+      });
+      expect(likes).toHaveLength(1);
+    });
+
+    test('should return 404 when post does not exist', async () => {
+      const nonExistentId = '00000000-0000-0000-0000-000000000000';
+
+      const res = await agentA.post(`/api/posts/${nonExistentId}/likes`);
+
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toMatch(/not found/i);
+    });
+  });
+
+  describe('DELETE /api/posts/:postId/likes', () => {
+    test('should unlike a previously liked post', async () => {
+      const targetPost = await postTestHelper.createPost(userBob.id);
+
+      await prisma.postLike.create({
+        data: {
+          postId: targetPost.id,
+          userId: currentUser.id,
+        },
+      });
+
+      const res = await agentA.delete(`/api/posts/${targetPost.id}/likes`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      const likeRecord = await prisma.postLike.findUnique({
+        where: {
+          userId_postId: {
+            userId: currentUser.id,
+            postId: targetPost.id,
+          },
+        },
+      });
+      expect(likeRecord).toBeNull();
+    });
+
+    test('should be idempotent when unliking a post that is not liked', async () => {
+      const targetPost = await postTestHelper.createPost(userBob.id);
+
+      const res = await agentA.delete(`/api/posts/${targetPost.id}/likes`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+    });
+
+    test('should return 404 when post does not exist', async () => {
+      const nonExistentId = '00000000-0000-0000-0000-000000000000';
+
+      const res = await agentA.delete(`/api/posts/${nonExistentId}/likes`);
+
+      expect(res.status).toBe(404);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toMatch(/not found/i);
+    });
+  });
 });

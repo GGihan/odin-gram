@@ -43,3 +43,9 @@ export const deleteCommentSchema = {
 };
 
 export type DeleteCommentParams = z.infer<typeof deleteCommentSchema.params>;
+
+export const likeCommentSchema = {
+  params: uuidSchema('commentId'),
+};
+
+export type LikeCommentParams = z.infer<typeof likeCommentSchema.params>;
