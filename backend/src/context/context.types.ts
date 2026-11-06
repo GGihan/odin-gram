@@ -1,6 +1,6 @@
 export interface ViewerContext {
   users?: Record<string, UserViewerContext>;
-  // posts?: Record<string, PostViewerContext>;
+  posts?: Record<string, PostViewerContext>;
   // Future domains add here:
   // comments?: Record<string, CommentViewerContext>;
 }
@@ -9,9 +9,11 @@ export interface BuildContextInput {
   viewerId: string | null;
   userIds?: string[];
   userOptions?: UserContextOptions;
-  // postIds?: string[];
+  postIds?: string[];
   // commentsIds?: string[];
 }
+
+// User Context
 
 export interface UserFollowContext {
   isSelf: boolean;
@@ -25,8 +27,18 @@ export interface UserBlockContext {
   isBlockedBy?: boolean;
 }
 
-export type UserViewerContext = UserFollowContext & UserBlockContext;
-
 export interface UserContextOptions {
   includeBlocks?: boolean;
 }
+
+// combined user context
+export type UserViewerContext = UserFollowContext & UserBlockContext;
+
+// Post Context
+
+export interface PostLikeContext {
+  isLiked: boolean;
+}
+
+// combined post context
+export type PostViewerContext = PostLikeContext;

@@ -1,9 +1,5 @@
-import { prisma } from '../lib/prisma';
-
-export interface PostViewerContext {
-  isLiked: boolean;
-  // isBookmarked: boolean;
-}
+import type { PostLikeContext, PostViewerContext } from './context.types';
+import { resolvePostLikeContext } from './resolvers/post-like.resolver';
 
 export async function getPostViewerContextMap(
   viewerId: string | null,
@@ -14,25 +10,27 @@ export async function getPostViewerContextMap(
 
   const uniquePostIds = [...new Set(postIds)];
 
-  // Add more properties here in aray [likes, bookmark]
-  const [likes] = await Promise.all([
-    prisma.postLike.findMany({
-      where: { userId: viewerId, postId: { in: uniquePostIds } },
-      select: { postId: true },
-    }),
-    // prisma.bookmark.findMany({
-    //   where: { userId: viewerId, postId: { in: uniquePostIds } },
-    //   select: { postId: true },
-    // }),
-  ]);
+  // Sub-jobs just for the post context
+  let postLikeMap = new Map<string, PostLikeContext>();
+  // let bookmarkMap = new Map<string, PostBookmarkContext>();
 
-  const likedSet = new Set(likes.map((l) => l.postId));
-  // const bookmarkedSet = new Set(bookmarks.map((b) => b.postId));
+  const subJobs: Promise<void>[] = [];
+
+  // Post like context is always queried
+  subJobs.push(
+    resolvePostLikeContext(viewerId, postIds).then((res) => {
+      postLikeMap = res;
+    }),
+  );
+
+  await Promise.all(subJobs);
 
   for (const id of uniquePostIds) {
+    const postLike = postLikeMap.get(id);
+
     contextMap.set(id, {
-      isLiked: likedSet.has(id),
-      // isBookmarked: bookmarkedSet.has(id),
+      isLiked: postLike?.isLiked ?? false,
+      // isBookmarked: bookmarkMap.get(id)?.isBookmarked ?? false,
     });
   }
 

@@ -137,6 +137,11 @@ describe('Post Routes Integration Tests', () => {
           hasPendingRequest: false,
         }),
       );
+      expect(res.body.context.posts[testPost.id]).toEqual(
+        expect.objectContaining({
+          isLiked: false,
+        }),
+      );
     });
   });
 
@@ -246,6 +251,11 @@ describe('Post Routes Integration Tests', () => {
           isFollowing: false,
           isFollowedBy: false,
           hasPendingRequest: false,
+        }),
+      );
+      expect(res.body.context.posts[testPost.id]).toEqual(
+        expect.objectContaining({
+          isLiked: false,
         }),
       );
     });

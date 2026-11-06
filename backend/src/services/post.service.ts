@@ -60,11 +60,12 @@ export const postService = {
       cursorKey: 'id',
     });
 
-    const { userIds } = extractPostContextIds(items);
+    const { userIds, postIds } = extractPostContextIds(items);
 
     const context = await buildViewerContext({
       viewerId: userId,
       userIds,
+      postIds,
     });
 
     return {
@@ -92,11 +93,12 @@ export const postService = {
       throw new NotFoundError('Post not found');
     }
 
-    const { userIds } = extractPostContextIds([post]);
+    const { userIds, postIds } = extractPostContextIds([post]);
 
     const context = await buildViewerContext({
       viewerId: userId,
       userIds,
+      postIds,
     });
 
     return {
@@ -132,11 +134,12 @@ export const postService = {
       cursorKey: 'id',
     });
 
-    const { userIds } = extractPostContextIds(items);
+    const { userIds, postIds } = extractPostContextIds(items);
 
     const context = await buildViewerContext({
       viewerId: userId,
       userIds,
+      postIds,
     });
 
     return {

@@ -1,12 +1,13 @@
 import type { BuildContextInput, ViewerContext } from './context.types';
-// import { getPostViewerContextMap } from "./post-context";
+import { getPostViewerContextMap } from './post-context';
 import { getUserViewerContextMap } from './user-context';
 
 export async function buildViewerContext({
   viewerId,
   userIds,
   userOptions,
-  // postIds,
+  postIds,
+  // commentIds
 }: BuildContextInput): Promise<ViewerContext> {
   const context: ViewerContext = {};
 
@@ -24,13 +25,13 @@ export async function buildViewerContext({
     );
   }
 
-  // if (postIds && postIds.length > 0) {
-  //   jobs.push(
-  //     getPostViewerContextMap(viewerId, postIds).then((map) => {
-  //       context.posts = Object.fromEntries(map);
-  //     }),
-  //   );
-  // }
+  if (postIds && postIds.length > 0) {
+    jobs.push(
+      getPostViewerContextMap(viewerId, postIds).then((map) => {
+        context.posts = Object.fromEntries(map);
+      }),
+    );
+  }
 
   // Future resolvers plug in here with a simple `if (commentIds?.length)` check
 
