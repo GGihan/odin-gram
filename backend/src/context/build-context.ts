@@ -5,6 +5,7 @@ import { getUserViewerContextMap } from './user-context';
 export async function buildViewerContext({
   viewerId,
   userIds,
+  userOptions,
   // postIds,
 }: BuildContextInput): Promise<ViewerContext> {
   const context: ViewerContext = {};
@@ -17,7 +18,7 @@ export async function buildViewerContext({
 
   if (userIds && userIds.length > 0) {
     jobs.push(
-      getUserViewerContextMap(viewerId, userIds).then((map) => {
+      getUserViewerContextMap(viewerId, userIds, userOptions).then((map) => {
         context.users = Object.fromEntries(map);
       }),
     );

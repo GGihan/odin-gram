@@ -1,4 +1,6 @@
+import { userInfo } from 'node:os';
 import { RequestStatus } from '../../generated/prisma/enums';
+import { buildViewerContext } from '../context/build-context';
 import { assertNotSelf } from '../helpers/guard-helpers';
 import { paginate } from '../helpers/pagination-helpers';
 import { prisma } from '../lib/prisma';
@@ -192,12 +194,18 @@ export const followService = {
       cursorKey: 'sourceId',
     });
 
+    const context = await buildViewerContext({
+      viewerId: targetId,
+      userIds: items.map((follow) => follow.sourceId),
+    });
+
     return {
       data: items,
       pagination: {
         hasMore,
         nextCursor,
       },
+      context,
     };
   },
 
@@ -232,12 +240,18 @@ export const followService = {
       cursorKey: 'targetId',
     });
 
+    const context = await buildViewerContext({
+      viewerId: sourceId,
+      userIds: items.map((follow) => follow.targetId),
+    });
+
     return {
       data: items,
       pagination: {
         hasMore,
         nextCursor,
       },
+      context,
     };
   },
 };

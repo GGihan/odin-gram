@@ -1,50 +1,73 @@
-import { RequestStatus } from '../../generated/prisma/enums';
-import { prisma } from '../lib/prisma';
-
-export interface UserViewerContext {
-  isSelf: boolean;
-  isFollowing: boolean;
-  isFollowedBy: boolean;
-  hasPendingRequest: boolean;
-}
+import type {
+  UserBlockContext,
+  UserContextOptions,
+  UserFollowContext,
+  UserViewerContext,
+} from './context.types';
+import { resolveFollowContext } from './resolvers/follow.resolver';
 
 export async function getUserViewerContextMap(
   viewerId: string | null,
   targetUserIds: string[],
+  options?: UserContextOptions,
 ) {
   const contextMap = new Map<string, UserViewerContext>();
   if (!viewerId || targetUserIds.length === 0) return contextMap;
 
-  const targets = [...new Set(targetUserIds.filter((id) => id !== viewerId))];
+  const uniqueIds = [...new Set(targetUserIds)];
+  const nonSelfTargets = uniqueIds.filter((id) => id !== viewerId);
 
-  const records =
-    targets.length > 0
-      ? await prisma.follow.findMany({
-          where: {
-            OR: [
-              { sourceId: viewerId, targetId: { in: targets } },
-              { targetId: viewerId, sourceId: { in: targets } },
-            ],
-          },
-          select: { sourceId: true, targetId: true, status: true },
-        })
-      : [];
+  // Sub-jobs just for the user context
+  let followMap = new Map<string, UserFollowContext>();
+  // let blockMap = new Map<string, UserBlockContext>();
 
-  const outgoing = new Map<string, RequestStatus>();
-  const incoming = new Map<string, RequestStatus>();
+  const subJobs: Promise<void>[] = [];
 
-  for (const r of records) {
-    if (r.sourceId === viewerId) outgoing.set(r.targetId, r.status);
-    if (r.targetId === viewerId) incoming.set(r.sourceId, r.status);
-  }
+  // Follow context is always queried
+  subJobs.push(
+    resolveFollowContext(viewerId, nonSelfTargets).then((res) => {
+      followMap = res;
+    }),
+  );
 
-  for (const id of targetUserIds) {
+  // Block context is queried conditionally
+  // if (options?.includeBlocks) {
+  //   subJobs.push(
+  //     resolveBlockContext(viewerId, nonSelfTargets).then((res) => {
+  //       blockMap = res;
+  //     }),
+  //   );
+  // }
+
+  await Promise.all(subJobs);
+
+  // Combine modular pieces into the total UserViewerContext
+  for (const id of uniqueIds) {
     const isSelf = id === viewerId;
+
+    if (isSelf) {
+      contextMap.set(id, {
+        isSelf: true,
+        isFollowing: false,
+        isFollowedBy: false,
+        hasPendingRequest: false,
+        // ...(options?.includeBlocks && { isBlocked: false, isBlockedBy: false }),
+      });
+      continue;
+    }
+
+    const follow = followMap.get(id);
+    // const block = blockMap.get(id);
+
     contextMap.set(id, {
-      isSelf,
-      isFollowing: !isSelf && outgoing.get(id) === RequestStatus.ACCEPTED,
-      isFollowedBy: !isSelf && incoming.get(id) === RequestStatus.ACCEPTED,
-      hasPendingRequest: !isSelf && outgoing.get(id) === RequestStatus.PENDING,
+      isSelf: false,
+      isFollowing: follow?.isFollowing ?? false,
+      isFollowedBy: follow?.isFollowedBy ?? false,
+      hasPendingRequest: follow?.hasPendingRequest ?? false,
+      // ...(options?.includeBlocks && {
+      //   isBlocked: block?.isBlocked ?? false,
+      //   isBlockedBy: block?.isBlockedBy ?? false,
+      // }),
     });
   }
 

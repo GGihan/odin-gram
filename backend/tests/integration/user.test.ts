@@ -360,6 +360,36 @@ describe('User Routes Integration Tests', () => {
         nextCursor: null,
       });
     });
+
+    test('should return followers with viewer context', async () => {
+      await followTestHelper.createFollow(
+        userAlice.id,
+        currentUser.id,
+        RequestStatus.ACCEPTED,
+      );
+
+      const res = await agent.get(`/api/users/${currentUser.id}/followers`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      expect(res.body.data[0]).toEqual(
+        expect.objectContaining({
+          sourceId: userAlice.id,
+        }),
+      );
+
+      expect(res.body.context).toBeDefined();
+      expect(res.body.context.users).toBeDefined();
+      expect(res.body.context.users[userAlice.id]).toEqual(
+        expect.objectContaining({
+          isSelf: false,
+          isFollowing: false,
+          isFollowedBy: true,
+          hasPendingRequest: false,
+        }),
+      );
+    });
   });
 
   describe('GET /api/users/:userId/following', () => {
@@ -445,6 +475,36 @@ describe('User Routes Integration Tests', () => {
         hasMore: false,
         nextCursor: null,
       });
+    });
+
+    test('should return following with viewer context', async () => {
+      await followTestHelper.createFollow(
+        currentUser.id,
+        userAlice.id,
+        RequestStatus.ACCEPTED,
+      );
+
+      const res = await agent.get(`/api/users/${currentUser.id}/following`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      expect(res.body.data[0]).toEqual(
+        expect.objectContaining({
+          targetId: userAlice.id,
+        }),
+      );
+
+      expect(res.body.context).toBeDefined();
+      expect(res.body.context.users).toBeDefined();
+      expect(res.body.context.users[userAlice.id]).toEqual(
+        expect.objectContaining({
+          isSelf: false,
+          isFollowing: true,
+          isFollowedBy: false,
+          hasPendingRequest: false,
+        }),
+      );
     });
   });
 });

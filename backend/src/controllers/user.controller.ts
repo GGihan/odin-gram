@@ -44,7 +44,7 @@ export const getFollowers: RequestHandler = async (req, res) => {
   const { userId: targetUserId } = req.params as GetFollowersParams;
   const query = req.query as unknown as GetFollowersQuery;
 
-  const { data, pagination } = await followService.getFollowers(
+  const { data, pagination, context } = await followService.getFollowers(
     targetUserId,
     query,
   );
@@ -53,6 +53,7 @@ export const getFollowers: RequestHandler = async (req, res) => {
     success: true,
     data,
     pagination,
+    context,
   });
 };
 
@@ -60,7 +61,7 @@ export const getFollowing: RequestHandler = async (req, res) => {
   const { userId: targetUserId } = req.params as GetFollowingParams;
   const query = req.query as unknown as GetFollowingQuery;
 
-  const { data, pagination } = await followService.getFollowing(
+  const { data, pagination, context } = await followService.getFollowing(
     targetUserId,
     query,
   );
@@ -69,5 +70,6 @@ export const getFollowing: RequestHandler = async (req, res) => {
     success: true,
     data,
     pagination,
+    context,
   });
 };
