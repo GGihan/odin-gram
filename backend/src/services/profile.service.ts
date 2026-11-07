@@ -12,7 +12,7 @@ import { cloudinaryService } from './cloudinary.service';
 export const profileService = {
   getDefaultAvatarUrl(identifier: string): string {
     return generateGravatarUrl(identifier, {
-      size: 256,
+      size: 512,
       defaultImage: 'identicon', // Unique geometric pattern derived from the hash
     });
   },

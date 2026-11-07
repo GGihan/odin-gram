@@ -39,7 +39,7 @@ export async function uploadUserAvatar(fileBuffer: Buffer, userId: string) {
       overwrite: true,
       invalidate: true,
       transformation: [
-        { width: 300, height: 300, crop: 'fill', gravity: 'center' },
+        { width: 512, height: 512, crop: 'fill', gravity: 'center' },
         { fetch_format: 'auto', quality: 'auto' },
       ],
     },
@@ -56,7 +56,7 @@ export async function uploadUserAvatar(fileBuffer: Buffer, userId: string) {
 //       overwrite: true,
 //       invalidate: true,
 //       transformation: [
-//         { width: 300, height: 300, crop: 'fill', gravity: 'center' },
+//         { width: 512, height: 512, crop: 'fill', gravity: 'center' },
 //         { fetch_format: 'auto', quality: 'auto' },
 //       ],
 //     },

@@ -12,7 +12,7 @@ export function generateGravatarUrl(
   identifier: string, // Email or username
   options: GravatarOptions = {},
 ): string {
-  const { size = 256, defaultImage = 'identicon' } = options;
+  const { size = 512, defaultImage = 'identicon' } = options;
 
   // Sanitize according to Gravatar specification
   const cleaned = identifier.trim().toLowerCase();
