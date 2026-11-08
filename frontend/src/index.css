@@ -1,0 +1,246 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  height: 100%;
+  font-family: var(--font-ui);
+  /* Forces numbers to be uniform height and equal width */
+  font-variant-numeric: lining-nums tabular-nums;
+  /* Fallback for older fonts/browsers */
+  font-feature-settings:
+    'lnum' 1,
+    'tnum' 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  height: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font-size: 1rem;
+}
+
+label,
+.error-message {
+  font-size: 0.85rem;
+  /* color: var(--color-white); */
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/assets/fonts/Inter-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Sizes */
+  --space-xs: 0.25rem;
+  --space-s: 0.5rem;
+  --space-m: 1rem;
+  --space-l: 1.5rem;
+  --space-xl: 2rem;
+  --space-xxl: 4rem;
+  /* Fonts */
+  --font-fallbacks:
+    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen,
+    Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  --font-brand: 'Merienda', var(--font-fallbacks);
+  --font-ui: 'Inter', var(--font-fallbacks);
+  /* Colors */
+  /* UI */
+  /* --color-submit: #15803d;
+  --color-submit-hover: #166534;
+  --color-focus: #104d28; */
+  /* Standard Gray */
+  /* --color-gray-alot-light: #f8f8f8;
+  --color-gray-very-light: #ebeced;
+  --color-gray-light: #c4c6ca;
+  --color-gray: #7e7f83;
+  --color-gray-dark: #6c6c6e; */
+  /* Standard White and Black */
+  --color-white: #ffffff;
+  --color-black-light: #252525;
+  --color-black: #1e1e1e;
+  /* Confirmation */
+  --color-confirm: #36da7d;
+  --color-confirm-dark: #2bad63;
+  --color-deny: #e24848;
+  --color-deny-dark: #b73a3a;
+  /* Styles */
+  --color-primary: #c5e7c7;
+  --color-secondary: #75da7c;
+  --color-tertiary: #55a15a;
+  /* --surface-stage: #fcfdfc;
+  --surface-rail: #75da7c;
+  --chat-bubble-outgoing-bg: var(--color-primary);
+  --chat-bubble-incoming-bg: #e2e8f0;
+  --chat-bubble-text: var(--color-black);
+  --border-primary: #0e4c23;
+  --border-secondary: #e2e8f0;
+  --color-primary-selected: var(--color-tertiary); */
+  /* --color-primary: #c5e7c7; */
+  /* --color-primary: #c5cee7; */
+  /* --color-secondary: #75da7c; */
+  /* States */
+  /* --color-loading: #d8d9db; */
+  /* Text */
+  /* --text-muted: #64748b;
+  --text-muted-light: #86a0c5;
+  --text-muted-dark: #4f5c6f; */
+  /* Links */
+  /* --link: #275cd6;
+  --link-light: #749af1;
+  --link-dark: #0a1839; */
+  /* Hover */
+  /* --color-primary-hover: #b4dfb64f;
+  --color-secondary-hover: #dcf6ddf6;
+  --link-hover-light: var(--color-white); */
+
+  /* Z-Index */
+  /* Negative / Base */
+  --z-negative: -1;
+  --z-base: 0;
+
+  /* Sticky */
+  --z-sticky: 10; /* e.g., TopAppBar, sticky headers */
+
+  /* Transient overlays attached to page elements */
+  --z-window: 15;
+  --z-dropdown: 20; /* Dropdowns, Popovers, Select menus */
+  --z-drawer: 30; /* Navigation rails, side drawers on mobile */
+
+  /* Global blocking elements */
+  --z-modal-backdrop: 40;
+  --z-modal: 50; /* Dialogs, Confirm boxes */
+  --z-toast: 60; /* Notification toasts (always visible on top) */
+  --z-tooltip: 70; /* Tooltips (should sit above even open dialogs) */
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+ul {
+  list-style: none;
+}
+
+a {
+  text-decoration: none;
+  color: unset;
+  /* Removes blue rectangle when link is pressed */
+  -webkit-tap-highlight-color: transparent;
+  outline: 1px solid transparent;
+}
+
+.flex-row {
+  display: flex;
+  flex-direction: row;
+}
+
+.flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.inline-flex-row {
+  display: inline-flex;
+  flex-direction: row;
+}
+
+.inline-flex-column {
+  display: inline-flex;
+  flex-direction: column;
+}
+
+.loading-container {
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+button {
+  display: inline-grid;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  /* Removes blue rectangle when button is pressed */
+  -webkit-tap-highlight-color: transparent;
+
+  padding: var(--space-s);
+  background-color: unset;
+  border: none;
+}
+
+select {
+  border: none;
+}
+
+/* button:focus-visible,
+a:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--color-focus);
+} */
+
+/* input,
+textarea {
+  padding: var(--space-s);
+  background-color: var(--color-gray-very-light);
+  border: none;
+  border-radius: 8px;
+}
+
+input:focus-visible,
+input:active,
+textarea:focus-visible,
+textarea:active {
+  outline: 2px solid var(--color-focus);
+}
+
+button:not(:disabled):active {
+  filter: brightness(0.9);
+  box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.3);
+}
+
+@media (hover: hover) {
+  button:hover {
+    background-color: var(--color-gray-very-light);
+  }
+} */
+
+.error-message {
+  color: var(--color-deny);
+  font-size: 0.75rem;
+}
+
+.error-box {
+  color: var(--color-deny);
+  font-size: 0.75rem;
+  padding: var(--space-s);
+  border: 1px solid red;
+  border-radius: var(--space-s);
+  /* background-color: var(--color-gray-alot-light); */
+}
