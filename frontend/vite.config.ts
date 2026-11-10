@@ -9,6 +9,10 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),
+      '@backend/api': path.resolve(
+        import.meta.dirname,
+        '../backend/src/types/api.types.ts',
+      ),
     },
   },
 });
