@@ -1,0 +1,53 @@
+.loginContainer {
+  justify-content: center;
+  flex: 1;
+  max-width: 700px;
+  padding: var(--space-m);
+  gap: var(--space-m);
+}
+
+.title {
+  margin-top: var(--space-xl);
+  /* color: var(--color-black); */
+}
+
+.form {
+  gap: var(--space-m);
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+.formGroup label {
+  /* color: var(--color-black); */
+}
+
+.authFooter {
+  justify-content: flex-end;
+  font-family: var(--font-ui);
+  gap: var(--space-s);
+}
+
+.prompt {
+  /* color: var(--color-white); */
+}
+
+.actionLink {
+  /* color: var(--link-dark); */
+}
+
+@media (hover: hover) {
+  /* .actionLink:hover {
+    color: var(--link-hover-light);
+  } */
+}
+
+@media (min-width: 1024px) {
+  .loginContainer {
+    min-height: 600px;
+    padding: var(--space-xxl);
+  }
+}
