@@ -1,52 +1,68 @@
-import styles from "./Register.module.css";
-import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router";
-import { apiClient } from "@/config/api.js";
-import { handleApiFormErrors } from "@/utils/formErrors.js";
-import AuthLayout from "../layout/AuthLayout/AuthLayout";
-import { FormActions } from "../FormActions/FormActions";
-import { FormErrors } from "../ui/FormErrors/FormErrors";
-import { useState } from "react";
-import Logo from "../ui/Logo/Logo";
+import styles from './Register.module.css';
+import { useForm, type SubmitHandler } from 'react-hook-form';
+import { Link, useNavigate } from 'react-router';
+import { apiClient, ApiError } from '@/config/api.js';
+import { handleApiFormErrors } from '@/utils/formErrors.js';
+import { useState } from 'react';
+import AuthLayout from '@/components/layout/AuthLayout/AuthLayout';
+import { FormErrors } from '@/components/ui/FormErrors/FormErrors';
+import { FormActions } from '@/components/ui/FormActions/FormActions';
+// import Logo from "../ui/Logo/Logo";
+
+interface RegisterFormValues {
+  username: string;
+  password: string;
+  passwordConfirm: string;
+}
 
 export default function Register() {
-  const [serverErrors, setServerErrors] = useState([]);
-  const { register, handleSubmit, formState: { isSubmitting } } = useForm({
+  const [serverErrors, setServerErrors] = useState<string[]>([]);
+  const {
+    register,
+    handleSubmit,
+    formState: { isSubmitting },
+  } = useForm<RegisterFormValues>({
     reValidateMode: 'onSubmit',
   });
 
   const navigate = useNavigate();
 
-  const onSubmit = async (formData) => {
+  const onSubmit: SubmitHandler<RegisterFormValues> = async (formData) => {
     try {
       await apiClient('/auth/register', {
         method: 'POST',
         body: JSON.stringify(formData),
       });
 
-      navigate('/login', { replace: true });
-    } catch (error) {
-      handleApiFormErrors(error, setServerErrors);
+      await navigate('/login', { replace: true });
+    } catch (error: unknown) {
+      if (error instanceof ApiError) {
+        handleApiFormErrors(error, setServerErrors);
+      }
     }
   };
 
   return (
-    <AuthLayout 
+    <AuthLayout
       title="Create account"
-      subtitle='Join the community and get connected!'
+      subtitle="Join the community and get connected!"
     >
       <div className={`${styles.registerContainer} flex-column`}>
         <div className={`${styles.header} flex-row`}>
-          <Logo />
+          {/* <Logo /> */}
+          <p>Header Filler</p>
         </div>
         <h1 className={styles.title}>Register</h1>
         <FormErrors errors={serverErrors} />
-        <form onSubmit={handleSubmit(onSubmit)} className={`${styles.form} flex-column`}>
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className={`${styles.form} flex-column`}
+        >
           <div className={styles.formGroup}>
             <label htmlFor="username">Username</label>
             <input
-              id='username'
-              type='text'
+              id="username"
+              type="text"
               {...register('username')}
               placeholder="Username"
             />
@@ -55,8 +71,8 @@ export default function Register() {
           <div className={styles.formGroup}>
             <label htmlFor="password">Password</label>
             <input
-              id='password'
-              type='password'
+              id="password"
+              type="password"
               {...register('password')}
               placeholder="Choose password"
             />
@@ -65,11 +81,11 @@ export default function Register() {
           <div className={styles.formGroup}>
             <label htmlFor="passwordConfirm">Confirm password</label>
             <input
-              id='passwordConfirm'
-              type='password'
+              id="passwordConfirm"
+              type="password"
               {...register('passwordConfirm')}
               placeholder="Confirm password"
-            /> 
+            />
           </div>
 
           <FormActions submitText="Register" isSubmitting={isSubmitting} />
@@ -84,4 +100,4 @@ export default function Register() {
       </div>
     </AuthLayout>
   );
-};
+}

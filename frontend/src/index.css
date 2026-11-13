@@ -11,6 +11,7 @@ html {
 body {
   height: 100%;
   font-family: var(--font-ui);
+  background-color: var(--bg-page);
   /* Forces numbers to be uniform height and equal width */
   font-variant-numeric: lining-nums tabular-nums;
   /* Fallback for older fonts/browsers */
@@ -62,54 +63,91 @@ label,
   --font-brand: 'Merienda', var(--font-fallbacks);
   --font-ui: 'Inter', var(--font-fallbacks);
   /* Colors */
-  /* UI */
-  /* --color-submit: #15803d;
-  --color-submit-hover: #166534;
-  --color-focus: #104d28; */
-  /* Standard Gray */
-  /* --color-gray-alot-light: #f8f8f8;
-  --color-gray-very-light: #ebeced;
-  --color-gray-light: #c4c6ca;
-  --color-gray: #7e7f83;
-  --color-gray-dark: #6c6c6e; */
-  /* Standard White and Black */
   --color-white: #ffffff;
-  --color-black-light: #252525;
-  --color-black: #1e1e1e;
-  /* Confirmation */
-  --color-confirm: #36da7d;
-  --color-confirm-dark: #2bad63;
-  --color-deny: #e24848;
-  --color-deny-dark: #b73a3a;
+  --color-black: #000000;
+
+  /* Neutral scale */
+  --zinc-50: #fafafa;
+  --zinc-100: #f4f4f5;
+  --zinc-200: #e4e4e7;
+  --zinc-300: #d4d4d8;
+  --zinc-400: #a1a1aa;
+  --zinc-500: #71717a;
+  --zinc-600: #52525b;
+  --zinc-700: #3f3f46;
+  --zinc-800: #27272a;
+  --zinc-900: #18181b;
+  --zinc-950: #09090b;
+
+  /* Red */
+  --red-50: #fef2f2;
+  --red-100: #fee2e2;
+  --red-200: #fecaca;
+  --red-500: #ef4444;
+  --red-600: #dc2626;
+  --red-700: #b91c1c;
+
+  /* Green */
+  --green-50: #f0fdf4;
+  --green-100: #dcfce7;
+  --green-200: #bbf7d0;
+  --green-500: #22c55e;
+  --green-600: #16a34a;
+
   /* Styles */
-  --color-primary: #c5e7c7;
-  --color-secondary: #75da7c;
-  --color-tertiary: #55a15a;
-  /* --surface-stage: #fcfdfc;
-  --surface-rail: #75da7c;
-  --chat-bubble-outgoing-bg: var(--color-primary);
-  --chat-bubble-incoming-bg: #e2e8f0;
-  --chat-bubble-text: var(--color-black);
-  --border-primary: #0e4c23;
-  --border-secondary: #e2e8f0;
-  --color-primary-selected: var(--color-tertiary); */
-  /* --color-primary: #c5e7c7; */
-  /* --color-primary: #c5cee7; */
-  /* --color-secondary: #75da7c; */
-  /* States */
-  /* --color-loading: #d8d9db; */
-  /* Text */
-  /* --text-muted: #64748b;
-  --text-muted-light: #86a0c5;
-  --text-muted-dark: #4f5c6f; */
-  /* Links */
-  /* --link: #275cd6;
-  --link-light: #749af1;
-  --link-dark: #0a1839; */
-  /* Hover */
-  /* --color-primary-hover: #b4dfb64f;
-  --color-secondary-hover: #dcf6ddf6;
-  --link-hover-light: var(--color-white); */
+  /* Brand: Terracotta */
+  --terracotta-50: #fdf6f3;
+  --terracotta-100: #faebe5;
+  --terracotta-200: #f5d4c8;
+  --terracotta-300: #edb4a2;
+  --terracotta-400: #e58f74;
+  --terracotta-500: #de6e4b;
+  --terracotta-600: #c95431;
+  --terracotta-700: #a74123;
+  --terracotta-800: #88361f;
+  --terracotta-900: #702f1d;
+  --terracotta-950: #3d160c;
+
+  /* Surface & Canvas */
+  --bg-page: var(--zinc-50);
+  --bg-card: var(--white);
+  --bg-modal: var(--white);
+  --bg-input: var(--white);
+  --bg-hover: var(--zinc-100);
+
+  /* Borders & Dividers */
+  --border-default: var(--zinc-200);
+  --border-focus: var(--zinc-400);
+
+  /* Typography */
+  --text-primary: var(--zinc-950);
+  --text-secondary: var(--zinc-600);
+  --text-muted: var(--zinc-500);
+  --text-inverse: var(--color-white);
+
+  /* Primary Action (Terracotta) */
+  --action-bg: var(--terracotta-600); /* Main button background */
+  --action-bg-hover: var(--terracotta-700); /* Main button on hover */
+  --action-bg-active: var(
+    --terracotta-800
+  ); /* Main button when clicked/pressed */
+  --action-tint: var(--terracotta-50); /* Badge fill, selection highlight */
+  --action-border: var(--terracotta-200); /* Highlighted container border */
+
+  /* Destructive Action (Red) */
+  --danger-bg: var(--red-600);
+  --danger-bg-hover: var(--red-700);
+  --danger-text: var(--red-600);
+  --danger-border: var(--red-200);
+  --danger-tint: var(--red-50);
+
+  /* Success Status (Green) */
+  --success-text: var(--green-600);
+  --success-border: var(--green-200);
+  --success-tint: var(--green-50);
+
+  /* Focus & Accessibility */
+  --focus-ring: var(--terracotta-600);
 
   /* Z-Index */
   /* Negative / Base */
@@ -117,7 +155,7 @@ label,
   --z-base: 0;
 
   /* Sticky */
-  --z-sticky: 10; /* e.g., TopAppBar, sticky headers */
+  --z-sticky: 10; /* e.g., sticky headers */
 
   /* Transient overlays attached to page elements */
   --z-window: 15;
@@ -199,48 +237,51 @@ select {
   border: none;
 }
 
-/* button:focus-visible,
+button:focus-visible,
 a:focus-visible,
 select:focus-visible {
-  outline: 2px solid var(--color-focus);
-} */
-
-/* input,
-textarea {
-  padding: var(--space-s);
-  background-color: var(--color-gray-very-light);
-  border: none;
-  border-radius: 8px;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 input:focus-visible,
-input:active,
-textarea:focus-visible,
-textarea:active {
-  outline: 2px solid var(--color-focus);
+/* input:active, */
+textarea:focus-visible
+/* textarea:active  */ {
+  /* outline: 2px solid var(--focus-ring); */
+  outline: none;
+  border-color: var(--focus-ring);
 }
 
-button:not(:disabled):active {
-  filter: brightness(0.9);
-  box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.3);
+input,
+textarea {
+  padding: var(--space-s);
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
 }
-
+/* 
 @media (hover: hover) {
   button:hover {
     background-color: var(--color-gray-very-light);
   }
 } */
+/* 
+button:not(:disabled):active {
+  filter: brightness(0.9);
+  box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.3);
+} */
 
 .error-message {
-  color: var(--color-deny);
+  color: var(--danger-text);
   font-size: 0.75rem;
 }
 
 .error-box {
-  color: var(--color-deny);
+  background-color: var(--danger-tint);
+  color: var(--danger-text);
   font-size: 0.75rem;
   padding: var(--space-s);
-  border: 1px solid red;
+  border: 1px solid var(--danger-border);
   border-radius: var(--space-s);
-  /* background-color: var(--color-gray-alot-light); */
 }
