@@ -48,3 +48,9 @@ export type PostCardResponse = ApiResponse<PostCardDto>;
 export type CommentCardResponse = ApiResponse<CommentCardDto>;
 export type FollowerRecordResponse = ApiResponse<FollowerRecordDto>;
 export type FollowingRecordResponse = ApiResponse<FollowingRecordDto>;
+
+export type UserListResponse = ApiResponse<UserSummaryDto[]>;
+export type PostListResponse = ApiResponse<PostCardDto[]>;
+export type CommentListResponse = ApiResponse<CommentCardDto[]>;
+export type FollowerListResponse = ApiResponse<FollowerRecordDto[]>;
+export type FollowingListResponse = ApiResponse<FollowingRecordDto[]>;
