@@ -13,7 +13,7 @@ export default function Header({ className }: HeaderProps) {
   return (
     <header className={combinedClassName}>
       {/* <Logo fontSize={"1rem"} logoSize={"25"} /> */}
-      <h1>This is the app Header</h1>
+      <h1>Odin-Gram</h1>
     </header>
   );
 }
