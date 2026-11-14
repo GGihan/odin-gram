@@ -30,7 +30,7 @@
 
 @media (min-width: 1024px) {
   .appShell {
-    grid-template-columns: auto 1fr;
+    grid-template-columns: 140px 1fr;
     grid-template-rows: auto 1fr auto;
     grid-template-areas:
       'header header'

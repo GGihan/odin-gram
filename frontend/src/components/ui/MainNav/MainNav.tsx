@@ -51,11 +51,7 @@ export default function MainNav({ className }: MainNavProps) {
 
         {user && (
           <li className={`${styles.menuItem} flex-row`}>
-            <Button
-              className={styles.logoutButton}
-              direction="column"
-              onClick={handleLogout}
-            >
+            <Button className={styles.logoutButton} onClick={handleLogout}>
               <img
                 className={styles.linkIcon}
                 src={logoutIcon}

@@ -1,5 +1,4 @@
 .navContainer {
-  width: 100%;
   /* background-color: var(--surface-rail); */
   /* z-index: var(--z-drawer); */
 }
@@ -20,12 +19,12 @@
 .logoutButton {
   display: flex;
   flex-direction: column;
+  --btn-direction: column;
   align-items: center;
-  justify-content: center;
-  width: 100%;
+  flex: 1;
   padding: var(--space-xs);
   gap: var(--space-xs);
-  font-size: 1rem;
+  --btn-gap: var(--space-xs);
   border-radius: var(--space-s);
 }
 
@@ -48,7 +47,6 @@
 
 @media (min-width: 1024px) {
   .navContainer {
-    width: 5rem;
     height: 100%;
   }
 
@@ -60,7 +58,17 @@
   }
 
   .menuItem {
-    justify-content: center;
     width: 100%;
+  }
+
+  .logoutButton {
+    --btn-justify-content: flex-start;
+    --btn-direction: row;
+    --btn-gap: var(--space-m);
+  }
+
+  .linkGroup {
+    flex-direction: row;
+    gap: var(--space-m);
   }
 }

@@ -9,8 +9,9 @@
 .contentSlot {
   display: inline-flex;
   align-items: center;
-  justify-content: inherit;
+  justify-content: var(--btn-justify-content, inherit);
   width: 100%;
+  flex-direction: var(--btn-direction, row);
   gap: var(--btn-gap, var(--space-s));
 }
 

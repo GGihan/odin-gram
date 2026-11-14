@@ -2,30 +2,19 @@ import type { ComponentPropsWithoutRef } from 'react';
 import LoadingSpinner from '../LoadingSpinner/LoadingSpinner';
 import styles from './Button.module.css';
 
-type ButtonDirection = 'row' | 'row-reverse' | 'column';
-
 export interface ButtonProps extends ComponentPropsWithoutRef<'button'> {
   isLoading?: boolean;
-  direction?: ButtonDirection;
 }
-
-const directionClassMap: Record<ButtonDirection, string> = {
-  row: styles.row,
-  'row-reverse': styles.rowReverse,
-  column: styles.column,
-};
 
 export default function Button({
   className = '',
   type = 'button',
   isLoading = false,
   disabled = false,
-  direction = 'row',
   children,
   ...props
 }: ButtonProps) {
   const combinedClassName = `${styles.button} ${className}`.trim();
-  const slotClassName = `${styles.contentSlot} ${directionClassMap[direction]}`;
 
   return (
     <button
@@ -42,7 +31,7 @@ export default function Button({
       )}
 
       <span
-        className={slotClassName}
+        className={styles.contentSlot}
         style={{ visibility: isLoading ? 'hidden' : 'visible' }}
       >
         {children}
