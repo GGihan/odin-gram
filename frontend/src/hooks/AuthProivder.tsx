@@ -55,7 +55,7 @@ export default function AuthProvider({ children }: PropsWithChildren) {
     >
       {isLoadingAuth ? (
         <div className="loading-container">
-          <LoadingSpinner size="40" />
+          <LoadingSpinner size="4rem" />
         </div>
       ) : (
         children

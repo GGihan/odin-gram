@@ -3,6 +3,7 @@ import styles from './App.module.css';
 import Header from './components/ui/Header/Header';
 import Footer from './components/ui/Footer/Footer';
 import { useMediaQuery } from './hooks/userMediaQuery';
+import MainNav from './components/ui/MainNav/MainNav';
 
 function App() {
   const isMobile = useMediaQuery('(max-width: 1028px)');
@@ -11,9 +12,7 @@ function App() {
     <div className={styles.appShell}>
       {!isMobile && <Header className={styles.header} />}
 
-      {/* <div className="app-nav">
-          <MainNav />
-        </div> */}
+      <MainNav className={styles.nav} />
 
       <main className={styles.main}>
         <Outlet />

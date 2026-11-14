@@ -1,6 +1,6 @@
 import styles from './LoadingSpinner.module.css';
 
-export default function LoadingSpinner({ size = '20px', className = '' }) {
+export default function LoadingSpinner({ size = '1.25rem', className = '' }) {
   return (
     <span
       className={`${styles.spinner} ${className}`}

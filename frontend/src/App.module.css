@@ -11,27 +11,30 @@
   grid-area: footer;
 }
 
+.header,
+.nav,
+.main,
+.footer {
+  border: 1px solid var(--color-black);
+}
+
 .appShell {
   display: grid;
   min-height: 100dvh;
   grid-template-columns: 1fr;
-  grid-template-rows: 1fr;
-  grid-template-areas: 'main';
-  /* grid-template-rows: 1fr auto;
-  grid-template-areas: 'main nav'; */
+  grid-template-rows: 1fr auto;
+  grid-template-areas:
+    'main'
+    'nav';
 }
 
 @media (min-width: 1024px) {
   .appShell {
-    grid-template-columns: 240px 1fr;
+    grid-template-columns: auto 1fr;
     grid-template-rows: auto 1fr auto;
     grid-template-areas:
       'header header'
-      'main    main'
+      'nav    main'
       'footer footer';
-    /* grid-template-areas:
-    'header header'
-    'nav    main'
-    'footer footer'; */
   }
 }
