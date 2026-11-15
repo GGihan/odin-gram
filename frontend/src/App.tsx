@@ -6,7 +6,7 @@ import { useMediaQuery } from './hooks/userMediaQuery';
 import MainNav from './components/ui/MainNav/MainNav';
 
 function App() {
-  const isMobile = useMediaQuery('(max-width: 1028px)');
+  const isMobile = useMediaQuery('(max-width: 1023px)');
 
   return (
     <div className={styles.appShell}>

@@ -133,9 +133,9 @@ label,
 
   /* Surface & Canvas */
   --bg-page: var(--zinc-50);
-  --bg-card: var(--white);
-  --bg-modal: var(--white);
-  --bg-input: var(--white);
+  --bg-card: var(--color-white);
+  --bg-modal: var(--color-white);
+  --bg-input: var(--color-white);
   --bg-hover: var(--zinc-100);
 
   /* Borders & Dividers */
