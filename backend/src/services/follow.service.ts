@@ -1,4 +1,3 @@
-import { userInfo } from 'node:os';
 import { RequestStatus } from '../../generated/prisma/enums';
 import { buildViewerContext } from '../context/build-context';
 import { assertNotSelf } from '../helpers/guard-helpers';

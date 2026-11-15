@@ -33,6 +33,9 @@ export interface ApiResponse<T> {
   context?: ViewerContext;
 }
 
+export type ViewerContextData = ViewerContext;
+
+// Single Data
 export type UserPageDataDto = Prettify<UserPageData>;
 export type UserSummaryDto = Prettify<UserSummary>;
 export type ProfileBaseDto = Prettify<ProfileBase>;
@@ -41,6 +44,7 @@ export type CommentCardDto = Prettify<CommentCard>;
 export type FollowerRecordDto = Prettify<FollowerRecord>;
 export type FollowingRecordDto = Prettify<FollowingRecord>;
 
+// Single Data Responses
 export type UserPageDataResponse = ApiResponse<UserPageDataDto>;
 export type UserSummaryResponse = ApiResponse<UserSummaryDto>;
 export type ProfileBaseResponse = ApiResponse<ProfileBaseDto>;
@@ -49,6 +53,7 @@ export type CommentCardResponse = ApiResponse<CommentCardDto>;
 export type FollowerRecordResponse = ApiResponse<FollowerRecordDto>;
 export type FollowingRecordResponse = ApiResponse<FollowingRecordDto>;
 
+// Array Data Responses
 export type UserListResponse = ApiResponse<UserSummaryDto[]>;
 export type PostListResponse = ApiResponse<PostCardDto[]>;
 export type CommentListResponse = ApiResponse<CommentCardDto[]>;
