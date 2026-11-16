@@ -17,7 +17,7 @@ export async function getCommentViewerContextMap(
 
   // Comment like context is always queried
   subJobs.push(
-    resolveCommentLikeContext(viewerId, commentIds).then((res) => {
+    resolveCommentLikeContext(viewerId, uniqueCommentIds).then((res) => {
       commentLikeMap = res;
     }),
   );

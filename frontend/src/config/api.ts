@@ -1,3 +1,5 @@
+import { mergeViewerContext } from '@/hooks/useViewerContext';
+
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '';
 
 /** Structure produced by handleValidation middleware: { field, message } */
@@ -98,5 +100,12 @@ export async function apiClient<TResponse = unknown>(
     return undefined as TResponse;
   }
 
-  return (await response.json()) as TResponse;
+  const json = await response.json();
+
+  // Add context to viewer context when receiving context via requests
+  if (json?.context) {
+    mergeViewerContext(json.context);
+  }
+
+  return json as TResponse;
 }

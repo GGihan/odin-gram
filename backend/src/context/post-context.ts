@@ -18,7 +18,7 @@ export async function getPostViewerContextMap(
 
   // Post like context is always queried
   subJobs.push(
-    resolvePostLikeContext(viewerId, postIds).then((res) => {
+    resolvePostLikeContext(viewerId, uniquePostIds).then((res) => {
       postLikeMap = res;
     }),
   );

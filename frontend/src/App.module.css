@@ -6,6 +6,9 @@
 }
 .main {
   grid-area: main;
+  display: flex;
+  justify-content: center;
+  /* min-width: 0 */
 }
 .footer {
   grid-area: footer;
