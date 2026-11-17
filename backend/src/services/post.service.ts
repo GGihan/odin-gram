@@ -120,14 +120,15 @@ export const postService = {
   },
 
   async getUserPosts(
-    userId: string,
+    viewerId: string,
+    targetUserId: string,
     query: GetUserPostsQuery,
   ): Promise<ServiceResult<PostCard[]>> {
     const { limit, cursor } = query;
 
     const result = await prisma.post.findMany({
       where: {
-        authorId: userId,
+        authorId: targetUserId,
       },
       select: postCardSelect,
       take: limit + 1,
@@ -149,7 +150,7 @@ export const postService = {
     const { userIds, postIds, commentIds } = extractPostContextIds(items);
 
     const context = await buildViewerContext({
-      viewerId: userId,
+      viewerId,
       userIds,
       postIds,
       commentIds,

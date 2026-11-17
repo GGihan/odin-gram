@@ -169,6 +169,7 @@ export const followService = {
   },
 
   async getFollowers(
+    viewerId: string,
     targetId: string,
     query: GetFollowersQuery,
   ): Promise<ServiceResult<FollowerRecord[]>> {
@@ -200,7 +201,7 @@ export const followService = {
     });
 
     const context = await buildViewerContext({
-      viewerId: targetId,
+      viewerId,
       userIds: items.map((follow) => follow.sourceId),
     });
 
@@ -215,6 +216,7 @@ export const followService = {
   },
 
   async getFollowing(
+    viewerId: string,
     sourceId: string,
     query: GetFollowingQuery,
   ): Promise<ServiceResult<FollowerRecord[]>> {
@@ -246,7 +248,7 @@ export const followService = {
     });
 
     const context = await buildViewerContext({
-      viewerId: sourceId,
+      viewerId,
       userIds: items.map((follow) => follow.targetId),
     });
 

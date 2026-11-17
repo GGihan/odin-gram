@@ -56,10 +56,12 @@ export const getPostById: RequestHandler = async (req, res) => {
 };
 
 export const getUserPosts: RequestHandler = async (req, res) => {
+  const viewerId = req.user!.id;
   const { userId: targetUserId } = req.params as GetUserPostsParams;
   const query = req.query as unknown as GetUserPostsQuery;
 
   const { data, pagination, context } = await postService.getUserPosts(
+    viewerId,
     targetUserId,
     query,
   );
