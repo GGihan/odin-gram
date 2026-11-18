@@ -1,0 +1,101 @@
+.card {
+  justify-self: center;
+  width: 100%;
+  max-width: 800px;
+  height: auto;
+}
+
+.avatar {
+  border: 3px solid var(--border-default);
+  border-radius: 40px;
+  aspect-ratio: 1 / 1;
+}
+
+.authorMeta {
+  align-items: center;
+}
+
+.attachmentContainer {
+  position: relative;
+  display: flex;
+}
+
+.attachment {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.5 / 1;
+  object-fit: cover;
+}
+
+.attachmentControls {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  right: 12px;
+  transform: translateY(-50%);
+  display: flex;
+  pointer-events: none;
+}
+
+.chevronIcon {
+  color: var(--color-white);
+}
+
+.prevButton,
+.nextButton {
+  padding: 0;
+  border: 2px solid var(--border-default);
+  border-radius: 50%;
+  background-color: var(--overlay-bg);
+  pointer-events: auto;
+}
+
+.nextButton {
+  margin-left: auto;
+}
+
+.postControls {
+  justify-content: space-between;
+}
+
+.userButtons {
+  gap: var(--space-s);
+}
+
+.likeButton,
+.commentButton {
+  --btn-justify-content: flex-start;
+  min-width: 80px;
+}
+
+.heartIcon {
+  transition:
+    color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.likedHeartIcon {
+  color: var(--danger);
+}
+
+.authorControls {
+  gap: var(--space-s);
+}
+
+.editLink,
+.deleteButton {
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-s) var(--space-m);
+}
+
+.trashIcon {
+  color: var(--danger-text);
+}
+
+@media (hover: hover) {
+  .prevButton:hover,
+  .nextButton:hover {
+    background-color: var(--overlay-bg-hover);
+  }
+}

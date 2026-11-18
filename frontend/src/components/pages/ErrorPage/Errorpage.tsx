@@ -1,5 +1,6 @@
 import styles from './ErrorPage.module.css';
 import { Link } from 'react-router';
+import arrowLeftIcon from '@/assets/icons/arrow-left.svg';
 
 export default function ErrorPage() {
   return (
@@ -13,7 +14,7 @@ export default function ErrorPage() {
       >
         <img
           className={styles.returnImage}
-          src={arrowLeft}
+          src={arrowLeftIcon}
           alt=""
           width="24"
           height="24"
