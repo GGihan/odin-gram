@@ -1,0 +1,44 @@
+.avatar {
+  border: 3px solid var(--border-default);
+  border-radius: 8px;
+  background-color: var(--bg-avatar);
+  aspect-ratio: 1 / 1;
+}
+
+.header {
+  align-items: center;
+}
+
+.commentControls {
+  justify-content: space-between;
+}
+
+.likeButton {
+  --btn-justify-content: flex-start;
+  min-width: 80px;
+}
+
+.heartIcon {
+  transition:
+    color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.likedHeartIcon {
+  color: var(--danger);
+}
+
+.authorControls {
+  gap: var(--space-s);
+}
+
+.editButton,
+.deleteButton {
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-s) var(--space-m);
+}
+
+.trashIcon {
+  color: var(--danger-text);
+}

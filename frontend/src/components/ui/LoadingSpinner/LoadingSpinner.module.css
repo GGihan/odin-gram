@@ -1,10 +1,10 @@
 .spinner {
+  color: var(--loading-state);
   display: inline-block;
-  border: 2px solid rgba(255, 255, 255, 0.3);
+  border: 2px solid color-mix(in srgb, currentColor 20%, transparent);
   border-top-color: currentColor;
   border-radius: 50%;
   box-sizing: border-box;
-
   animation: spin 0.75s linear infinite;
 }
 

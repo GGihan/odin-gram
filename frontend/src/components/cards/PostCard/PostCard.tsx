@@ -20,12 +20,16 @@ import {
   MessageSquareTextIcon,
   TrashIcon,
 } from 'lucide-react';
+import Modal from '@/components/ui/Modal/Modal';
+import PostComments from '@/components/modals/PostComments/PostComments';
 
 interface PostCardProps {
   post: PostCardDto;
 }
 
 export default function PostCard({ post }: PostCardProps) {
+  const [isDeletingPost, setIsDeletingPost] = useState(false);
+  const [isCommentsOpen, setIsCommentsOpen] = useState(false);
   const attachments = post.attachments ?? [];
   const hasAttachments = attachments.length > 0;
   const hasMultipleAttachments = attachments.length > 1;
@@ -86,8 +90,6 @@ export default function PostCard({ post }: PostCardProps) {
     }
   };
 
-  const [isDeletingPost, setIsDeletingPost] = useState(false);
-
   const handleDeletePost = async () => {
     if (isDeletingPost) return;
 
@@ -132,7 +134,7 @@ export default function PostCard({ post }: PostCardProps) {
           {post.author.profile?.displayName}
         </span>
         <time
-          className={styles.date}
+          className={styles.timestamp}
           dateTime={post.createdAt}
           title={formatFullDate(post.createdAt)}
         >
@@ -202,18 +204,31 @@ export default function PostCard({ post }: PostCardProps) {
             <span className={styles.likeCount}>{post._count.likes}</span>
           </Button>
 
-          <Button
-            className={styles.commentButton}
-            // onClick={() => handleOpenComments()}
-            aria-label="Open comments"
-            title="Open comments"
+          <Modal
+            open={isCommentsOpen}
+            onOpenChange={setIsCommentsOpen}
+            title={`Comments`}
+            description={`${post.title}`}
+            trigger={
+              <Button
+                className={styles.commentButton}
+                aria-label="View comments"
+                title="View comments"
+              >
+                <MessageSquareTextIcon
+                  className={styles.messageSquareTextIcon}
+                  aria-hidden="true"
+                />
+                <span className={styles.commentCount}>
+                  {post._count.comments}
+                </span>
+              </Button>
+            }
           >
-            <MessageSquareTextIcon
-              className={styles.messageSquareTextIcon}
-              aria-hidden="true"
-            />
-            <span className={styles.commentCount}>{post._count.comments}</span>
-          </Button>
+            {isCommentsOpen && (
+              <PostComments postId={post.id} postAuthorId={postAuthorId} />
+            )}
+          </Modal>
         </div>
 
         {isPostAuthor && (

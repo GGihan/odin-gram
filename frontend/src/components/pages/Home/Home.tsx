@@ -3,6 +3,7 @@ import styles from './Home.module.css';
 import useSWR from 'swr';
 import { apiClient } from '@/config/api';
 import PostCard from '@/components/cards/PostCard/PostCard';
+import LoadingSpinner from '@/components/ui/LoadingSpinner/LoadingSpinner';
 
 const postsFetcher = (url: string) =>
   apiClient<PostListResponse>(url).then((res) => res.data);
@@ -21,8 +22,14 @@ export default function Home() {
     },
   );
 
-  if (isLoadingPosts || postsError || !posts) {
-    return null;
+  if (postsError) return <div>{'Failed to load posts'}</div>;
+
+  if (isLoadingPosts || !posts) {
+    return (
+      <div className="loading-container">
+        <LoadingSpinner size="4rem" />
+      </div>
+    );
   }
 
   return (

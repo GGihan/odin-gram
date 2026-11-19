@@ -25,6 +25,8 @@ body {
 
 #root {
   height: 100%;
+  /* decide if its a good fit */
+  scrollbar-color: var(--zinc-400) transparent;
 }
 
 button,
@@ -137,6 +139,7 @@ label,
   --bg-modal: var(--color-white);
   --bg-input: var(--color-white);
   --bg-hover: var(--zinc-100);
+  --bg-avatar: var(--zinc-100);
 
   /* Borders & Dividers */
   --border-default: var(--zinc-200);
@@ -170,8 +173,9 @@ label,
   --success-border: var(--green-200);
   --success-tint: var(--green-50);
 
-  /* Focus & Accessibility */
+  /* Focus & State */
   --focus-ring: var(--terracotta-600);
+  --loading-state: var(--terracotta-800);
 
   /* Media Overlays (Gallery controls, badges, scrims) */
   --overlay-bg: rgb(24 24 27 / 0.65); /* --zinc-900 @ 65% */

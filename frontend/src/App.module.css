@@ -11,6 +11,7 @@
   align-items: center;
   overflow-y: auto;
   /* min-width: 0 */
+  scrollbar-gutter: stable;
 }
 .footer {
   grid-area: footer;
