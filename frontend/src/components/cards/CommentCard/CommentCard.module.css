@@ -1,3 +1,12 @@
+.card {
+  gap: var(--space-xs);
+}
+
+.header {
+  align-items: center;
+  gap: var(--space-m);
+}
+
 .avatar {
   border: 3px solid var(--border-default);
   border-radius: 8px;
@@ -5,8 +14,12 @@
   aspect-ratio: 1 / 1;
 }
 
-.header {
-  align-items: center;
+.author {
+  font-weight: bold;
+}
+
+.timestamp {
+  color: var(--text-muted);
 }
 
 .commentControls {

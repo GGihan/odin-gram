@@ -15,7 +15,7 @@ export default function Home() {
     isLoading: isLoadingPosts,
     mutate: refetchPosts,
   } = useSWR(
-    `/users/64ce1054-cda2-46c7-b73e-e3e17d7a2888/posts`,
+    `/users/c78bfec1-a3b8-4708-9545-bb173e5bb870/posts`,
     postsFetcher,
     {
       revalidateOnFocus: false,

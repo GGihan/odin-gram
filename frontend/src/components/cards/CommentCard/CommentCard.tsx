@@ -48,7 +48,7 @@ export default function CommentCard({
 
   return (
     <li key={comment.id} className={styles.commentItem}>
-      <article className={styles.comment}>
+      <article className={`${styles.card} flex-column`}>
         <header className={`${styles.header} flex-row`}>
           <img
             className={styles.avatar}
@@ -65,7 +65,7 @@ export default function CommentCard({
             dateTime={comment.createdAt}
             title={formatFullDate(comment.createdAt)}
           >
-            {formatCompactDate(comment.createdAt)}
+            -{formatCompactDate(comment.createdAt)}
           </time>
         </header>
 
@@ -105,7 +105,7 @@ export default function CommentCard({
             {canDeleteComment && (
               <Button
                 className={styles.deleteButton}
-                onClick={() => handleDeleteClick()}
+                onClick={handleDeleteClick}
                 isLoading={isDeletingComment}
                 aria-label="Delete comment"
                 title="Delete comment"

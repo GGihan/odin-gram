@@ -1,0 +1,9 @@
+.commentList {
+  gap: var(--space-m);
+}
+
+.loadMoreButton {
+  align-self: center;
+  width: 100px;
+  border-radius: 8px;
+}

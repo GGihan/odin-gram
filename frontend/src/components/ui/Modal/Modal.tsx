@@ -11,6 +11,7 @@ interface ModalProps {
   description?: string;
   trigger?: ReactNode;
   children: ReactNode;
+  footer?: ReactNode;
 }
 
 export default function Modal({
@@ -20,6 +21,7 @@ export default function Modal({
   description,
   trigger,
   children,
+  footer,
 }: ModalProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -45,6 +47,8 @@ export default function Modal({
           )}
 
           <div className={`${styles.body} flex-column`}>{children}</div>
+
+          <div className={styles.footer}>{footer}</div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

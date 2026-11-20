@@ -1,47 +1,79 @@
-import useSWR from 'swr';
+import useSWRInfinite from 'swr/infinite';
 import styles from './PostComments.module.css';
 import { apiClient, ApiError } from '@/config/api';
-import type { CommentCardDto, CommentListResponse } from '@backend/api';
+import type { CommentListResponse } from '@backend/api';
 import LoadingSpinner from '@/components/ui/LoadingSpinner/LoadingSpinner';
 import CommentCard from '@/components/cards/CommentCard/CommentCard';
 import { mergeViewerContext } from '@/hooks/useViewerContext';
 import toast from 'react-hot-toast';
+import Button from '@/components/ui/Button/Button';
 
 interface PostCommentsProps {
   postId: string;
   postAuthorId: string;
 }
 
-const commentsFetcher = (url: string) =>
-  apiClient<CommentListResponse>(url).then((res) => res.data);
+const commentsFetcher = (url: string) => apiClient<CommentListResponse>(url);
 
 export default function PostComments({
   postId,
   postAuthorId,
 }: PostCommentsProps) {
+  const getKey = (
+    pageIndex: number,
+    previousPageData: CommentListResponse | null,
+  ) => {
+    // Reached the end — backend explicitly told us there are no more pages
+    if (previousPageData && !previousPageData.pagination?.hasMore) return null;
+
+    // First page
+    if (pageIndex === 0) return `/posts/${postId}/comments`;
+
+    // Subsequent pages: pass the cursor returned by the previous page
+    const nextCursor = previousPageData!.pagination?.nextCursor;
+    if (!nextCursor) return null;
+
+    return `/posts/${postId}/comments?cursor=${encodeURIComponent(nextCursor)}`;
+  };
+
   const {
-    data: comments,
+    data: commentsPages,
     error: commentsError,
     isLoading: isLoadingComments,
+    size,
+    setSize,
     mutate: refetchComments,
-  } = useSWR(`/posts/${postId}/comments`, commentsFetcher, {
+  } = useSWRInfinite(getKey, commentsFetcher, {
     revalidateOnFocus: false,
+    revalidateFirstPage: false,
   });
 
+  const comments = commentsPages
+    ? commentsPages.flatMap((page) => page.data)
+    : [];
+
+  const hasMore = Boolean(
+    commentsPages?.[commentsPages.length - 1]?.pagination?.hasMore,
+  );
+  const isLoadingMore =
+    size > 0 &&
+    Boolean(commentsPages) &&
+    typeof commentsPages?.[size - 1] === 'undefined';
+
   const updateCachedLikeCount = (targetCommentId: string, nextCount: number) =>
-    refetchComments<CommentCardDto[]>(
-      (currentComments) =>
-        currentComments?.map((comment) =>
-          comment.id === targetCommentId
-            ? {
-                ...comment,
-                _count: {
-                  ...comment._count,
-                  likes: nextCount,
-                },
-              }
-            : comment,
-        ),
+    refetchComments(
+      (currentPages) =>
+        currentPages?.map((page) => ({
+          ...page,
+          data: page.data.map((comment) =>
+            comment.id === targetCommentId
+              ? {
+                  ...comment,
+                  _count: { ...comment._count, likes: nextCount },
+                }
+              : comment,
+          ),
+        })),
       { revalidate: false },
     );
 
@@ -72,13 +104,14 @@ export default function PostComments({
 
   const handleDeleteComment = async (commentId: string) => {
     try {
-      await apiClient(`/comments/${commentId}`, {
-        method: 'DELETE',
-      });
+      await apiClient(`/comments/${commentId}`, { method: 'DELETE' });
 
-      await refetchComments<CommentCardDto[]>(
-        (currentComments) =>
-          currentComments?.filter((comment) => comment.id !== commentId),
+      await refetchComments(
+        (currentPages) =>
+          currentPages?.map((page) => ({
+            ...page,
+            data: page.data.filter((comment) => comment.id !== commentId),
+          })),
         { revalidate: false },
       );
     } catch (error: unknown) {
@@ -96,7 +129,7 @@ export default function PostComments({
 
   if (commentsError) return <div>{'Failed to load comments'}</div>;
 
-  if (isLoadingComments || !comments) {
+  if (isLoadingComments || !commentsPages) {
     return (
       <div className="loading-container">
         <LoadingSpinner size="3rem" />
@@ -105,16 +138,28 @@ export default function PostComments({
   }
 
   return (
-    <ul className={`${styles.commentList} flex-column`}>
-      {comments.map((comment) => (
-        <CommentCard
-          key={comment.id}
-          comment={comment}
-          postAuthorId={postAuthorId}
-          onLikeComment={handleLikeComment}
-          onDeleteComment={handleDeleteComment}
-        />
-      ))}
-    </ul>
+    <>
+      <ul className={`${styles.commentList} flex-column`}>
+        {comments.map((comment) => (
+          <CommentCard
+            key={comment.id}
+            comment={comment}
+            postAuthorId={postAuthorId}
+            onLikeComment={handleLikeComment}
+            onDeleteComment={handleDeleteComment}
+          />
+        ))}
+      </ul>
+
+      {hasMore && (
+        <Button
+          className={styles.loadMoreButton}
+          isLoading={isLoadingMore}
+          onClick={() => setSize(size + 1)}
+        >
+          Load more
+        </Button>
+      )}
+    </>
   );
 }

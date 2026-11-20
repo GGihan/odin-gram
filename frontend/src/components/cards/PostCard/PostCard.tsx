@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import Modal from '@/components/ui/Modal/Modal';
 import PostComments from '@/components/modals/PostComments/PostComments';
+import Login from '@/components/pages/Login/Login';
 
 interface PostCardProps {
   post: PostCardDto;
@@ -209,6 +210,7 @@ export default function PostCard({ post }: PostCardProps) {
             onOpenChange={setIsCommentsOpen}
             title={`Comments`}
             description={`${post.title}`}
+            // footer={<Login />}
             trigger={
               <Button
                 className={styles.commentButton}
