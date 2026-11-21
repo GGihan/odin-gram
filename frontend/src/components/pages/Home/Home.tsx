@@ -34,16 +34,6 @@ export default function Home() {
 
   return (
     <div className={styles.homeContainer}>
-      <p>This is home!</p>
-      <p>This is home!</p>
-      <h1>Just testing</h1>
-      <div>
-        <p>
-          HELLO There WIth different sizes just to asj dsaj ajss ajsns jfnfkjks
-          nfj
-        </p>
-      </div>
-      <p>NEXT</p>
       <section>
         {posts.map((post) => (
           <PostCard key={post.id} post={post} />

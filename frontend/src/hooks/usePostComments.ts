@@ -1,11 +1,19 @@
 import useSWRInfinite from 'swr/infinite';
 import { apiClient, ApiError } from '@/config/api';
-import type { CommentCardDto, CommentListResponse } from '@backend/api';
+import type {
+  CommentCardDto,
+  CommentCardResponse,
+  CommentListResponse,
+} from '@backend/api';
 import { mergeViewerContext } from '@/hooks/useViewerContext';
 import toast from 'react-hot-toast';
 
 type CommentData = {
   content: string;
+};
+
+export type CommentUpdateData = {
+  content?: string;
 };
 
 const commentsFetcher = (url: string) => apiClient<CommentListResponse>(url);
@@ -62,7 +70,7 @@ export function usePostComments(postId: string, enabled = true) {
     } catch (error: unknown) {
       if (
         error instanceof ApiError &&
-        error.status >= 400 &&
+        error.status >= 401 &&
         error.status < 500
       ) {
         toast.error(error.message);
@@ -137,6 +145,55 @@ export function usePostComments(postId: string, enabled = true) {
     }
   };
 
+  const updateCachedComment = async (
+    commentId: string,
+    updatedComment: CommentCardDto,
+  ) => {
+    await refetchComments(
+      (currentPages) =>
+        currentPages?.map((page) => ({
+          ...page,
+          data: page.data.map((comment) =>
+            comment.id === commentId
+              ? {
+                  ...comment,
+                  ...updatedComment,
+                }
+              : comment,
+          ),
+        })),
+      { revalidate: false },
+    );
+  };
+
+  const editComment = async (
+    commentId: string,
+    updateData: CommentUpdateData,
+  ) => {
+    try {
+      const updatedComment = await apiClient<CommentCardResponse>(
+        `/comments/${commentId}`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify(updateData),
+        },
+      );
+
+      await updateCachedComment(commentId, updatedComment.data);
+    } catch (error: unknown) {
+      if (
+        error instanceof ApiError &&
+        error.status >= 401 &&
+        error.status < 500
+      ) {
+        toast.error(error.message);
+      } else {
+        toast.error('Could not update comment');
+      }
+      throw error;
+    }
+  };
+
   return {
     comments,
     commentsPages,
@@ -149,5 +206,6 @@ export function usePostComments(postId: string, enabled = true) {
     createComment,
     deleteComment,
     likeComment,
+    editComment,
   };
 }

@@ -28,6 +28,15 @@
   word-break: break-word;
 }
 
+.editInput {
+  resize: none;
+}
+
+.editActions {
+  justify-content: flex-end;
+  gap: var(--space-s);
+}
+
 .commentControls {
   justify-content: space-between;
 }

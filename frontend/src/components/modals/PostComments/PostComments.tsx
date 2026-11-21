@@ -23,6 +23,7 @@ export default function PostComments({
     loadMore,
     likeComment,
     deleteComment,
+    editComment,
   } = usePostComments(postId);
 
   if (commentsError) return <div>{'Failed to load comments'}</div>;
@@ -45,7 +46,7 @@ export default function PostComments({
             postAuthorId={postAuthorId}
             onLikeComment={likeComment}
             onDeleteComment={deleteComment}
-            // onEditComment={editComment}
+            onEditComment={editComment}
           />
         ))}
       </ul>

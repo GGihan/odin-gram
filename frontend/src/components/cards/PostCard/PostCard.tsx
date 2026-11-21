@@ -32,10 +32,7 @@ interface PostCardProps {
 export default function PostCard({ post }: PostCardProps) {
   const [isDeletingPost, setIsDeletingPost] = useState(false);
   const [isCommentsOpen, setIsCommentsOpen] = useState(false);
-  const { createComment, isValidatingComments } = usePostComments(
-    post.id,
-    isCommentsOpen,
-  );
+  const { createComment } = usePostComments(post.id, isCommentsOpen);
 
   const attachments = post.attachments ?? [];
   const hasAttachments = attachments.length > 0;
@@ -216,12 +213,7 @@ export default function PostCard({ post }: PostCardProps) {
             onOpenChange={setIsCommentsOpen}
             title={`Comments`}
             description={`${post.title}`}
-            footer={
-              <CommentInput
-                onCreateComment={createComment}
-                disabled={isValidatingComments}
-              />
-            }
+            footer={<CommentInput onCreateComment={createComment} />}
             trigger={
               <Button
                 className={styles.commentButton}
