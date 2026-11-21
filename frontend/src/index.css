@@ -193,12 +193,13 @@ label,
 
   /* Transient overlays attached to page elements */
   --z-window: 15;
-  --z-dropdown: 20; /* Dropdowns, Popovers, Select menus */
+  --z-dropdown: 20; /* Dropdowns, Select menus */
   --z-drawer: 30; /* Navigation rails, side drawers on mobile */
 
   /* Global blocking elements */
   --z-modal-backdrop: 40;
   --z-modal: 50; /* Dialogs, Confirm boxes */
+  --z-popover: 55; /* Popovers */
   --z-toast: 60; /* Notification toasts (always visible on top) */
   --z-tooltip: 70; /* Tooltips (should sit above even open dialogs) */
 }

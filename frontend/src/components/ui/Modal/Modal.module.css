@@ -34,6 +34,10 @@
   overflow-y: auto;
 }
 
+.footer {
+  flex-shrink: 0;
+}
+
 .closeButton {
   position: fixed;
   top: var(--space-s);

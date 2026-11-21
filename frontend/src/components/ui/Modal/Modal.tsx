@@ -48,7 +48,7 @@ export default function Modal({
 
           <div className={`${styles.body} flex-column`}>{children}</div>
 
-          <div className={styles.footer}>{footer}</div>
+          {footer && <div className={styles.footer}>{footer}</div>}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

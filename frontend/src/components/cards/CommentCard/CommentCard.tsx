@@ -31,7 +31,7 @@ export default function CommentCard({
   const canDeleteComment = true;
   const canEditComment = true;
   const isCommentLiked = useViewerSelector(
-    (state) => state.comments?.[comment.id].isLiked ?? false,
+    (state) => state.comments?.[comment.id]?.isLiked ?? false,
   );
 
   const handleDeleteClick = async () => {

@@ -22,7 +22,8 @@ import {
 } from 'lucide-react';
 import Modal from '@/components/ui/Modal/Modal';
 import PostComments from '@/components/modals/PostComments/PostComments';
-import Login from '@/components/pages/Login/Login';
+import { CommentInput } from '@/components/ui/CommentInput/CommentInput';
+import { usePostComments } from '@/hooks/usePostComments';
 
 interface PostCardProps {
   post: PostCardDto;
@@ -31,6 +32,11 @@ interface PostCardProps {
 export default function PostCard({ post }: PostCardProps) {
   const [isDeletingPost, setIsDeletingPost] = useState(false);
   const [isCommentsOpen, setIsCommentsOpen] = useState(false);
+  const { createComment, isValidatingComments } = usePostComments(
+    post.id,
+    isCommentsOpen,
+  );
+
   const attachments = post.attachments ?? [];
   const hasAttachments = attachments.length > 0;
   const hasMultipleAttachments = attachments.length > 1;
@@ -210,7 +216,12 @@ export default function PostCard({ post }: PostCardProps) {
             onOpenChange={setIsCommentsOpen}
             title={`Comments`}
             description={`${post.title}`}
-            // footer={<Login />}
+            footer={
+              <CommentInput
+                onCreateComment={createComment}
+                disabled={isValidatingComments}
+              />
+            }
             trigger={
               <Button
                 className={styles.commentButton}
