@@ -9,6 +9,8 @@ export type PostsSource = { type: 'feed' } | { type: 'user'; userId: string };
 const postsFetcher = (url: string) =>
   apiClient<PostListResponse>(url).then((res) => res);
 
+const POSTS_LIMIT = 10;
+
 export function usePosts(source: PostsSource, enabled = true) {
   const baseUrl =
     source.type === 'feed' ? '/posts/feed' : `/users/${source.userId}/posts`;
@@ -20,12 +22,12 @@ export function usePosts(source: PostsSource, enabled = true) {
     if (!enabled) return null;
     if (source.type === 'user' && !source.userId) return null;
     if (previousPageData && !previousPageData.pagination?.hasMore) return null;
-    if (pageIndex === 0) return baseUrl;
+    if (pageIndex === 0) return `${baseUrl}?limit=${POSTS_LIMIT}`;
 
     const nextCursor = previousPageData!.pagination?.nextCursor;
     if (!nextCursor) return null;
 
-    return `${baseUrl}?cursor=${encodeURIComponent(nextCursor)}`;
+    return `${baseUrl}?limit=${POSTS_LIMIT}&cursor=${encodeURIComponent(nextCursor)}`;
   };
 
   const {

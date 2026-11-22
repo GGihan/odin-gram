@@ -1,12 +1,22 @@
 import styles from './Home.module.css';
 import PostCard from '@/components/cards/PostCard/PostCard';
+import Button from '@/components/ui/Button/Button';
 import LoadingSpinner from '@/components/ui/LoadingSpinner/LoadingSpinner';
 import { usePosts } from '@/hooks/usePosts';
 
 export default function Home() {
-  const { posts, postsError, isLoadingPosts, likePost, deletePost } = usePosts({
+  const {
+    posts,
+    postsError,
+    isLoadingPosts,
+    hasMore,
+    isLoadingMore,
+    loadMore,
+    likePost,
+    deletePost,
+  } = usePosts({
     type: 'user',
-    userId: 'c78bfec1-a3b8-4708-9545-bb173e5bb870',
+    userId: '04b712a2-98ec-4c08-974b-87226a0072f2',
   });
 
   if (postsError) return <div>{'Failed to load posts'}</div>;
@@ -20,8 +30,8 @@ export default function Home() {
   }
 
   return (
-    <div className={styles.homeContainer}>
-      <section>
+    <div className={`${styles.homeContainer} flex-column`}>
+      <section className={`${styles.postList} flex-column`}>
         {posts.map((post) => (
           <PostCard
             key={post.id}
@@ -31,6 +41,16 @@ export default function Home() {
           />
         ))}
       </section>
+
+      {hasMore && (
+        <Button
+          className={styles.loadMoreButton}
+          isLoading={isLoadingMore}
+          onClick={loadMore}
+        >
+          Load more
+        </Button>
+      )}
     </div>
   );
 }

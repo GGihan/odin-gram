@@ -24,7 +24,7 @@ export async function runStandardScenario(prisma: PrismaClient) {
   // Seed Posts with nested Attachments
   const createdPosts = [];
   for (const userId of userIds) {
-    const postCount = faker.number.int({ min: 1, max: 4 });
+    const postCount = faker.number.int({ min: 11, max: 31 });
     for (let i = 0; i < postCount; i++) {
       const post = await prisma.post.create({
         data: makePostCreateInput(userId),
