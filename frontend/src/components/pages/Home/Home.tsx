@@ -1,26 +1,13 @@
-import type { PostListResponse } from '@backend/api';
 import styles from './Home.module.css';
-import useSWR from 'swr';
-import { apiClient } from '@/config/api';
 import PostCard from '@/components/cards/PostCard/PostCard';
 import LoadingSpinner from '@/components/ui/LoadingSpinner/LoadingSpinner';
-
-const postsFetcher = (url: string) =>
-  apiClient<PostListResponse>(url).then((res) => res.data);
+import { usePosts } from '@/hooks/usePosts';
 
 export default function Home() {
-  const {
-    data: posts,
-    error: postsError,
-    isLoading: isLoadingPosts,
-    mutate: refetchPosts,
-  } = useSWR(
-    `/users/c78bfec1-a3b8-4708-9545-bb173e5bb870/posts`,
-    postsFetcher,
-    {
-      revalidateOnFocus: false,
-    },
-  );
+  const { posts, postsError, isLoadingPosts, likePost, deletePost } = usePosts({
+    type: 'user',
+    userId: 'c78bfec1-a3b8-4708-9545-bb173e5bb870',
+  });
 
   if (postsError) return <div>{'Failed to load posts'}</div>;
 
@@ -36,7 +23,12 @@ export default function Home() {
     <div className={styles.homeContainer}>
       <section>
         {posts.map((post) => (
-          <PostCard key={post.id} post={post} />
+          <PostCard
+            key={post.id}
+            post={post}
+            onLikePost={likePost}
+            onDeletePost={deletePost}
+          />
         ))}
       </section>
     </div>

@@ -5,10 +5,7 @@ import { useState } from 'react';
 import Button from '@/components/ui/Button/Button';
 import { useAuth } from '@/hooks/useAuth';
 import { Link } from 'react-router';
-import {
-  mergeViewerContext,
-  useViewerSelector,
-} from '@/hooks/useViewerContext';
+import { useViewerSelector } from '@/hooks/useViewerContext';
 import { apiClient, ApiError } from '@/config/api';
 import { mutate } from 'swr';
 import toast from 'react-hot-toast';
@@ -27,9 +24,15 @@ import { usePostComments } from '@/hooks/usePostComments';
 
 interface PostCardProps {
   post: PostCardDto;
+  onLikePost: (postId: string, isPostLiked: boolean) => void;
+  onDeletePost: (postId: string) => Promise<void>;
 }
 
-export default function PostCard({ post }: PostCardProps) {
+export default function PostCard({
+  post,
+  onLikePost,
+  onDeletePost,
+}: PostCardProps) {
   const [isDeletingPost, setIsDeletingPost] = useState(false);
   const [isCommentsOpen, setIsCommentsOpen] = useState(false);
   const { createComment } = usePostComments(post.id, isCommentsOpen);
@@ -46,79 +49,18 @@ export default function PostCard({ post }: PostCardProps) {
   // const isPostAuthor = user?.id === post.authorId;
   const isPostAuthor = true;
   const isPostLiked = useViewerSelector(
-    (state) => state.posts?.[post.id].isLiked,
+    (state) => state.posts?.[post.id]?.isLiked ?? false,
   );
 
-  const targetPostId = post.id;
   const postAuthorId = post.author.id;
-  const targetKeys = new Set(['/feed', `/users/${postAuthorId}/posts`]);
 
-  const updateCachedLikeCount = (
-    targetKeys: Set<string>,
-    targetPostId: string,
-    nextCount: number,
-  ) =>
-    mutate<PostCardDto[]>(
-      (key) => typeof key === 'string' && targetKeys.has(key),
-      (currentPosts) =>
-        currentPosts?.map((p) =>
-          p.id === targetPostId
-            ? {
-                ...p,
-                _count: {
-                  ...p._count,
-                  likes: nextCount,
-                },
-              }
-            : p,
-        ),
-      { revalidate: false },
-    );
-
-  const handleLikePost = async () => {
-    const prevLiked = isPostLiked ?? false;
-    const nextLiked = !prevLiked;
-
-    const prevCount = post._count.likes;
-    const nextCount = Math.max(0, prevCount + (nextLiked ? 1 : -1));
-
-    mergeViewerContext({ posts: { [targetPostId]: { isLiked: nextLiked } } });
-    void updateCachedLikeCount(targetKeys, targetPostId, nextCount);
-    try {
-      await apiClient(`/posts/${targetPostId}/likes`, {
-        method: nextLiked ? 'POST' : 'DELETE',
-      });
-    } catch {
-      mergeViewerContext({ posts: { [targetPostId]: { isLiked: prevLiked } } });
-      void updateCachedLikeCount(targetKeys, targetPostId, prevCount);
-    }
-  };
-
-  const handleDeletePost = async () => {
+  const handleDeleteClick = async () => {
     if (isDeletingPost) return;
 
     setIsDeletingPost(true);
 
     try {
-      await apiClient(`/posts/${targetPostId}`, {
-        method: 'DELETE',
-      });
-
-      void mutate<PostCardDto[]>(
-        (key) => typeof key === 'string' && targetKeys.has(key),
-        (currentPosts) => currentPosts?.filter((p) => p.id !== targetPostId),
-        { revalidate: false },
-      );
-    } catch (error: unknown) {
-      if (
-        error instanceof ApiError &&
-        error.status >= 401 &&
-        error.status < 500
-      ) {
-        toast.error(error.message);
-        return;
-      }
-      toast.error('Could not delete post');
+      await onDeletePost(post.id);
     } finally {
       setIsDeletingPost(false);
     }
@@ -196,7 +138,7 @@ export default function PostCard({ post }: PostCardProps) {
         <div className={`${styles.userButtons} flex-row`}>
           <Button
             className={styles.likeButton}
-            onClick={() => handleLikePost()}
+            onClick={() => onLikePost(post.id, isPostLiked)}
             aria-label="Like post"
             title="Like post"
           >
@@ -249,7 +191,7 @@ export default function PostCard({ post }: PostCardProps) {
 
             <Button
               className={styles.deleteButton}
-              onClick={() => handleDeletePost()}
+              onClick={handleDeleteClick}
               isLoading={isDeletingPost}
               aria-label="Delete post"
               title="Delete post"
