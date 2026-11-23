@@ -1,0 +1,35 @@
+.previewGrid {
+  gap: var(--space-s);
+  height: 108px;
+  width: fit-content;
+  padding: var(--space-s);
+  background-color: var(--bg-grid);
+  border-radius: var(--space-m);
+}
+
+.previewItem {
+  position: relative;
+  display: flex;
+}
+
+.previewImage {
+  aspect-ratio: 1.5 / 1;
+  object-fit: cover;
+  border-radius: var(--space-m);
+}
+
+.removeButton {
+  position: absolute;
+  top: 5%;
+  right: 5%;
+  width: 32px;
+  height: auto;
+  padding: 0;
+  border: 2px solid var(--border-default);
+  border-radius: 50%;
+  background-color: var(--overlay-bg);
+}
+
+.xIcon {
+  color: var(--color-white);
+}

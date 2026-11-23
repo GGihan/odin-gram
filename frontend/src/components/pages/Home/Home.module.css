@@ -2,8 +2,9 @@
   flex: 1;
   width: 100%;
   max-width: 800px;
-  border: 1px solid var(--color-black);
-  background-color: var(--bg-card);
+  padding: var(--space-l) 0;
+  padding-inline: clamp(12px, 4vw, 24px);
+  background-color: var(--bg-page);
 }
 
 .postList {

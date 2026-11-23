@@ -2,7 +2,7 @@ import { NavLink, useNavigate } from 'react-router';
 import { useAuth } from '@/hooks/useAuth';
 import styles from './MainNav.module.css';
 import Button from '../Button/Button';
-import { HomeIcon, LogOutIcon } from 'lucide-react';
+import { HomeIcon, LogOutIcon, PlusIcon } from 'lucide-react';
 
 interface MainNavProps {
   className?: string;
@@ -23,7 +23,7 @@ export default function MainNav({ className }: MainNavProps) {
 
   const navLinks = [
     { to: '/', label: 'Home', icon: HomeIcon, show: true },
-    // { to: "/friends", label: "Friends", icon: friends, show: true },
+    { to: '/posts/new', label: 'Create', icon: PlusIcon, show: true },
     // { to: "/profile", label: "Profile", icon: profile, show: true },
   ];
 

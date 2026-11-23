@@ -140,6 +140,7 @@ label,
   --bg-input: var(--color-white);
   --bg-hover: var(--zinc-100);
   --bg-avatar: var(--zinc-100);
+  --bg-grid: var(--zinc-200);
 
   /* Borders & Dividers */
   --border-default: var(--zinc-200);
@@ -286,6 +287,13 @@ textarea:focus-visible
   /* outline: 2px solid var(--focus-ring); */
   outline: none;
   border-color: var(--focus-ring);
+}
+
+.modal:focus,
+.modal:focus-visible,
+.dialog:focus,
+.dialog:focus-visible {
+  outline: 2px solid var(--focus-ring);
 }
 
 input,

@@ -1,0 +1,39 @@
+.attachmentContainer {
+  position: relative;
+  display: flex;
+}
+
+.attachment {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.5 / 1;
+  object-fit: cover;
+  border-radius: var(--space-m);
+}
+
+.attachmentControls {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  right: 12px;
+  transform: translateY(-50%);
+  display: flex;
+  pointer-events: none;
+}
+
+.chevronIcon {
+  color: var(--color-white);
+}
+
+.prevButton,
+.nextButton {
+  padding: 0;
+  border: 2px solid var(--border-default);
+  border-radius: 50%;
+  background-color: var(--overlay-bg);
+  pointer-events: auto;
+}
+
+.nextButton {
+  margin-left: auto;
+}

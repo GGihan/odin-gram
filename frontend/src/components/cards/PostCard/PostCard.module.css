@@ -1,8 +1,18 @@
 .card {
   justify-self: center;
+  gap: var(--space-s);
   width: 100%;
   max-width: 800px;
   height: auto;
+  padding: var(--space-m);
+  background-color: var(--bg-card);
+  border: 1px solid black;
+  border-radius: var(--space-s);
+}
+
+.authorMeta {
+  align-items: center;
+  gap: var(--space-m);
 }
 
 .avatar {
@@ -12,47 +22,23 @@
   aspect-ratio: 1 / 1;
 }
 
-.authorMeta {
-  align-items: center;
+.author {
+  font-weight: bold;
 }
 
-.attachmentContainer {
-  position: relative;
-  display: flex;
+.timestamp {
+  color: var(--text-muted);
 }
 
-.attachment {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1.5 / 1;
-  object-fit: cover;
+.title {
+  font-family: var(--font-brand);
 }
 
-.attachmentControls {
-  position: absolute;
-  top: 50%;
-  left: 12px;
-  right: 12px;
-  transform: translateY(-50%);
-  display: flex;
-  pointer-events: none;
-}
-
-.chevronIcon {
-  color: var(--color-white);
-}
-
-.prevButton,
-.nextButton {
-  padding: 0;
-  border: 2px solid var(--border-default);
-  border-radius: 50%;
-  background-color: var(--overlay-bg);
-  pointer-events: auto;
-}
-
-.nextButton {
-  margin-left: auto;
+.title,
+.content {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .postControls {

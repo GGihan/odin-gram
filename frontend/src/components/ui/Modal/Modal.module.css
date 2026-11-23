@@ -20,6 +20,11 @@
   z-index: var(--z-modal);
 }
 
+.content:focus,
+.content:focus-visible {
+  outline: 2px solid var(--focus-ring);
+}
+
 .title {
   font-family: var(--font-brand);
 }

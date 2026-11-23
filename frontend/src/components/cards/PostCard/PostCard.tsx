@@ -6,12 +6,7 @@ import Button from '@/components/ui/Button/Button';
 import { useAuth } from '@/hooks/useAuth';
 import { Link } from 'react-router';
 import { useViewerSelector } from '@/hooks/useViewerContext';
-import { apiClient, ApiError } from '@/config/api';
-import { mutate } from 'swr';
-import toast from 'react-hot-toast';
 import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
   EditIcon,
   HeartIcon,
   MessageSquareTextIcon,
@@ -21,6 +16,7 @@ import Modal from '@/components/ui/Modal/Modal';
 import PostComments from '@/components/modals/PostComments/PostComments';
 import { CommentInput } from '@/components/ui/CommentInput/CommentInput';
 import { usePostComments } from '@/hooks/usePostComments';
+import AttachmentCarousel from '@/components/ui/AttachmentCarousel/AttachmentCarousel';
 
 interface PostCardProps {
   post: PostCardDto;
@@ -36,14 +32,6 @@ export default function PostCard({
   const [isDeletingPost, setIsDeletingPost] = useState(false);
   const [isCommentsOpen, setIsCommentsOpen] = useState(false);
   const { createComment } = usePostComments(post.id, isCommentsOpen);
-
-  const attachments = post.attachments ?? [];
-  const hasAttachments = attachments.length > 0;
-  const hasMultipleAttachments = attachments.length > 1;
-  const [activeAttachmentIndex, setActiveAttachmentIndex] = useState(0);
-  const hasPrev = activeAttachmentIndex > 0;
-  const hasNext = activeAttachmentIndex < attachments.length - 1;
-  const currentAttachment = attachments[activeAttachmentIndex];
 
   const { user } = useAuth();
   // const isPostAuthor = user?.id === post.authorId;
@@ -84,53 +72,16 @@ export default function PostCard({
           dateTime={post.createdAt}
           title={formatFullDate(post.createdAt)}
         >
-          {formatCompactDate(post.createdAt)}
+          {`-${formatCompactDate(post.createdAt)}`}
         </time>
       </div>
 
       <h2 className={styles.title}>{post.title}</h2>
 
-      {hasAttachments && (
-        <div className={styles.attachmentContainer}>
-          <img
-            className={styles.attachment}
-            src={currentAttachment.url}
-            alt=""
-          />
-          {hasMultipleAttachments && (
-            <div className={styles.attachmentControls}>
-              {hasPrev && (
-                <Button
-                  className={styles.prevButton}
-                  onClick={() => setActiveAttachmentIndex((i) => i - 1)}
-                  aria-label="Previous attachment"
-                  title="Previous attachment"
-                >
-                  <ChevronLeftIcon
-                    className={styles.chevronIcon}
-                    size={32}
-                    aria-hidden="true"
-                  />
-                </Button>
-              )}
-              {hasNext && (
-                <Button
-                  className={styles.nextButton}
-                  onClick={() => setActiveAttachmentIndex((i) => i + 1)}
-                  aria-label="Next attachment"
-                  title="Next attachment"
-                >
-                  <ChevronRightIcon
-                    className={styles.chevronIcon}
-                    size={32}
-                    aria-hidden="true"
-                  />
-                </Button>
-              )}
-            </div>
-          )}
-        </div>
-      )}
+      <AttachmentCarousel
+        attachments={post.attachments}
+        className={styles.carousel}
+      />
 
       <p className={styles.content}>{post.content}</p>
 

@@ -5,6 +5,7 @@ import ErrorPage from '@/components/pages/ErrorPage/Errorpage';
 import Login from '@/components/pages/Login/Login';
 import Register from '@/components/pages/Register/Register';
 import Home from '@/components/pages/Home/Home';
+import CreatePost from '@/components/pages/CreatePost/CreatePost';
 
 const routes = [
   {
@@ -31,11 +32,10 @@ const routes = [
           //   path: 'home',
           //   element: <Home />,
           // },
-          //   {
-          //     path: 'chats/new',
-          //     element: <NewChat />,
-          //     handle: { hideMobileNav: true },
-          //   },
+          {
+            path: 'posts/new',
+            element: <CreatePost />,
+          },
           //   {
           //     path: 'friends',
           //     element: <FriendsList />,
