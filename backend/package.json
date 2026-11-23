@@ -9,7 +9,7 @@
     "build": "npm run typecheck && tsup",
     "start": "cross-env NODE_ENV=production node dist/server.js",
     "lint": "eslint .",
-    "test:db-push": "dotenv -e .env.test -- sh -c \"npx prisma db push && tsx prisma/seed.ts\"",
+    "test:db-push": "dotenv -e .env.test -- sh -c \"npx prisma db push\"",
     "test": "npm run test:db-push && dotenv -e .env.test vitest run",
     "test:watch": "dotenv -e .env.test -- vitest",
     "test:studio": "dotenv -e .env.test -- npx prisma studio",

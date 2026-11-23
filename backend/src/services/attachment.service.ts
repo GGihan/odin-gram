@@ -1,9 +1,14 @@
 import { BadRequestError } from '../errors/app.error';
 import { prisma } from '../lib/prisma';
+import type { Attachment } from '../projections/attachment.projections';
+import type { ServiceResult } from '../types/service.types';
 import { cloudinaryService } from './cloudinary.service';
 
 export const attachmentService = {
-  async createAttachments(userId: string, files: Express.Multer.File[]) {
+  async createAttachments(
+    userId: string,
+    files: Express.Multer.File[],
+  ): Promise<ServiceResult<Attachment[]>> {
     if (!files || files.length === 0) {
       throw new BadRequestError('At least one file must be provided');
     }
@@ -29,6 +34,6 @@ export const attachmentService = {
       ),
     );
 
-    return attachments;
+    return { data: attachments };
   },
 };

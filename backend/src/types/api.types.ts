@@ -1,4 +1,5 @@
 import type { ViewerContext } from '../context/context.types';
+import type { Attachment } from '../projections/attachment.projections';
 import type { CommentCard } from '../projections/comment.projections';
 import type {
   FollowerRecord,
@@ -43,6 +44,7 @@ export type PostCardDto = Prettify<PostCard>;
 export type CommentCardDto = Prettify<CommentCard>;
 export type FollowerRecordDto = Prettify<FollowerRecord>;
 export type FollowingRecordDto = Prettify<FollowingRecord>;
+export type AttachmentDto = Prettify<Attachment>;
 
 // Single Data Responses
 export type UserPageDataResponse = ApiResponse<UserPageDataDto>;
@@ -59,3 +61,4 @@ export type PostListResponse = ApiResponse<PostCardDto[]>;
 export type CommentListResponse = ApiResponse<CommentCardDto[]>;
 export type FollowerListResponse = ApiResponse<FollowerRecordDto[]>;
 export type FollowingListResponse = ApiResponse<FollowingRecordDto[]>;
+export type AttachmentListResponse = ApiResponse<AttachmentDto[]>;

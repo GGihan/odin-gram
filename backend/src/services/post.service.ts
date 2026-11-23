@@ -19,21 +19,31 @@ export const postService = {
     userId: string,
     data: CreatePostInput,
   ): Promise<ServiceResult<PostCard>> {
-    const hasAttachments = data.attachmentIds && data.attachmentIds.length > 0;
+    const newPost = await prisma.$transaction(async (tx) => {
+      const created = await tx.post.create({
+        data: {
+          title: data.title,
+          content: data.content,
+          authorId: userId,
+        },
+        select: { id: true },
+      });
 
-    const newPost = await prisma.post.create({
-      data: {
-        title: data.title,
-        content: data.content,
-        authorId: userId,
-        // connecting post to preuploaded attachments
-        attachments: hasAttachments
-          ? {
-              connect: data.attachmentIds.map((id) => ({ id })),
-            }
-          : undefined,
-      },
-      select: postCardSelect,
+      if (data.attachmentIds && data.attachmentIds.length > 0) {
+        await Promise.all(
+          data.attachmentIds.map((id, index) =>
+            tx.attachment.update({
+              where: { id, userId, postId: null },
+              data: { postId: created.id, order: index },
+            }),
+          ),
+        );
+      }
+
+      return tx.post.findUniqueOrThrow({
+        where: { id: created.id },
+        select: postCardSelect,
+      });
     });
 
     return { data: newPost };
