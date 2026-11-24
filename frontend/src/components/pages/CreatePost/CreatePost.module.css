@@ -27,7 +27,6 @@
 
 .previewContainer {
   flex: 1;
-
   gap: var(--space-s);
 }
 

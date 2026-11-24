@@ -133,6 +133,5 @@ export function usePosts(source: PostsSource, enabled = true) {
     // createPost,
     deletePost,
     likePost,
-    // editPost,
   };
 }

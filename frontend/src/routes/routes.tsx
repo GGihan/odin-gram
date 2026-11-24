@@ -6,6 +6,7 @@ import Login from '@/components/pages/Login/Login';
 import Register from '@/components/pages/Register/Register';
 import Home from '@/components/pages/Home/Home';
 import CreatePost from '@/components/pages/CreatePost/CreatePost';
+import EditPost from '@/components/pages/EditPost/EditPost';
 
 const routes = [
   {
@@ -36,10 +37,10 @@ const routes = [
             path: 'posts/new',
             element: <CreatePost />,
           },
-          //   {
-          //     path: 'friends',
-          //     element: <FriendsList />,
-          //   },
+          {
+            path: '/posts/:postId/edit',
+            element: <EditPost />,
+          },
           //   {
           //     path: 'friends/new',
           //     element: <AddFriend />,

@@ -1,0 +1,69 @@
+.editPostContainer {
+  justify-items: center;
+  flex: 1;
+  width: 100%;
+  max-width: 1000px;
+  padding: var(--space-m);
+}
+
+.form {
+  gap: var(--space-m);
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+.contentInput {
+  resize: none;
+}
+
+.previewContainer {
+  flex: 1;
+  gap: var(--space-s);
+}
+
+.previewTitle {
+  align-self: flex-start;
+}
+
+.card {
+  gap: var(--space-s);
+  width: 100%;
+  max-width: 800px;
+  height: auto;
+  padding: var(--space-m);
+  background-color: var(--bg-card);
+  border: 1px solid black;
+  border-radius: var(--space-s);
+}
+
+.authorMeta {
+  align-items: center;
+  gap: var(--space-m);
+}
+
+.avatar {
+  border: 3px solid var(--border-default);
+  border-radius: 8px;
+  background-color: var(--bg-avatar);
+  aspect-ratio: 1 / 1;
+}
+
+.timestamp {
+  color: var(--text-muted);
+}
+
+.title {
+  font-family: var(--font-brand);
+  font-size: 1.5rem;
+}
+
+.title,
+.content {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
