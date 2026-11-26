@@ -1,0 +1,134 @@
+.pageContainer {
+  flex: 1;
+  padding-bottom: var(--space-m);
+  padding-inline: 0;
+  background-color: var(--bg-page);
+}
+
+.profileContainer {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    'avatar'
+    'name'
+    'stats'
+    'bio'
+    'actions';
+  gap: var(--space-s);
+  padding: var(--space-m);
+}
+
+.avatar {
+  grid-area: avatar;
+  width: 100px;
+  height: auto;
+  border: 3px solid var(--border-default);
+  border-radius: 8px;
+  background-color: var(--bg-avatar);
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.displayName {
+  grid-area: name;
+  font-family: var(--font-brand);
+}
+
+.stats {
+  grid-area: stats;
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 8px 32px;
+}
+
+.statItem {
+  gap: var(--space-s);
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+}
+
+.bio {
+  grid-area: bio;
+  max-width: 50ch;
+}
+
+.profileAtions {
+  grid-area: actions;
+}
+
+.editLink {
+  justify-content: center;
+  padding: var(--space-s);
+}
+
+.editLink,
+.followButton {
+  width: 150px;
+  background-color: var(--action-bg);
+  color: var(--text-primary);
+  border-radius: var(--space-sm);
+}
+
+.displayName,
+.bio {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.postsSection {
+  flex: 1;
+  align-self: center;
+  width: 100%;
+  max-width: 800px;
+  gap: var(--space-s);
+}
+
+.sectionTitle {
+  padding-left: var(--space-m);
+}
+
+.postList {
+  gap: var(--space-xxl);
+}
+
+.loadMoreButton {
+  align-self: center;
+  width: 100px;
+  border-radius: 8px;
+}
+
+@media (min-width: 720px) {
+  .pageContainer {
+    padding-top: var(--space-m);
+    padding-inline: 24px;
+  }
+
+  .profileContainer {
+    grid-template-columns: 120px 1fr;
+    grid-template-areas:
+      'avatar name'
+      'avatar stats'
+      'avatar bio'
+      'avatar actions';
+    column-gap: 32px;
+    row-gap: 12px;
+  }
+
+  .avatar {
+    width: 120px;
+    height: auto;
+    align-self: center;
+  }
+
+  .stats {
+    grid-template-columns: repeat(4, max-content);
+    gap: 12px 32px;
+  }
+
+  .sectionTitle {
+    padding-left: 0;
+  }
+}

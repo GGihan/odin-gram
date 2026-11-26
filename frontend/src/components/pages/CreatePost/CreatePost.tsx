@@ -113,7 +113,7 @@ export default function CreatePost() {
         body: JSON.stringify(formData),
       });
 
-      await navigate('/', { replace: true });
+      await navigate(`/users/${user?.id}`, { replace: true });
     } catch (error: unknown) {
       if (error instanceof ApiError) {
         setFormApiErrors(error, setError);

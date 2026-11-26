@@ -4,7 +4,7 @@ import useSWRInfinite from 'swr/infinite';
 import { mergeViewerContext } from './useViewerContext';
 import toast from 'react-hot-toast';
 
-export type PostsSource = { type: 'feed' } | { type: 'user'; userId: string };
+export type PostsSource = { type: 'feed' } | { type: 'user'; userId?: string };
 
 const postsFetcher = (url: string) =>
   apiClient<PostListResponse>(url).then((res) => res);

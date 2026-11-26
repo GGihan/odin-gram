@@ -8,9 +8,7 @@ import { setFormApiErrors } from '@/utils/formErrors';
 import { FormActions } from '@/components/ui/FormActions/FormActions';
 import { formatCompactDate, formatFullDate } from '@/utils/formatDate';
 import AttachmentCarousel from '@/components/ui/AttachmentCarousel/AttachmentCarousel';
-import { Navigate, useNavigate, useParams } from 'react-router';
-import { mutate } from 'swr';
-import { useAuth } from '@/hooks/useAuth';
+import { useParams } from 'react-router';
 
 interface PostUpdateFormValues {
   title: string;

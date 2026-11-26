@@ -6,8 +6,6 @@
   height: auto;
   padding: var(--space-m);
   background-color: var(--bg-card);
-  border: 1px solid black;
-  border-radius: var(--space-s);
 }
 
 .authorMeta {
@@ -84,5 +82,12 @@
   .prevButton:hover,
   .nextButton:hover {
     background-color: var(--overlay-bg-hover);
+  }
+}
+
+@media (min-width: 720px) {
+  .card {
+    border: 1px solid black;
+    border-radius: var(--space-s);
   }
 }

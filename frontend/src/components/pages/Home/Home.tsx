@@ -16,8 +16,8 @@ export default function Home() {
     deletePost,
   } = usePosts({
     type: 'user',
-    // userId: '04b712a2-98ec-4c08-974b-87226a0072f2',
-    userId: '68c2658a-e155-40f3-8185-71621fc48a16',
+    userId: '04b712a2-98ec-4c08-974b-87226a0072f2',
+    // userId: '68c2658a-e155-40f3-8185-71621fc48a16',
   });
 
   if (postsError) return <div>{'Failed to load posts'}</div>;

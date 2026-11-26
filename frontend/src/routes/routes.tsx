@@ -7,6 +7,7 @@ import Register from '@/components/pages/Register/Register';
 import Home from '@/components/pages/Home/Home';
 import CreatePost from '@/components/pages/CreatePost/CreatePost';
 import EditPost from '@/components/pages/EditPost/EditPost';
+import UserProfile from '@/components/pages/UserProfile/UserProfile';
 
 const routes = [
   {
@@ -41,11 +42,10 @@ const routes = [
             path: '/posts/:postId/edit',
             element: <EditPost />,
           },
-          //   {
-          //     path: 'friends/new',
-          //     element: <AddFriend />,
-          //     handle: { hideMobileNav: true },
-          //   },
+          {
+            path: '/users/:userId',
+            element: <UserProfile />,
+          },
           //   {
           //     path: 'friends/requests',
           //     element: <FriendRequests />,

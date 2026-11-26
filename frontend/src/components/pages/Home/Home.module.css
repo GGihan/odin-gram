@@ -3,7 +3,7 @@
   width: 100%;
   max-width: 800px;
   padding: var(--space-l) 0;
-  padding-inline: clamp(12px, 4vw, 24px);
+  padding-inline: 0;
   background-color: var(--bg-page);
 }
 
@@ -15,4 +15,10 @@
   align-self: center;
   width: 100px;
   border-radius: 8px;
+}
+
+@media (min-width: 600px) {
+  .homeContainer {
+    padding-inline: 24px;
+  }
 }
