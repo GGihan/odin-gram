@@ -1,18 +1,29 @@
 import { usePosts } from '@/hooks/usePosts';
 import styles from './UserProfile.module.css';
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
 import { useUser } from '@/hooks/useUser';
 import LoadingSpinner from '@/components/ui/LoadingSpinner/LoadingSpinner';
 import PostCard from '@/components/cards/PostCard/PostCard';
 import Button from '@/components/ui/Button/Button';
 import { useAuth } from '@/hooks/useAuth';
 import { useViewerSelector } from '@/hooks/useViewerContext';
+import Modal from '@/components/ui/Modal/Modal';
+import { useState } from 'react';
+import EditProfile from '@/components/modals/EditProfile/EditProfile';
 
 export default function UserProfile() {
   const { userId } = useParams<{ userId: string }>();
   const { user: currentUser } = useAuth();
+  const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
 
-  const { user, userError, isLoadingUser } = useUser(userId);
+  const {
+    user,
+    userError,
+    isLoadingUser,
+    editProfile,
+    editAvatar,
+    deleteAvatar,
+  } = useUser(userId);
 
   const {
     posts,
@@ -81,14 +92,26 @@ export default function UserProfile() {
 
         {hasBio && <div className={styles.bio}>{user.profile?.bio}</div>}
 
-        <div className={styles.profileAtions}>
+        <div className={styles.profileActions}>
           {isSelf ? (
-            <Link
-              to={`/profile/edit`}
-              className={`${styles.editLink} flex-row`}
+            <Modal
+              open={isEditProfileOpen}
+              onOpenChange={setIsEditProfileOpen}
+              title={`Edit profile`}
+              // footer={<CommentInput onCreateComment={createComment} />}
+              trigger={
+                <Button className={styles.editButton}>Edit profile</Button>
+              }
             >
-              Edit profile
-            </Link>
+              {isEditProfileOpen && (
+                <EditProfile
+                  userProfile={user.profile}
+                  onEditProfile={editProfile}
+                  onEditAvatar={editAvatar}
+                  onDeleteAvatar={deleteAvatar}
+                />
+              )}
+            </Modal>
           ) : (
             <Button
               className={styles.followButton}
@@ -110,8 +133,6 @@ export default function UserProfile() {
           <div className="loading-container">
             <LoadingSpinner size="2rem" />
           </div>
-        ) : posts.length === 0 ? (
-          <p className={styles.emptyState}>No posts yet.</p>
         ) : (
           <>
             <div className={`${styles.postList} flex-column`}>

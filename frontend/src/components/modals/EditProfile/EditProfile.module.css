@@ -1,0 +1,35 @@
+.editContainer {
+  margin-top: var(--space-m);
+}
+
+.avatarContainer {
+  align-items: center;
+  gap: var(--space-s);
+}
+
+.avatar {
+  border: 3px solid var(--border-default);
+  border-radius: 8px;
+  background-color: var(--bg-avatar);
+  aspect-ratio: 1 / 1;
+}
+
+.editButton,
+.deleteButton {
+  width: 150px;
+  border-radius: 8px;
+}
+
+.form {
+  gap: var(--space-m);
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+.bioInput {
+  resize: none;
+}

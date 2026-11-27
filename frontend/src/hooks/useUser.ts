@@ -54,6 +54,7 @@ export function useUser(userId?: string, enabled = true) {
       });
 
       await updateCachedUserProfile(response.data);
+      toast.success('Profile updated');
     } catch (error: unknown) {
       if (
         error instanceof ApiError &&
