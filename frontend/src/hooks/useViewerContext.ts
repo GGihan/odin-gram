@@ -29,7 +29,13 @@ function mergeEntityMap<T extends EntityMap>(
   return merged as T;
 }
 
-export function mergeViewerContext(incoming?: ViewerContextData): void {
+type ViewerContextPatch = {
+  [K in keyof ViewerContextData]?: {
+    [id: string]: Partial<NonNullable<ViewerContextData[K]>[string]>;
+  };
+};
+
+export function mergeViewerContext(incoming?: ViewerContextPatch): void {
   if (!incoming) return;
 
   viewerState = {
