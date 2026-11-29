@@ -12,10 +12,10 @@ import { mutate } from 'swr';
 
 const FOLLOW_LIMIT = 10;
 
-function useFollows<T>(baseUrl: string | null, enabled: boolean) {
+function useFollows<TItem>(baseUrl: string | null, enabled: boolean) {
   const getKey = (
     pageIndex: number,
-    previousPageData: ApiResponse<T> | null,
+    previousPageData: ApiResponse<TItem[]> | null,
   ) => {
     if (!enabled || !baseUrl) return null;
 
@@ -38,10 +38,14 @@ function useFollows<T>(baseUrl: string | null, enabled: boolean) {
     isValidating: isValidatingFollows,
     size,
     setSize,
-  } = useSWRInfinite(getKey, (url: string) => apiClient<ApiResponse<T>>(url), {
-    revalidateOnFocus: false,
-    revalidateFirstPage: false,
-  });
+  } = useSWRInfinite(
+    getKey,
+    (url: string) => apiClient<ApiResponse<TItem[]>>(url),
+    {
+      revalidateOnFocus: false,
+      revalidateFirstPage: false,
+    },
+  );
 
   const follows = followsPages
     ? followsPages.flatMap((follow) => follow.data)
@@ -70,7 +74,7 @@ function useFollows<T>(baseUrl: string | null, enabled: boolean) {
 
 export function useFollowers(userId: string | undefined, enabled = true) {
   const baseUrl = userId ? `/users/${userId}/followers` : null;
-  const query = useFollows<FollowerRecordDto[]>(baseUrl, enabled);
+  const query = useFollows<FollowerRecordDto>(baseUrl, enabled);
 
   const revalidateFollowers = () =>
     mutate(
@@ -80,7 +84,7 @@ export function useFollowers(userId: string | undefined, enabled = true) {
 
   const removeFollower = async (sourceId: string) => {
     mergeViewerContext({
-      users: { [sourceId]: { isFollowing: false } },
+      users: { [sourceId]: { isFollowedBy: false } },
     });
 
     try {
@@ -91,7 +95,7 @@ export function useFollowers(userId: string | undefined, enabled = true) {
       await revalidateFollowers();
     } catch (error: unknown) {
       mergeViewerContext({
-        users: { [sourceId]: { isFollowing: true } },
+        users: { [sourceId]: { isFollowedBy: true } },
       });
 
       if (
@@ -115,7 +119,7 @@ export function useFollowers(userId: string | undefined, enabled = true) {
 
 export function useFollowing(userId: string | undefined, enabled = true) {
   const baseUrl = userId ? `/users/${userId}/following` : null;
-  const query = useFollows<FollowingRecordDto[]>(baseUrl, enabled);
+  const query = useFollows<FollowingRecordDto>(baseUrl, enabled);
 
   const revalidateFollowing = () =>
     mutate(
@@ -125,7 +129,7 @@ export function useFollowing(userId: string | undefined, enabled = true) {
 
   const removeFollow = async (targetId: string) => {
     mergeViewerContext({
-      users: { [targetId]: { isFollowedBy: false } },
+      users: { [targetId]: { isFollowing: false } },
     });
 
     try {
@@ -136,7 +140,7 @@ export function useFollowing(userId: string | undefined, enabled = true) {
       await revalidateFollowing();
     } catch (error: unknown) {
       mergeViewerContext({
-        users: { [targetId]: { isFollowedBy: true } },
+        users: { [targetId]: { isFollowing: true } },
       });
 
       if (
@@ -159,7 +163,7 @@ export function useFollowing(userId: string | undefined, enabled = true) {
 }
 
 export function useFollowIncomingRequests(enabled = true) {
-  const query = useFollows<FollowerRecordDto[]>(
+  const query = useFollows<FollowerRecordDto>(
     '/follows/requests/incoming',
     enabled,
   );
@@ -231,7 +235,7 @@ export function useFollowIncomingRequests(enabled = true) {
 }
 
 export function useFollowOutgoingRequests(enabled = true) {
-  const query = useFollows<FollowingRecordDto[]>(
+  const query = useFollows<FollowingRecordDto>(
     '/follows/requests/outgoing',
     enabled,
   );

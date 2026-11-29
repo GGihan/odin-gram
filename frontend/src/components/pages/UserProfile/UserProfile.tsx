@@ -11,6 +11,7 @@ import Modal from '@/components/ui/Modal/Modal';
 import { useState } from 'react';
 import EditProfile from '@/components/modals/EditProfile/EditProfile';
 import { useFollowing, useFollowOutgoingRequests } from '@/hooks/useFollows';
+import Followers from '@/components/modals/Followers/Followers';
 
 export default function UserProfile() {
   const { userId } = useParams<{ userId: string }>();
@@ -122,7 +123,7 @@ export default function UserProfile() {
                 </Button>
               }
             >
-              {isFollowersOpen && <div>test</div>}
+              {isFollowersOpen && <Followers userId={userId} />}
             </Modal>
           </li>
           <li className={`${styles.statItem} flex-row`}>

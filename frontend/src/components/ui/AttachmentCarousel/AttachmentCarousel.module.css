@@ -1,6 +1,5 @@
 .attachmentContainer {
   position: relative;
-  background-color: var(--bg-avatar);
 }
 
 .attachment {
@@ -9,6 +8,7 @@
   aspect-ratio: 1.5 / 1;
   object-fit: cover;
   border-radius: var(--space-m);
+  background-color: var(--bg-avatar);
 }
 
 .attachmentControls {
