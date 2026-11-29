@@ -16,6 +16,8 @@ export default function UserProfile() {
   const { userId } = useParams<{ userId: string }>();
   const { user: currentUser } = useAuth();
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
+  const [isFollowersOpen, setIsFollowersOpen] = useState(false);
+  const [isFollowingOpen, setIsFollowingOpen] = useState(false);
   const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
 
   const {
@@ -107,16 +109,38 @@ export default function UserProfile() {
             <span>comments</span>
           </li>
           <li className={`${styles.statItem} flex-row`}>
-            <strong className={styles.count}>
-              {user._count.incomingFollows}
-            </strong>
-            <span>followers</span>
+            <Modal
+              open={isFollowersOpen}
+              onOpenChange={setIsFollowersOpen}
+              title={`Followers`}
+              trigger={
+                <Button className={styles.statButton}>
+                  <strong className={styles.count}>
+                    {user._count.incomingFollows}
+                  </strong>
+                  <span>followers</span>
+                </Button>
+              }
+            >
+              {isFollowersOpen && <div>test</div>}
+            </Modal>
           </li>
           <li className={`${styles.statItem} flex-row`}>
-            <strong className={styles.count}>
-              {user._count.outgoingFollows}
-            </strong>
-            <span>following</span>
+            <Modal
+              open={isFollowingOpen}
+              onOpenChange={setIsFollowingOpen}
+              title={`Following`}
+              trigger={
+                <Button className={styles.statButton}>
+                  <strong className={styles.count}>
+                    {user._count.outgoingFollows}
+                  </strong>
+                  <span>following</span>
+                </Button>
+              }
+            >
+              {isFollowingOpen && <div>test</div>}
+            </Modal>
           </li>
         </ul>
 

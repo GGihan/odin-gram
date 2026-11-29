@@ -47,6 +47,10 @@
   gap: var(--space-s);
 }
 
+.statButton {
+  padding: 0;
+}
+
 .count {
   font-variant-numeric: tabular-nums;
 }
@@ -129,5 +133,11 @@
 
   .sectionTitle {
     padding-left: 0;
+  }
+}
+
+@media (hover: hover) {
+  .statButton:hover {
+    text-decoration: underline;
   }
 }
