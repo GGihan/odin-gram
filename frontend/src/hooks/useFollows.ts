@@ -8,6 +8,7 @@ import {
 import toast from 'react-hot-toast';
 import useSWRInfinite from 'swr/infinite';
 import { mergeViewerContext } from './useViewerContext';
+import { mutate } from 'swr';
 
 const FOLLOW_LIMIT = 10;
 
@@ -37,7 +38,6 @@ function useFollows<T>(baseUrl: string | null, enabled: boolean) {
     isValidating: isValidatingFollows,
     size,
     setSize,
-    mutate: refetchFollows,
   } = useSWRInfinite(getKey, (url: string) => apiClient<ApiResponse<T>>(url), {
     revalidateOnFocus: false,
     revalidateFirstPage: false,
@@ -62,19 +62,21 @@ function useFollows<T>(baseUrl: string | null, enabled: boolean) {
     followsError,
     isLoadingFollows,
     isValidatingFollows,
-    refetchFollows,
     hasMore,
     isLoadingMore,
     loadMore: () => void setSize(size + 1),
-    // createPost,
-    // deletePost,
-    // likePost,
   };
 }
 
 export function useFollowers(userId: string | undefined, enabled = true) {
   const baseUrl = userId ? `/users/${userId}/followers` : null;
   const query = useFollows<FollowerRecordDto[]>(baseUrl, enabled);
+
+  const revalidateFollowers = () =>
+    mutate(
+      (key) =>
+        typeof key === 'string' && key.includes(`/users/${userId}/followers`),
+    );
 
   const removeFollower = async (sourceId: string) => {
     mergeViewerContext({
@@ -86,8 +88,12 @@ export function useFollowers(userId: string | undefined, enabled = true) {
         method: 'DELETE',
       });
 
-      await query.refetchFollows();
+      await revalidateFollowers();
     } catch (error: unknown) {
+      mergeViewerContext({
+        users: { [sourceId]: { isFollowing: true } },
+      });
+
       if (
         error instanceof ApiError &&
         error.status >= 401 &&
@@ -111,6 +117,12 @@ export function useFollowing(userId: string | undefined, enabled = true) {
   const baseUrl = userId ? `/users/${userId}/following` : null;
   const query = useFollows<FollowingRecordDto[]>(baseUrl, enabled);
 
+  const revalidateFollowing = () =>
+    mutate(
+      (key) =>
+        typeof key === 'string' && key.includes(`/users/${userId}/following`),
+    );
+
   const removeFollow = async (targetId: string) => {
     mergeViewerContext({
       users: { [targetId]: { isFollowedBy: false } },
@@ -121,8 +133,12 @@ export function useFollowing(userId: string | undefined, enabled = true) {
         method: 'DELETE',
       });
 
-      await query.refetchFollows();
+      await revalidateFollowing();
     } catch (error: unknown) {
+      mergeViewerContext({
+        users: { [targetId]: { isFollowedBy: true } },
+      });
+
       if (
         error instanceof ApiError &&
         error.status >= 401 &&
@@ -142,8 +158,89 @@ export function useFollowing(userId: string | undefined, enabled = true) {
   };
 }
 
-export function useFollowRequests(enabled = true) {
-  const query = useFollows<FollowerRecordDto[]>('/follows/requests', enabled);
+export function useFollowIncomingRequests(enabled = true) {
+  const query = useFollows<FollowerRecordDto[]>(
+    '/follows/requests/incoming',
+    enabled,
+  );
+
+  const revalidateIncoming = () =>
+    mutate(
+      (key) =>
+        typeof key === 'string' && key.includes('/follows/requests/incoming'),
+    );
+
+  const acceptRequest = async (sourceId: string) => {
+    mergeViewerContext({
+      users: { [sourceId]: { isFollowing: true } },
+    });
+
+    try {
+      await apiClient<FollowerRecordResponse>(
+        `/follows/requests/${sourceId}/accepts`,
+        {
+          method: 'POST',
+        },
+      );
+
+      await revalidateIncoming();
+    } catch (error: unknown) {
+      mergeViewerContext({
+        users: { [sourceId]: { isFollowing: false } },
+      });
+
+      if (
+        error instanceof ApiError &&
+        error.status >= 401 &&
+        error.status < 500
+      ) {
+        toast.error(error.message);
+      } else {
+        toast.error('Could not accept request');
+      }
+      throw error;
+    }
+  };
+
+  const declineRequest = async (sourceId: string) => {
+    try {
+      await apiClient(`/follows/requests/${sourceId}/decline`, {
+        method: 'DELETE',
+      });
+
+      await revalidateIncoming();
+    } catch (error: unknown) {
+      if (
+        error instanceof ApiError &&
+        error.status >= 401 &&
+        error.status < 500
+      ) {
+        toast.error(error.message);
+      } else {
+        toast.error('Could not decline request');
+      }
+      throw error;
+    }
+  };
+
+  return {
+    ...query,
+    acceptRequest,
+    declineRequest,
+  };
+}
+
+export function useFollowOutgoingRequests(enabled = true) {
+  const query = useFollows<FollowingRecordDto[]>(
+    '/follows/requests/outgoing',
+    enabled,
+  );
+
+  const revalidateOutgoing = () =>
+    mutate(
+      (key) =>
+        typeof key === 'string' && key.includes('/follows/requests/outgoing'),
+    );
 
   const createRequest = async (targetId: string) => {
     mergeViewerContext({
@@ -156,8 +253,12 @@ export function useFollowRequests(enabled = true) {
         body: JSON.stringify({ targetId }),
       });
 
-      await query.refetchFollows();
+      await revalidateOutgoing();
     } catch (error: unknown) {
+      mergeViewerContext({
+        users: { [targetId]: { hasPendingRequest: true } },
+      });
+
       if (
         error instanceof ApiError &&
         error.status >= 401 &&
@@ -181,8 +282,12 @@ export function useFollowRequests(enabled = true) {
         method: 'DELETE',
       });
 
-      await query.refetchFollows();
+      await revalidateOutgoing();
     } catch (error: unknown) {
+      mergeViewerContext({
+        users: { [targetId]: { hasPendingRequest: true } },
+      });
+
       if (
         error instanceof ApiError &&
         error.status >= 401 &&
@@ -196,64 +301,9 @@ export function useFollowRequests(enabled = true) {
     }
   };
 
-  const acceptRequest = async (sourceId: string) => {
-    mergeViewerContext({
-      users: { [sourceId]: { isFollowing: true } },
-    });
-
-    try {
-      await apiClient<FollowerRecordResponse>(
-        `/follows/requests/${sourceId}/accepts`,
-        {
-          method: 'POST',
-        },
-      );
-
-      await query.refetchFollows();
-    } catch (error: unknown) {
-      if (
-        error instanceof ApiError &&
-        error.status >= 401 &&
-        error.status < 500
-      ) {
-        toast.error(error.message);
-      } else {
-        toast.error('Could not accept request');
-      }
-      throw error;
-    }
-  };
-
-  const declineRequest = async (sourceId: string) => {
-    mergeViewerContext({
-      users: { [sourceId]: { hasPendingRequest: false } },
-    });
-
-    try {
-      await apiClient(`/follows/requests/${sourceId}/decline`, {
-        method: 'DELETE',
-      });
-
-      await query.refetchFollows();
-    } catch (error: unknown) {
-      if (
-        error instanceof ApiError &&
-        error.status >= 401 &&
-        error.status < 500
-      ) {
-        toast.error(error.message);
-      } else {
-        toast.error('Could not decline request');
-      }
-      throw error;
-    }
-  };
-
   return {
     ...query,
     createRequest,
     cancelRequest,
-    acceptRequest,
-    declineRequest,
   };
 }
