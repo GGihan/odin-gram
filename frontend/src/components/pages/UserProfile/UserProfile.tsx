@@ -10,11 +10,13 @@ import { useViewerSelector } from '@/hooks/useViewerContext';
 import Modal from '@/components/ui/Modal/Modal';
 import { useState } from 'react';
 import EditProfile from '@/components/modals/EditProfile/EditProfile';
+import { useFollowing, useFollowOutgoingRequests } from '@/hooks/useFollows';
 
 export default function UserProfile() {
   const { userId } = useParams<{ userId: string }>();
   const { user: currentUser } = useAuth();
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
+  const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
 
   const {
     user,
@@ -39,9 +41,37 @@ export default function UserProfile() {
     userId,
   });
 
+  const { createRequest, cancelRequest } = useFollowOutgoingRequests(false);
+
+  const { removeFollow } = useFollowing(undefined, false);
+
   const isFollowedByMe = useViewerSelector((state) =>
-    userId ? (state.users?.[userId]?.isFollowedBy ?? false) : false,
+    userId ? (state.users?.[userId]?.isFollowing ?? false) : false,
   );
+
+  const hasPendingRequest = useViewerSelector((state) =>
+    userId ? (state.users?.[userId]?.hasPendingRequest ?? false) : false,
+  );
+
+  const handleFollow = async () => {
+    if (!userId || isSubmittingRequest) return;
+
+    try {
+      setIsSubmittingRequest(true);
+
+      if (isFollowedByMe) {
+        await removeFollow(userId);
+      } else if (hasPendingRequest) {
+        await cancelRequest(userId);
+      } else {
+        await createRequest(userId);
+      }
+    } catch {
+      // Handled by toast/rollback inside the hook
+    } finally {
+      setIsSubmittingRequest(false);
+    }
+  };
 
   if (userError) return <div>{'Failed to load user'}</div>;
 
@@ -98,7 +128,6 @@ export default function UserProfile() {
               open={isEditProfileOpen}
               onOpenChange={setIsEditProfileOpen}
               title={`Edit profile`}
-              // footer={<CommentInput onCreateComment={createComment} />}
               trigger={
                 <Button className={styles.editButton}>Edit profile</Button>
               }
@@ -115,10 +144,14 @@ export default function UserProfile() {
           ) : (
             <Button
               className={styles.followButton}
-              // onClick={handleFollow}
-              // isLoading={isSendingRequest}
+              onClick={handleFollow}
+              isLoading={isSubmittingRequest}
             >
-              {isFollowedByMe ? 'Unfollow' : 'Follow'}
+              {isFollowedByMe
+                ? 'Unfollow'
+                : hasPendingRequest
+                  ? 'Cancel request'
+                  : 'Follow'}
             </Button>
           )}
         </div>

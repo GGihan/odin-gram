@@ -172,7 +172,7 @@ export function useFollowIncomingRequests(enabled = true) {
 
   const acceptRequest = async (sourceId: string) => {
     mergeViewerContext({
-      users: { [sourceId]: { isFollowing: true } },
+      users: { [sourceId]: { isFollowedBy: true } },
     });
 
     try {
@@ -186,7 +186,7 @@ export function useFollowIncomingRequests(enabled = true) {
       await revalidateIncoming();
     } catch (error: unknown) {
       mergeViewerContext({
-        users: { [sourceId]: { isFollowing: false } },
+        users: { [sourceId]: { isFollowedBy: false } },
       });
 
       if (
@@ -256,7 +256,7 @@ export function useFollowOutgoingRequests(enabled = true) {
       await revalidateOutgoing();
     } catch (error: unknown) {
       mergeViewerContext({
-        users: { [targetId]: { hasPendingRequest: true } },
+        users: { [targetId]: { hasPendingRequest: false } },
       });
 
       if (
