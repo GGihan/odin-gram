@@ -134,6 +134,16 @@ export default function Followers({ userId }: FollowersProps) {
           );
         })}
       </ul>
+
+      {hasMore && (
+        <Button
+          className={styles.loadMoreButton}
+          isLoading={isLoadingMore}
+          onClick={loadMore}
+        >
+          Load more
+        </Button>
+      )}
     </div>
   );
 }
