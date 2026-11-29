@@ -4,6 +4,7 @@ import type {
   CreateFollowRequestInput,
   DeclineFollowRequestParams,
   GetIncomingFollowRequestsQuery,
+  GetOutgoingFollowRequestsQuery,
   RemoveFollowerParams,
   RemoveFollowParams,
 } from '../schemas/follow.schema';
@@ -28,6 +29,21 @@ export const getIncomingFollowRequests: RequestHandler = async (req, res) => {
 
   const { data, pagination, context } =
     await followService.getIncomingFollowRequests(userId, query);
+
+  return res.json({
+    success: true,
+    data,
+    pagination,
+    context,
+  });
+};
+
+export const getOutgoingFollowRequests: RequestHandler = async (req, res) => {
+  const userId = req.user!.id;
+  const query = req.query as unknown as GetOutgoingFollowRequestsQuery;
+
+  const { data, pagination, context } =
+    await followService.getOutgoingFollowRequests(userId, query);
 
   return res.json({
     success: true,

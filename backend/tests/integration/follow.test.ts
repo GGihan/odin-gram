@@ -104,7 +104,7 @@ describe('Follow Routes Integration Tests', () => {
     });
   });
 
-  describe('GET /api/follows/requests', () => {
+  describe('GET /api/follows/requests/incoming', () => {
     test('should return incoming pending follow requests', async () => {
       await followTestHelper.createFollow(
         userAlice.id,
@@ -122,7 +122,7 @@ describe('Follow Routes Integration Tests', () => {
         RequestStatus.ACCEPTED,
       );
 
-      const res = await agent.get('/api/follows/requests');
+      const res = await agent.get('/api/follows/requests/incoming');
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
@@ -153,7 +153,7 @@ describe('Follow Routes Integration Tests', () => {
         RequestStatus.PENDING,
       );
 
-      const page1 = await agent.get('/api/follows/requests?limit=1');
+      const page1 = await agent.get('/api/follows/requests/incoming?limit=1');
 
       expect(page1.status).toBe(200);
       expect(page1.body.success).toBe(true);
@@ -165,7 +165,7 @@ describe('Follow Routes Integration Tests', () => {
 
       const nextCursor = page1.body.pagination.nextCursor;
       const page2 = await agent.get(
-        `/api/follows/requests?limit=1&cursor=${nextCursor}`,
+        `/api/follows/requests/incoming?limit=1&cursor=${nextCursor}`,
       );
 
       expect(page2.status).toBe(200);
@@ -178,7 +178,7 @@ describe('Follow Routes Integration Tests', () => {
     });
 
     test('should return empty list when there are no incoming requests', async () => {
-      const res = await agent.get('/api/follows/requests');
+      const res = await agent.get('/api/follows/requests/incoming');
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
@@ -202,7 +202,7 @@ describe('Follow Routes Integration Tests', () => {
         RequestStatus.PENDING,
       );
 
-      const res = await agent.get('/api/follows/requests');
+      const res = await agent.get('/api/follows/requests/incoming');
 
       expect(res.body.context).toBeDefined();
       expect(res.body.context.users).toBeDefined();
@@ -220,6 +220,127 @@ describe('Follow Routes Integration Tests', () => {
           isFollowing: false,
           isFollowedBy: false,
           hasPendingRequest: false,
+        }),
+      );
+    });
+  });
+
+  describe('GET /api/follows/requests/outgoing', () => {
+    test('should return outgoing pending follow requests', async () => {
+      await followTestHelper.createFollow(
+        currentUser.id,
+        userAlice.id,
+        RequestStatus.PENDING,
+      );
+      await followTestHelper.createFollow(
+        currentUser.id,
+        userBob.id,
+        RequestStatus.PENDING,
+      );
+      await followTestHelper.createFollow(
+        currentUser.id,
+        userCharlie.id,
+        RequestStatus.ACCEPTED,
+      );
+
+      const res = await agent.get('/api/follows/requests/outgoing');
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      const items = res.body.data;
+      expect(Array.isArray(items)).toBe(true);
+      expect(items).toHaveLength(2);
+      expect(items[0].target).toBeDefined();
+
+      const targetIds = items.map(
+        (item: { targetId?: string; target?: { id: string } }) =>
+          item.targetId ?? item.target?.id,
+      );
+      expect(targetIds).toContain(userAlice.id);
+      expect(targetIds).toContain(userBob.id);
+      expect(targetIds).not.toContain(userCharlie.id);
+    });
+
+    test('should paginate outgoing requests correctly', async () => {
+      await followTestHelper.createFollow(
+        currentUser.id,
+        userAlice.id,
+        RequestStatus.PENDING,
+      );
+      await followTestHelper.createFollow(
+        currentUser.id,
+        userBob.id,
+        RequestStatus.PENDING,
+      );
+
+      const page1 = await agent.get('/api/follows/requests/outgoing?limit=1');
+
+      expect(page1.status).toBe(200);
+      expect(page1.body.success).toBe(true);
+      expect(page1.body.data).toHaveLength(1);
+      expect(page1.body.pagination).toEqual({
+        hasMore: true,
+        nextCursor: expect.any(String),
+      });
+
+      const nextCursor = page1.body.pagination.nextCursor;
+      const page2 = await agent.get(
+        `/api/follows/requests/outgoing?limit=1&cursor=${nextCursor}`,
+      );
+
+      expect(page2.status).toBe(200);
+      expect(page2.body.success).toBe(true);
+      expect(page2.body.data).toHaveLength(1);
+      expect(page2.body.pagination).toEqual({
+        hasMore: false,
+        nextCursor: null,
+      });
+    });
+
+    test('should return empty list when there are no outgoing requests', async () => {
+      const res = await agent.get('/api/follows/requests/outgoing');
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(Array.isArray(res.body.data)).toBe(true);
+      expect(res.body.data).toHaveLength(0);
+      expect(res.body.pagination).toEqual({
+        hasMore: false,
+        nextCursor: null,
+      });
+    });
+
+    test('should return outgoing requests with viewer context', async () => {
+      await followTestHelper.createFollow(
+        currentUser.id,
+        userAlice.id,
+        RequestStatus.PENDING,
+      );
+      await followTestHelper.createFollow(
+        currentUser.id,
+        userBob.id,
+        RequestStatus.PENDING,
+      );
+
+      const res = await agent.get('/api/follows/requests/outgoing');
+
+      expect(res.body.context).toBeDefined();
+      expect(res.body.context.users).toBeDefined();
+      expect(res.body.context.users[userAlice.id]).toEqual(
+        expect.objectContaining({
+          isSelf: false,
+          isFollowing: false,
+          isFollowedBy: false,
+          hasPendingRequest: true,
+        }),
+      );
+      expect(res.body.context.users[userBob.id]).toEqual(
+        expect.objectContaining({
+          isSelf: false,
+          isFollowing: false,
+          isFollowedBy: false,
+          hasPendingRequest: true,
         }),
       );
     });

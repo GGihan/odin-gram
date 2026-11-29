@@ -9,6 +9,14 @@ export type GetIncomingFollowRequestsQuery = z.infer<
   typeof getIncomingFollowRequestsSchema.query
 >;
 
+export const getOutgoingFollowRequestsSchema = {
+  query: cursorPaginationSchema,
+};
+
+export type GetOutgoingFollowRequestsQuery = z.infer<
+  typeof getOutgoingFollowRequestsSchema.query
+>;
+
 export const cancelFollowRequestSchema = {
   params: uuidSchema('targetId'),
 };

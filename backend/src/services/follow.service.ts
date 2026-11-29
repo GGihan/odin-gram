@@ -9,7 +9,10 @@ import {
   type FollowerRecord,
   type FollowingRecord,
 } from '../projections/follow.projection';
-import type { GetIncomingFollowRequestsQuery } from '../schemas/follow.schema';
+import type {
+  GetIncomingFollowRequestsQuery,
+  GetOutgoingFollowRequestsQuery,
+} from '../schemas/follow.schema';
 import type {
   GetFollowersQuery,
   GetFollowingQuery,
@@ -84,6 +87,52 @@ export const followService = {
     const context = await buildViewerContext({
       viewerId: userId,
       userIds: items.map((follow) => follow.sourceId),
+    });
+
+    return {
+      data: items,
+      pagination: {
+        hasMore,
+        nextCursor,
+      },
+      context,
+    };
+  },
+
+  async getOutgoingFollowRequests(
+    userId: string,
+    query: GetOutgoingFollowRequestsQuery,
+  ): Promise<ServiceResult<FollowingRecord[]>> {
+    const { limit, cursor } = query;
+
+    const result = await prisma.follow.findMany({
+      where: {
+        sourceId: userId,
+        status: RequestStatus.PENDING,
+      },
+      select: followingRecordSelect,
+      take: limit + 1,
+      skip: cursor ? 1 : 0,
+      cursor: cursor
+        ? {
+            sourceId_targetId: {
+              sourceId: userId,
+              targetId: cursor,
+            },
+          }
+        : undefined,
+      orderBy: [{ createdAt: 'desc' }, { targetId: 'desc' }],
+    });
+
+    const { items, hasMore, nextCursor } = paginate({
+      result,
+      limit,
+      cursorKey: 'targetId',
+    });
+
+    const context = await buildViewerContext({
+      viewerId: userId,
+      userIds: items.map((follow) => follow.targetId),
     });
 
     return {

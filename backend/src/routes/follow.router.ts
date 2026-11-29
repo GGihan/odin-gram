@@ -7,6 +7,7 @@ import {
   createFollowRequestSchema,
   declineFollowRequestSchema,
   getIncomingFollowRequestsSchema,
+  getOutgoingFollowRequestsSchema,
   removeFollowerSchema,
   removeFollowSchema,
 } from '../schemas/follow.schema';
@@ -16,6 +17,7 @@ import {
   createFollowRequest,
   declineFollowRequest,
   getIncomingFollowRequests,
+  getOutgoingFollowRequests,
   removeFollow,
   removeFollower,
 } from '../controllers/follow.controller';
@@ -31,9 +33,15 @@ followRouter.post(
 );
 
 followRouter.get(
-  '/requests',
+  '/requests/incoming',
   handleValidation(getIncomingFollowRequestsSchema),
   getIncomingFollowRequests,
+);
+
+followRouter.get(
+  '/requests/outgoing',
+  handleValidation(getOutgoingFollowRequestsSchema),
+  getOutgoingFollowRequests,
 );
 
 followRouter.delete(
