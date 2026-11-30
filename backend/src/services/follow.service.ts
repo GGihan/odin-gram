@@ -268,7 +268,7 @@ export const followService = {
     viewerId: string,
     sourceId: string,
     query: GetFollowingQuery,
-  ): Promise<ServiceResult<FollowerRecord[]>> {
+  ): Promise<ServiceResult<FollowingRecord[]>> {
     const { limit, cursor } = query;
 
     const result = await prisma.follow.findMany({
@@ -276,7 +276,7 @@ export const followService = {
         sourceId,
         status: RequestStatus.ACCEPTED,
       },
-      select: followerRecordSelect,
+      select: followingRecordSelect,
       take: limit + 1,
       skip: cursor ? 1 : 0,
       cursor: cursor

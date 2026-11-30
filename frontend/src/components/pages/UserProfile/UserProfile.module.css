@@ -51,6 +51,10 @@
   padding: 0;
 }
 
+.followModalBody {
+  scrollbar-gutter: stable;
+}
+
 .count {
   font-variant-numeric: tabular-nums;
 }

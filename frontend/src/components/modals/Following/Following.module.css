@@ -1,0 +1,11 @@
+.container {
+  margin-top: var(--space-s);
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+}
+
+.removeFollowButton,
+.cancelRequestButton,
+.createRequestButton {
+  width: 100px;
+}

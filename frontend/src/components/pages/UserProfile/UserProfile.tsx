@@ -12,6 +12,7 @@ import { useState } from 'react';
 import EditProfile from '@/components/modals/EditProfile/EditProfile';
 import { useFollowing, useFollowOutgoingRequests } from '@/hooks/useFollows';
 import Followers from '@/components/modals/Followers/Followers';
+import Following from '@/components/modals/Following/Following';
 
 export default function UserProfile() {
   const { userId } = useParams<{ userId: string }>();
@@ -114,6 +115,7 @@ export default function UserProfile() {
               open={isFollowersOpen}
               onOpenChange={setIsFollowersOpen}
               title={`Followers`}
+              bodyClassName={styles.followModalBody}
               trigger={
                 <Button className={styles.statButton}>
                   <strong className={styles.count}>
@@ -131,6 +133,7 @@ export default function UserProfile() {
               open={isFollowingOpen}
               onOpenChange={setIsFollowingOpen}
               title={`Following`}
+              bodyClassName={styles.followModalBody}
               trigger={
                 <Button className={styles.statButton}>
                   <strong className={styles.count}>
@@ -140,7 +143,7 @@ export default function UserProfile() {
                 </Button>
               }
             >
-              {isFollowingOpen && <div>test</div>}
+              {isFollowingOpen && <Following userId={userId} />}
             </Modal>
           </li>
         </ul>
