@@ -6,6 +6,7 @@
   height: auto;
   padding: var(--space-m);
   background-color: var(--bg-card);
+  box-shadow: var(--shadow-s);
 }
 
 .authorMeta {
@@ -87,7 +88,7 @@
 
 @media (min-width: 720px) {
   .card {
-    border: 1px solid black;
+    border: 1px solid var(--border-default);
     border-radius: var(--space-s);
   }
 }

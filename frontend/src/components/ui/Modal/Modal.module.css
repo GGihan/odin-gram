@@ -18,6 +18,7 @@
   border-radius: 16px;
   padding: var(--space-m);
   z-index: var(--z-modal);
+  box-shadow: var(--shadow-l);
 }
 
 .content:focus,

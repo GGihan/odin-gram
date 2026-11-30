@@ -139,6 +139,7 @@ label,
   --bg-page: var(--zinc-50);
   --bg-card: var(--color-white);
   --bg-modal: var(--color-white);
+  --bg-layout: var(--color-white);
   --bg-input: var(--color-white);
   --bg-hover: var(--zinc-100);
   --bg-avatar: var(--zinc-100);
@@ -205,6 +206,10 @@ label,
   --z-popover: 55; /* Popovers */
   --z-toast: 60; /* Notification toasts (always visible on top) */
   --z-tooltip: 70; /* Tooltips (should sit above even open dialogs) */
+
+  /* Elevation & Shadows */
+  --shadow-s: 0 2px 5px rgba(0, 0, 0, 0.1);
+  --shadow-l: 0 10px 25px rgba(0, 0, 0, 0.25);
 }
 
 img,
