@@ -20,7 +20,7 @@
   align-items: center;
   overflow-y: auto;
   /* min-width: 0 */
-  scrollbar-gutter: stable;
+  /* scrollbar-gutter: stable; */
 }
 
 .footer {
@@ -48,7 +48,7 @@
 
 @media (min-width: 1024px) {
   .appShell {
-    grid-template-columns: 140px 1fr;
+    grid-template-columns: 200px 1fr;
     grid-template-rows: auto 1fr auto;
     grid-template-areas:
       'header header'

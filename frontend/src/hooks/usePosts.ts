@@ -3,6 +3,7 @@ import type { PostListResponse } from '@backend/api';
 import useSWRInfinite from 'swr/infinite';
 import { mergeViewerContext } from './useViewerContext';
 import toast from 'react-hot-toast';
+import { useEffect } from 'react';
 
 export type PostsSource = { type: 'feed' } | { type: 'user'; userId?: string };
 
@@ -41,7 +42,15 @@ export function usePosts(source: PostsSource, enabled = true) {
   } = useSWRInfinite(getKey, postsFetcher, {
     revalidateOnFocus: false,
     revalidateFirstPage: false,
+    revalidateOnMount: true,
   });
+
+  // Reset page size to 1 on unmount, to prevent stale data
+  useEffect(() => {
+    return () => {
+      void setSize(1);
+    };
+  }, [setSize]);
 
   const posts = postsPages ? postsPages.flatMap((page) => page.data) : [];
 

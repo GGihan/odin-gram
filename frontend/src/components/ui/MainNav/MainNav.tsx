@@ -2,7 +2,13 @@ import { NavLink, useNavigate } from 'react-router';
 import { useAuth } from '@/hooks/useAuth';
 import styles from './MainNav.module.css';
 import Button from '../Button/Button';
-import { HomeIcon, LogOutIcon, PlusIcon, UserCircle2Icon } from 'lucide-react';
+import {
+  BellIcon,
+  HomeIcon,
+  LogOutIcon,
+  PlusIcon,
+  UserCircle2Icon,
+} from 'lucide-react';
 
 interface MainNavProps {
   className?: string;
@@ -30,6 +36,12 @@ export default function MainNav({ className }: MainNavProps) {
       icon: UserCircle2Icon,
       show: true,
     },
+    {
+      to: `/notifications`,
+      label: 'Notifications',
+      icon: BellIcon,
+      show: true,
+    },
   ];
 
   return (
@@ -39,7 +51,7 @@ export default function MainNav({ className }: MainNavProps) {
           .filter((link) => link.show)
           .map(({ to, label, icon: IconComponent }) => (
             <li key={label} className={styles.menuItem}>
-              <NavLink to={to} className={styles.linkGroup}>
+              <NavLink to={to} className={styles.linkGroup} aria-label={label}>
                 <IconComponent className={styles.linkIcon} aria-hidden="true" />
                 <p className={styles.linkText}>{label}</p>
               </NavLink>
@@ -48,7 +60,11 @@ export default function MainNav({ className }: MainNavProps) {
 
         {user && (
           <li className={`${styles.menuItem} flex-row`}>
-            <Button className={styles.logoutButton} onClick={handleLogout}>
+            <Button
+              className={styles.logoutButton}
+              onClick={handleLogout}
+              aria-label="Logout"
+            >
               <LogOutIcon className={styles.linkIcon} aria-hidden="true" />
               <p className={styles.linkText}>Logout</p>
             </Button>

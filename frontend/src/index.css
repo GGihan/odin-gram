@@ -163,6 +163,8 @@ label,
   ); /* Main button when clicked/pressed */
   --action-tint: var(--terracotta-50); /* Badge fill, selection highlight */
   --action-border: var(--terracotta-200); /* Highlighted container border */
+  --action-border-strong: var(--terracotta-500); /* Underline, selected tab  */
+  --action-active-text: var(--terracotta-800);
 
   /* Destructive Action (Red) */
   --danger: var(--red-500);
@@ -301,6 +303,16 @@ textarea:focus-visible
 .dialog:focus,
 .dialog:focus-visible {
   outline: 2px solid var(--focus-ring);
+}
+
+/* tabindex elements, custom scroll containers, Radix primitives */
+[tabindex]:focus:not(:focus-visible) {
+  outline: none;
+}
+
+[tabindex]:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
 }
 
 input,

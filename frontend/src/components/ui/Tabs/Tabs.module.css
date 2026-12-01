@@ -1,0 +1,30 @@
+.list {
+  border-bottom: 1px solid var(--border-default);
+}
+
+.trigger {
+  flex: 1;
+  color: var(--text-secondary);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px; /* Overlap .tabList border */
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.trigger[data-state='active'] {
+  border-bottom-color: var(--action-border-strong);
+  background-color: var(--action-tint);
+  color: var(--action-active-text);
+  cursor: default;
+}
+
+.content {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.content[data-state='inactive'] {
+  display: none;
+}

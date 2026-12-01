@@ -1,0 +1,18 @@
+.pageContainer {
+  flex: 1;
+  width: 100%;
+  max-width: 800px;
+  padding: var(--space-l) 0;
+  padding-inline: var(--space-m);
+}
+
+.section {
+  width: 100%;
+  gap: var(--space-m);
+}
+
+@media (min-width: 1024px) {
+  .homeContainer {
+    padding-inline: var(--space-l);
+  }
+}

@@ -41,7 +41,7 @@
   height: auto;
   padding: var(--space-m);
   background-color: var(--bg-card);
-  border: 1px solid black;
+  border: 1px solid var(--border-default);
   border-radius: var(--space-s);
 }
 

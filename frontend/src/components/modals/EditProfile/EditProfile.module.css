@@ -1,5 +1,6 @@
 .editContainer {
   margin-top: var(--space-m);
+  padding: var(--space-xs);
 }
 
 .avatarContainer {

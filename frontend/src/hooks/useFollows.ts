@@ -8,7 +8,7 @@ import {
 import toast from 'react-hot-toast';
 import useSWRInfinite from 'swr/infinite';
 import { mergeViewerContext } from './useViewerContext';
-import { mutate } from 'swr';
+import { useEffect } from 'react';
 
 const FOLLOW_LIMIT = 10;
 
@@ -36,6 +36,7 @@ function useFollows<TItem>(baseUrl: string | null, enabled: boolean) {
     error: followsError,
     isLoading: isLoadingFollows,
     isValidating: isValidatingFollows,
+    mutate,
     size,
     setSize,
   } = useSWRInfinite(
@@ -44,8 +45,15 @@ function useFollows<TItem>(baseUrl: string | null, enabled: boolean) {
     {
       revalidateOnFocus: false,
       revalidateFirstPage: false,
+      revalidateOnMount: true,
     },
   );
+
+  useEffect(() => {
+    return () => {
+      void setSize(1);
+    };
+  }, [setSize]);
 
   const follows = followsPages
     ? followsPages.flatMap((follow) => follow.data)
@@ -66,6 +74,7 @@ function useFollows<TItem>(baseUrl: string | null, enabled: boolean) {
     followsError,
     isLoadingFollows,
     isValidatingFollows,
+    mutate,
     hasMore,
     isLoadingMore,
     loadMore: () => void setSize(size + 1),
@@ -75,12 +84,6 @@ function useFollows<TItem>(baseUrl: string | null, enabled: boolean) {
 export function useFollowers(userId: string | undefined, enabled = true) {
   const baseUrl = userId ? `/users/${userId}/followers` : null;
   const query = useFollows<FollowerRecordDto>(baseUrl, enabled);
-
-  const revalidateFollowers = () =>
-    mutate(
-      (key) =>
-        typeof key === 'string' && key.includes(`/users/${userId}/followers`),
-    );
 
   const removeFollower = async (sourceId: string) => {
     mergeViewerContext({
@@ -92,7 +95,7 @@ export function useFollowers(userId: string | undefined, enabled = true) {
         method: 'DELETE',
       });
 
-      await revalidateFollowers();
+      await query.mutate();
     } catch (error: unknown) {
       mergeViewerContext({
         users: { [sourceId]: { isFollowedBy: true } },
@@ -121,12 +124,6 @@ export function useFollowing(userId: string | undefined, enabled = true) {
   const baseUrl = userId ? `/users/${userId}/following` : null;
   const query = useFollows<FollowingRecordDto>(baseUrl, enabled);
 
-  const revalidateFollowing = () =>
-    mutate(
-      (key) =>
-        typeof key === 'string' && key.includes(`/users/${userId}/following`),
-    );
-
   const removeFollow = async (targetId: string) => {
     mergeViewerContext({
       users: { [targetId]: { isFollowing: false } },
@@ -137,7 +134,7 @@ export function useFollowing(userId: string | undefined, enabled = true) {
         method: 'DELETE',
       });
 
-      await revalidateFollowing();
+      await query.mutate();
     } catch (error: unknown) {
       mergeViewerContext({
         users: { [targetId]: { isFollowing: true } },
@@ -168,12 +165,6 @@ export function useFollowIncomingRequests(enabled = true) {
     enabled,
   );
 
-  const revalidateIncoming = () =>
-    mutate(
-      (key) =>
-        typeof key === 'string' && key.includes('/follows/requests/incoming'),
-    );
-
   const acceptRequest = async (sourceId: string) => {
     mergeViewerContext({
       users: { [sourceId]: { isFollowedBy: true } },
@@ -187,7 +178,7 @@ export function useFollowIncomingRequests(enabled = true) {
         },
       );
 
-      await revalidateIncoming();
+      await query.mutate();
     } catch (error: unknown) {
       mergeViewerContext({
         users: { [sourceId]: { isFollowedBy: false } },
@@ -212,7 +203,7 @@ export function useFollowIncomingRequests(enabled = true) {
         method: 'DELETE',
       });
 
-      await revalidateIncoming();
+      await query.mutate();
     } catch (error: unknown) {
       if (
         error instanceof ApiError &&
@@ -240,12 +231,6 @@ export function useFollowOutgoingRequests(enabled = true) {
     enabled,
   );
 
-  const revalidateOutgoing = () =>
-    mutate(
-      (key) =>
-        typeof key === 'string' && key.includes('/follows/requests/outgoing'),
-    );
-
   const createRequest = async (targetId: string) => {
     mergeViewerContext({
       users: { [targetId]: { hasPendingRequest: true } },
@@ -257,7 +242,7 @@ export function useFollowOutgoingRequests(enabled = true) {
         body: JSON.stringify({ targetId }),
       });
 
-      await revalidateOutgoing();
+      await query.mutate();
     } catch (error: unknown) {
       mergeViewerContext({
         users: { [targetId]: { hasPendingRequest: false } },
@@ -286,7 +271,7 @@ export function useFollowOutgoingRequests(enabled = true) {
         method: 'DELETE',
       });
 
-      await revalidateOutgoing();
+      await query.mutate();
     } catch (error: unknown) {
       mergeViewerContext({
         users: { [targetId]: { hasPendingRequest: true } },

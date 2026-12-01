@@ -1,0 +1,24 @@
+.card {
+  width: 100%;
+  max-width: 600px;
+  overflow: hidden;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  box-shadow: var(--shadow-s);
+}
+
+.incomingList,
+.outgoingList {
+  height: 300px;
+}
+
+.incomingActions {
+  gap: var(--space-s);
+}
+
+.acceptRequestButton,
+.declineRequestButton,
+.cancelRequestButton {
+  width: 80px;
+}

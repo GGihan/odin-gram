@@ -36,6 +36,11 @@
   width: 24px;
   height: 24px;
   aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+}
+
+.linkText {
+  display: none;
 }
 
 @media (hover: hover) {
@@ -70,5 +75,9 @@
   .linkGroup {
     flex-direction: row;
     gap: var(--space-m);
+  }
+
+  .linkText {
+    display: unset;
   }
 }

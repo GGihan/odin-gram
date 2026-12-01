@@ -8,6 +8,7 @@ import Home from '@/components/pages/Home/Home';
 import CreatePost from '@/components/pages/CreatePost/CreatePost';
 import EditPost from '@/components/pages/EditPost/EditPost';
 import UserProfile from '@/components/pages/UserProfile/UserProfile';
+import Notifications from '@/components/pages/Notifications/Notifications';
 
 const routes = [
   {
@@ -30,10 +31,6 @@ const routes = [
             index: true,
             element: <Home />,
           },
-          // {
-          //   path: 'home',
-          //   element: <Home />,
-          // },
           {
             path: 'posts/new',
             element: <CreatePost />,
@@ -46,11 +43,10 @@ const routes = [
             path: '/users/:userId',
             element: <UserProfile />,
           },
-          //   {
-          //     path: 'friends/requests',
-          //     element: <FriendRequests />,
-          //     handle: { hideMobileNav: true },
-          //   },
+          {
+            path: '/notifications',
+            element: <Notifications />,
+          },
           //   {
           //     path: 'profile',
           //     element: <Profile />,

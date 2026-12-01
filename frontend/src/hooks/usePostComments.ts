@@ -7,6 +7,7 @@ import type {
 } from '@backend/api';
 import { mergeViewerContext } from '@/hooks/useViewerContext';
 import toast from 'react-hot-toast';
+import { useEffect } from 'react';
 
 type CommentData = {
   content: string;
@@ -44,7 +45,14 @@ export function usePostComments(postId: string, enabled = true) {
   } = useSWRInfinite(getKey, commentsFetcher, {
     revalidateOnFocus: false,
     revalidateFirstPage: false,
+    revalidateOnMount: true,
   });
+
+  useEffect(() => {
+    return () => {
+      void setSize(1);
+    };
+  }, [setSize]);
 
   const comments = commentsPages
     ? commentsPages.flatMap((page) => page.data)
