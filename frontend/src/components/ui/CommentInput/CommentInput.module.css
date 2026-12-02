@@ -50,7 +50,9 @@
 }
 
 .sendButton {
-  /* background-color: var(--color-submit); */
+  align-self: center;
+  background-color: var(--action-bg);
+  padding: var(--space-xs);
   border-radius: var(--space-s);
   min-width: 3rem;
   flex-shrink: 0;
@@ -58,8 +60,8 @@
 }
 
 .sendButton:disabled {
-  /* background-color: var(--color-gray); */
-  cursor: not-allowed;
+  background-color: unset;
+  cursor: unset;
 }
 
 .sendButton:disabled .buttonIcon {

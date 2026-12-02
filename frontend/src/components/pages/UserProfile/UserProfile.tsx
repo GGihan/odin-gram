@@ -1,6 +1,6 @@
 import { usePosts } from '@/hooks/usePosts';
 import styles from './UserProfile.module.css';
-import { useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { useUser } from '@/hooks/useUser';
 import LoadingSpinner from '@/components/ui/LoadingSpinner/LoadingSpinner';
 import PostCard from '@/components/cards/PostCard/PostCard';
@@ -13,23 +13,18 @@ import EditProfile from '@/components/modals/EditProfile/EditProfile';
 import { useFollowing, useFollowOutgoingRequests } from '@/hooks/useFollows';
 import Followers from '@/components/modals/Followers/Followers';
 import Following from '@/components/modals/Following/Following';
+import { useMediaQuery } from '@/hooks/userMediaQuery';
+import { LogOutIcon } from 'lucide-react';
 
 export default function UserProfile() {
   const { userId } = useParams<{ userId: string }>();
-  const { user: currentUser } = useAuth();
+  const { user: currentUser, logout } = useAuth();
+  const navigate = useNavigate();
+  const isMobile = useMediaQuery('(max-width: 1023px)');
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
   const [isFollowersOpen, setIsFollowersOpen] = useState(false);
   const [isFollowingOpen, setIsFollowingOpen] = useState(false);
   const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
-
-  const {
-    user,
-    userError,
-    isLoadingUser,
-    editProfile,
-    editAvatar,
-    deleteAvatar,
-  } = useUser(userId);
 
   const {
     posts,
@@ -45,6 +40,15 @@ export default function UserProfile() {
     userId,
   });
 
+  const {
+    user,
+    userError,
+    isLoadingUser,
+    editProfile,
+    editAvatar,
+    deleteAvatar,
+  } = useUser(userId);
+
   const { createRequest, cancelRequest } = useFollowOutgoingRequests(false);
 
   const { removeFollow } = useFollowing(undefined, false);
@@ -56,6 +60,11 @@ export default function UserProfile() {
   const hasPendingRequest = useViewerSelector((state) =>
     userId ? (state.users?.[userId]?.hasPendingRequest ?? false) : false,
   );
+
+  const handleLogout = async () => {
+    await logout();
+    await navigate('/login', { replace: true });
+  };
 
   const handleFollow = async () => {
     if (!userId || isSubmittingRequest) return;
@@ -150,25 +159,38 @@ export default function UserProfile() {
 
         {hasBio && <div className={styles.bio}>{user.profile?.bio}</div>}
 
-        <div className={styles.profileActions}>
+        <div className={`${styles.profileActions} flex-row`}>
           {isSelf ? (
-            <Modal
-              open={isEditProfileOpen}
-              onOpenChange={setIsEditProfileOpen}
-              title={`Edit profile`}
-              trigger={
-                <Button className={styles.editButton}>Edit profile</Button>
-              }
-            >
-              {isEditProfileOpen && (
-                <EditProfile
-                  userProfile={user.profile}
-                  onEditProfile={editProfile}
-                  onEditAvatar={editAvatar}
-                  onDeleteAvatar={deleteAvatar}
-                />
+            <>
+              <Modal
+                open={isEditProfileOpen}
+                onOpenChange={setIsEditProfileOpen}
+                title={`Edit profile`}
+                trigger={
+                  <Button className={styles.editButton}>Edit profile</Button>
+                }
+              >
+                {isEditProfileOpen && (
+                  <EditProfile
+                    userProfile={user.profile}
+                    onEditProfile={editProfile}
+                    onEditAvatar={editAvatar}
+                    onDeleteAvatar={deleteAvatar}
+                  />
+                )}
+              </Modal>
+
+              {isMobile && (
+                <Button
+                  className={styles.logoutButton}
+                  onClick={handleLogout}
+                  aria-label="Logout"
+                >
+                  <LogOutIcon className={styles.linkIcon} aria-hidden="true" />
+                  <p className={styles.linkText}>Logout</p>
+                </Button>
               )}
-            </Modal>
+            </>
           ) : (
             <Button
               className={styles.followButton}

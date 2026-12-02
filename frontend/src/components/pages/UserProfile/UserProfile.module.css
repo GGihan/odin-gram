@@ -64,16 +64,23 @@
   max-width: 50ch;
 }
 
-.profileAtions {
+.profileActions {
   grid-area: actions;
+  gap: var(--space-s);
 }
 
 .editButton,
 .followButton {
   width: 150px;
   background-color: var(--action-bg);
-  color: var(--text-primary);
   border-radius: var(--space-sm);
+}
+
+.logoutButton {
+  width: 150px;
+  border-radius: var(--space-sm);
+  border: 1px solid var(--border-default);
+  --btn-gap: var(--space-m);
 }
 
 .displayName,

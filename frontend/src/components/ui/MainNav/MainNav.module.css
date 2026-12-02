@@ -17,6 +17,7 @@
 
 .linkGroup,
 .logoutButton {
+  position: relative;
   display: flex;
   flex-direction: column;
   --btn-direction: column;
@@ -26,10 +27,34 @@
   gap: var(--space-xs);
   --btn-gap: var(--space-xs);
   border-radius: var(--space-s);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
 .linkGroup:global(.active) {
-  /* background-color: var(--color-primary); */
+  background-color: var(--action-tint);
+  color: var(--action-active-text);
+}
+
+.linkGroup::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: var(--space-xs);
+  right: var(--space-xs);
+  height: 2px;
+  background-color: var(--action-border);
+  opacity: 0;
+  transform: scaleX(0.4);
+  transition:
+    opacity 150ms ease,
+    transform 350ms ease;
+}
+
+.linkGroup:global(.active)::after {
+  opacity: 1;
+  transform: scaleX(1);
 }
 
 .linkIcon {

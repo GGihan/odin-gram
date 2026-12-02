@@ -8,7 +8,9 @@ import {
   LogOutIcon,
   PlusIcon,
   UserCircle2Icon,
+  UsersIcon,
 } from 'lucide-react';
+import { useMediaQuery } from '@/hooks/userMediaQuery';
 
 interface MainNavProps {
   className?: string;
@@ -27,6 +29,8 @@ export default function MainNav({ className }: MainNavProps) {
     await navigate('/login', { replace: true });
   };
 
+  const isMobile = useMediaQuery('(max-width: 1023px)');
+
   const navLinks = [
     { to: '/', label: 'Home', icon: HomeIcon, show: true },
     { to: '/posts/new', label: 'Create', icon: PlusIcon, show: true },
@@ -34,6 +38,12 @@ export default function MainNav({ className }: MainNavProps) {
       to: `/users/${user?.id}`,
       label: 'Profile',
       icon: UserCircle2Icon,
+      show: true,
+    },
+    {
+      to: `/search`,
+      label: 'Users',
+      icon: UsersIcon,
       show: true,
     },
     {
@@ -58,7 +68,7 @@ export default function MainNav({ className }: MainNavProps) {
             </li>
           ))}
 
-        {user && (
+        {user && !isMobile && (
           <li className={`${styles.menuItem} flex-row`}>
             <Button
               className={styles.logoutButton}
