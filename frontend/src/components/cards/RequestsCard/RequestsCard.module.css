@@ -21,11 +21,19 @@
 .declineRequestButton,
 .cancelRequestButton {
   width: 80px;
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+}
+
+.acceptRequestButton {
+  color: var(--text-inverse);
+  background-color: var(--action-bg);
 }
 
 .loadMoreButton {
   align-self: center;
   width: 100px;
+  border: 1px solid var(--border-default);
   border-radius: 8px;
   margin-bottom: var(--space-s);
 }

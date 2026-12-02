@@ -96,7 +96,7 @@ export default function RequestsCard() {
               <LoadingSpinner size="3rem" />
             </div>
           ) : incomingError ? (
-            <div>Could not load requests</div>
+            <div className="fetch-error-container">Could not load requests</div>
           ) : (
             <>
               {incomingFollows.map((follow) => {

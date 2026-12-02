@@ -12,7 +12,7 @@
 }
 
 @media (min-width: 1024px) {
-  .homeContainer {
+  .pageContainer {
     padding-inline: var(--space-l);
   }
 }

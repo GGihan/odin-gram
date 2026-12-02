@@ -1,8 +1,6 @@
 .wrapper {
   display: flex;
   flex-direction: column;
-  /* background-color: var(--color-primary);
-  border: 1px solid var(--color-black); */
   border-radius: var(--space-m);
   padding: var(--space-s);
   gap: 0.5rem;
@@ -18,7 +16,7 @@
 .inputArea {
   flex: 1;
   resize: none;
-  /* background-color: var(--color-gray-very-light); */
+  background-color: var(--bg-input);
   border: 1px solid var(--border-default);
   border-radius: var(--space-s);
   font-family: inherit;
@@ -40,15 +38,6 @@
   flex-shrink: 0;
 }
 
-.actionButton:hover {
-  /* background-color: unset; */
-}
-
-.actionButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 .sendButton {
   align-self: center;
   background-color: var(--action-bg);
@@ -59,15 +48,6 @@
   transition: background-color 0.15s ease;
 }
 
-.sendButton:disabled {
-  background-color: unset;
-  cursor: unset;
-}
-
-.sendButton:disabled .buttonIcon {
-  filter: invert(1);
-}
-
 .popoverContainer {
   z-index: var(--z-popover);
   border-radius: var(--space-s);
@@ -75,14 +55,26 @@
   animation: fadeIn 0.12s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.actionButton:active:not(:disabled) {
+  background-color: var(--bg-button-active);
+}
+
+.sendButton:active:not(:disabled) {
+  background-color: var(--action-bg-active);
+}
+
+.sendButton:disabled {
+  background-color: unset;
+  cursor: unset;
+}
+
 @media (hover: hover) {
-  .actionButton:hover:not(:disabled) {
-    /* color: #ffffff;
-    background-color: var(--color-gray-very-light); */
+  .actionButton:hover:not(:active):not(:disabled) {
+    background-color: var(--bg-button-hover);
   }
 
-  .sendButton:hover:not(:disabled) {
-    /* background-color: var(--color-submit-hover); */
+  .sendButton:hover:not(:active):not(:disabled) {
+    background-color: var(--action-bg-hover);
   }
 }
 

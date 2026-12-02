@@ -9,6 +9,7 @@ import CreatePost from '@/components/pages/CreatePost/CreatePost';
 import EditPost from '@/components/pages/EditPost/EditPost';
 import UserProfile from '@/components/pages/UserProfile/UserProfile';
 import Notifications from '@/components/pages/Notifications/Notifications';
+import UserIndex from '@/components/pages/UserIndex/UserIndex';
 
 const routes = [
   {
@@ -36,21 +37,21 @@ const routes = [
             element: <CreatePost />,
           },
           {
-            path: '/posts/:postId/edit',
+            path: 'posts/:postId/edit',
             element: <EditPost />,
           },
           {
-            path: '/users/:userId',
+            path: 'users/:userId',
             element: <UserProfile />,
           },
           {
-            path: '/notifications',
+            path: 'notifications',
             element: <Notifications />,
           },
-          //   {
-          //     path: 'profile',
-          //     element: <Profile />,
-          //   },
+          {
+            path: 'user-index',
+            element: <UserIndex />,
+          },
         ],
       },
     ],

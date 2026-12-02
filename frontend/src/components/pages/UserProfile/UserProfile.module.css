@@ -72,6 +72,7 @@
 .editButton,
 .followButton {
   width: 150px;
+  color: var(--text-inverse);
   background-color: var(--action-bg);
   border-radius: var(--space-sm);
 }
@@ -109,6 +110,7 @@
 
 .loadMoreButton {
   align-self: center;
+  border: 1px solid var(--border-default);
   width: 100px;
   border-radius: 8px;
 }

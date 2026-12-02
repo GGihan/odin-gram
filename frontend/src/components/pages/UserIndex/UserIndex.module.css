@@ -1,0 +1,44 @@
+.pageContainer {
+  flex: 1;
+  gap: var(--space-m);
+  height: 100%;
+  width: 100%;
+  max-width: 800px;
+  padding: var(--space-l) 0;
+  padding-inline: var(--space-m);
+}
+
+.usersList {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding-inline: var(--space-xs);
+}
+
+.removeFollowButton,
+.cancelRequestButton,
+.createRequestButton {
+  width: 80px;
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+}
+
+.createRequestButton {
+  background-color: var(--action-bg);
+  /* border: 1px solid transparent; */
+  transition: background-color 500ms ease;
+}
+
+.loadMoreButton {
+  align-self: center;
+  width: 100px;
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  margin-bottom: var(--space-s);
+}
+
+@media (min-width: 1024px) {
+  .pageContainer {
+    padding-inline: var(--space-l);
+  }
+}

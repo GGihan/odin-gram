@@ -41,7 +41,7 @@ export default function MainNav({ className }: MainNavProps) {
       show: true,
     },
     {
-      to: `/search`,
+      to: `/user-index`,
       label: 'Users',
       icon: UsersIcon,
       show: true,

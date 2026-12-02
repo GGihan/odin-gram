@@ -139,7 +139,6 @@ export function usePosts(source: PostsSource, enabled = true) {
     hasMore,
     isLoadingMore,
     loadMore: () => void setSize(size + 1),
-    // createPost,
     deletePost,
     likePost,
   };

@@ -48,6 +48,8 @@ export function usePostComments(postId: string, enabled = true) {
     revalidateOnMount: true,
   });
 
+  // sets page size to 1 after the component which uses this hook unmounts
+  // so renavigating to this component/page starts at minimum again
   useEffect(() => {
     return () => {
       void setSize(1);

@@ -25,6 +25,7 @@ export const userService = {
           hasMore: false,
           nextCursor: null,
         },
+        context: {},
       };
     }
 

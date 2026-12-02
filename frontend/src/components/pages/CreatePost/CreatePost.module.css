@@ -20,11 +20,6 @@
   resize: none;
 }
 
-.addImageButton {
-  width: 200px;
-  border: 1px solid black;
-}
-
 .previewContainer {
   flex: 1;
   gap: var(--space-s);
@@ -71,4 +66,21 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   word-break: break-word;
+}
+
+.addImageButton {
+  width: 200px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--space-sm);
+  background-color: var(--bg-button);
+}
+
+.addImageButton:active:not(:disabled) {
+  background-color: var(--bg-button-active);
+}
+
+@media (hover: hover) {
+  .addImageButton:hover:not(:active):not(:disabled) {
+    background-color: var(--bg-button-hover);
+  }
 }
