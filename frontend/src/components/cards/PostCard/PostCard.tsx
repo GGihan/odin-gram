@@ -34,8 +34,8 @@ export default function PostCard({
   const { createComment } = usePostComments(post.id, isCommentsOpen);
 
   const { user } = useAuth();
-  // const isPostAuthor = user?.id === post.authorId;
-  const isPostAuthor = true;
+  const isPostAuthor = user?.id === post.authorId;
+  // const isPostAuthor = true;
   const isPostLiked = useViewerSelector(
     (state) => state.posts?.[post.id]?.isLiked ?? false,
   );

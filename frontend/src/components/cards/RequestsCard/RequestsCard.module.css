@@ -22,3 +22,10 @@
 .cancelRequestButton {
   width: 80px;
 }
+
+.loadMoreButton {
+  align-self: center;
+  width: 100px;
+  border-radius: 8px;
+  margin-bottom: var(--space-s);
+}

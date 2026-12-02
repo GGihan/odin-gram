@@ -24,6 +24,7 @@ export default function RequestsCard() {
     hasMore: hasMoreIncoming,
     isLoadingMore: isLoadingMoreIncoming,
     loadMore: loadMoreIncoming,
+    mutate: refetchIncoming,
     acceptRequest,
     declineRequest,
   } = useFollowIncomingRequests();
@@ -35,8 +36,22 @@ export default function RequestsCard() {
     hasMore: hasMoreOutgoing,
     isLoadingMore: isLoadingMoreOutgoing,
     loadMore: loadMoreOutgoing,
+    mutate: refetchOutgoing,
     cancelRequest,
   } = useFollowOutgoingRequests();
+
+  // manuall useEffect of incoming/outgoing, because only
+  // one of both of them get refetched on page swap without it
+  useEffect(() => {
+    if (!isLoadingOutgoing) {
+      void refetchOutgoing();
+    }
+    if (!isLoadingIncoming) {
+      void refetchIncoming();
+    }
+    // eslint-disable-next-line react-compiler/react-compiler
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const runAction = async (
     targetUserId: string,
@@ -83,39 +98,51 @@ export default function RequestsCard() {
           ) : incomingError ? (
             <div>Could not load requests</div>
           ) : (
-            incomingFollows.map((follow) => {
-              const isPending = pendingUserIds.has(follow.sourceId);
+            <>
+              {incomingFollows.map((follow) => {
+                const isPending = pendingUserIds.has(follow.sourceId);
 
-              return (
-                <UserCard
-                  key={follow.sourceId}
-                  user={follow.source}
-                  actions={
-                    <div className={`${styles.incomingActions} flex-row`}>
-                      <Button
-                        className={styles.acceptRequestButton}
-                        onClick={() =>
-                          runAction(follow.sourceId, acceptRequest)
-                        }
-                        isLoading={isPending}
-                      >
-                        Accept
-                      </Button>
+                return (
+                  <UserCard
+                    key={follow.sourceId}
+                    user={follow.source}
+                    actions={
+                      <div className={`${styles.incomingActions} flex-row`}>
+                        <Button
+                          className={styles.acceptRequestButton}
+                          onClick={() =>
+                            runAction(follow.sourceId, acceptRequest)
+                          }
+                          isLoading={isPending}
+                        >
+                          Accept
+                        </Button>
 
-                      <Button
-                        className={styles.declineRequestButton}
-                        onClick={() =>
-                          runAction(follow.sourceId, declineRequest)
-                        }
-                        isLoading={isPending}
-                      >
-                        Decline
-                      </Button>
-                    </div>
-                  }
-                />
-              );
-            })
+                        <Button
+                          className={styles.declineRequestButton}
+                          onClick={() =>
+                            runAction(follow.sourceId, declineRequest)
+                          }
+                          isLoading={isPending}
+                        >
+                          Decline
+                        </Button>
+                      </div>
+                    }
+                  />
+                );
+              })}
+
+              {hasMoreIncoming && (
+                <Button
+                  className={styles.loadMoreButton}
+                  isLoading={isLoadingMoreIncoming}
+                  onClick={loadMoreIncoming}
+                >
+                  Load more
+                </Button>
+              )}
+            </>
           )}
         </TabsContent>
         <TabsContent
@@ -129,29 +156,41 @@ export default function RequestsCard() {
           ) : outgoingError ? (
             <div>Could not load requests</div>
           ) : (
-            outgoingFollows.map((follow) => {
-              const isPending = pendingUserIds.has(follow.targetId);
+            <>
+              {outgoingFollows.map((follow) => {
+                const isPending = pendingUserIds.has(follow.targetId);
 
-              return (
-                <UserCard
-                  key={follow.targetId}
-                  user={follow.target}
-                  actions={
-                    <div className={`${styles.outgoingActions} flex-row`}>
-                      <Button
-                        className={styles.cancelRequestButton}
-                        onClick={() =>
-                          runAction(follow.targetId, cancelRequest)
-                        }
-                        isLoading={isPending}
-                      >
-                        Cancel
-                      </Button>
-                    </div>
-                  }
-                />
-              );
-            })
+                return (
+                  <UserCard
+                    key={follow.targetId}
+                    user={follow.target}
+                    actions={
+                      <div className={`${styles.outgoingActions} flex-row`}>
+                        <Button
+                          className={styles.cancelRequestButton}
+                          onClick={() =>
+                            runAction(follow.targetId, cancelRequest)
+                          }
+                          isLoading={isPending}
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    }
+                  />
+                );
+              })}
+
+              {hasMoreOutgoing && (
+                <Button
+                  className={styles.loadMoreButton}
+                  isLoading={isLoadingMoreOutgoing}
+                  onClick={loadMoreOutgoing}
+                >
+                  Load more
+                </Button>
+              )}
+            </>
           )}
         </TabsContent>
       </Tabs>
