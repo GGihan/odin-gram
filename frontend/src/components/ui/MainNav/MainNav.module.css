@@ -32,8 +32,25 @@
     color 150ms ease;
 }
 
+/* Active and selected color definitions */
+.linkGroup {
+  background-color: var(--btn-bg, transparent);
+}
+
+@media (hover: hover) {
+  .linkGroup:where(:hover) {
+    background-color: var(--btn-bg-hover, var(--bg-button-hover));
+  }
+}
+
+.linkGroup:where(:active) {
+  background-color: var(--btn-bg-active, var(--bg-button-active));
+}
+
 .linkGroup:global(.active) {
-  background-color: var(--action-tint);
+  --btn-bg: var(--action-tint);
+  --btn-bg-hover: var(--action-tint);
+  --btn-bg-active: var(--action-tint-strong);
   color: var(--action-active-text);
 }
 
@@ -66,13 +83,6 @@
 
 .linkText {
   display: none;
-}
-
-@media (hover: hover) {
-  .linkGroup:hover,
-  .logoutButton:hover {
-    /* background-color: var(--color-gray-very-light); */
-  }
 }
 
 @media (min-width: 1024px) {

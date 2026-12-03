@@ -66,10 +66,7 @@
   gap: var(--space-s);
 }
 
-.likeButton,
-.commentButton,
-.editLink,
-.deleteButton {
+.editLink {
   border-radius: var(--space-s);
 }
 
@@ -79,23 +76,22 @@
   min-width: 80px;
 }
 
+.likeButton {
+  --btn-bg-hover: transparent;
+  --btn-bg-active: transparent;
+}
+
 .editLink,
 .deleteButton {
-  align-items: center;
-  justify-content: center;
   padding: var(--space-s) var(--space-m);
 }
 
-.commentButton:active:not(:disabled),
-.editLink:active:not(:disabled),
-.deleteButton:active:not(:disabled) {
+.editLink:active:not(:disabled) {
   background-color: var(--bg-button-active);
 }
 
 @media (hover: hover) {
-  .commentButton:hover:not(:active):not(:disabled),
-  .editLink:hover:not(:active):not(:disabled),
-  .deleteButton:hover:not(:active):not(:disabled) {
+  .editLink:hover:not(:active):not(:disabled) {
     background-color: var(--bg-button-hover);
   }
 }

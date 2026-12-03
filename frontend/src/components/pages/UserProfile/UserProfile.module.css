@@ -47,10 +47,6 @@
   gap: var(--space-s);
 }
 
-.statButton {
-  padding: 0;
-}
-
 .followModalBody {
   scrollbar-gutter: stable;
 }
@@ -69,12 +65,21 @@
   gap: var(--space-s);
 }
 
+.statButton {
+  padding: 0;
+  --btn-bg: transparent;
+  --btn-bg-hover: transparent;
+  --btn-bg-active: transparent;
+}
+
 .editButton,
 .followButton {
   width: 150px;
   color: var(--text-inverse);
-  background-color: var(--action-bg);
   border-radius: var(--space-sm);
+  --btn-bg: var(--action-bg);
+  --btn-bg-hover: var(--action-bg-hover);
+  --btn-bg-active: var(--action-bg-active);
 }
 
 .logoutButton {
@@ -96,7 +101,7 @@
   align-self: center;
   width: 100%;
   max-width: 800px;
-  gap: var(--space-s);
+  gap: var(--space-m);
 }
 
 .sectionTitle {
@@ -110,9 +115,10 @@
 
 .loadMoreButton {
   align-self: center;
+  width: 100%;
+  max-width: 96%;
   border: 1px solid var(--border-default);
-  width: 100px;
-  border-radius: 8px;
+  border-radius: var(--space-sm);
 }
 
 @media (min-width: 720px) {

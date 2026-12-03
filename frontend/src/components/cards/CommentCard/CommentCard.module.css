@@ -28,6 +28,10 @@
   word-break: break-word;
 }
 
+.editWrapper {
+  gap: var(--space-s);
+}
+
 .editInput {
   resize: none;
 }
@@ -44,6 +48,8 @@
 .likeButton {
   --btn-justify-content: flex-start;
   min-width: 80px;
+  --btn-bg-hover: transparent;
+  --btn-bg-active: transparent;
 }
 
 .heartIcon {
@@ -56,17 +62,32 @@
   color: var(--danger);
 }
 
+.trashIcon {
+  color: var(--danger-text);
+}
+
 .authorControls {
   gap: var(--space-s);
 }
 
 .editButton,
 .deleteButton {
-  align-items: center;
-  justify-content: center;
   padding: var(--space-s) var(--space-m);
 }
 
-.trashIcon {
-  color: var(--danger-text);
+.cancelButton,
+.saveButton {
+  width: 80px;
+}
+
+.cancelButton {
+  border: 1px solid var(--border-default);
+}
+
+.saveButton:not(:disabled) {
+  border: 1px solid var(--border-default);
+  color: var(--text-inverse);
+  --btn-bg: var(--action-bg);
+  --btn-bg-hover: var(--action-bg-hover);
+  --btn-bg-active: var(--action-bg-active);
 }

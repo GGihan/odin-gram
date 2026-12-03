@@ -22,8 +22,12 @@
   border-radius: var(--space-s);
 }
 
+.socialsLink:active:not(:disabled) {
+  background-color: var(--bg-button-active);
+}
+
 @media (hover: hover) {
-  .socialsLink:hover {
-    /* background-color: var(--color-gray-very-light); */
+  .socialsLink:hover:not(:active):not(:disabled) {
+    background-color: var(--bg-button-hover);
   }
 }

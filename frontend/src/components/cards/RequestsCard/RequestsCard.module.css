@@ -22,18 +22,20 @@
 .cancelRequestButton {
   width: 80px;
   border: 1px solid var(--border-default);
-  border-radius: 8px;
 }
 
 .acceptRequestButton {
   color: var(--text-inverse);
-  background-color: var(--action-bg);
+  --btn-bg: var(--action-bg);
+  --btn-bg-hover: var(--action-bg-hover);
+  --btn-bg-active: var(--action-bg-active);
 }
 
 .loadMoreButton {
   align-self: center;
-  width: 100px;
+  width: 100%;
+  max-width: 96%;
   border: 1px solid var(--border-default);
-  border-radius: 8px;
+  border-radius: var(--space-sm);
   margin-bottom: var(--space-s);
 }

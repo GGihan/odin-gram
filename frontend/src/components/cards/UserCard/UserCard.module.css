@@ -4,6 +4,8 @@
   gap: var(--space-s);
   height: 60px;
   flex-shrink: 0;
+  border-radius: var(--space-s);
+  background-color: var(--bg-card);
 }
 
 .avatar {

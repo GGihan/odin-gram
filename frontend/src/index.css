@@ -1,49 +1,5 @@
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-html {
-  height: 100%;
-}
-
-body {
-  height: 100%;
-  font-family: var(--font-ui);
-  background-color: var(--bg-page);
-  color: var(--text-primary);
-  /* Forces numbers to be uniform height and equal width */
-  font-variant-numeric: lining-nums tabular-nums;
-  /* Fallback for older fonts/browsers */
-  font-feature-settings:
-    'lnum' 1,
-    'tnum' 1;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-}
-
-#root {
-  height: 100%;
-  /* decide if its a good fit */
-  scrollbar-color: var(--zinc-400) transparent;
-}
-
-button,
-input,
-textarea,
-select {
-  font: inherit;
-  font-size: 1rem;
-  color: inherit;
-}
-
-label,
-.error-message {
-  font-size: 0.85rem;
-  /* color: var(--color-white); */
-}
+/* Lowest priority -> Highest priority */
+@layer reset, base;
 
 @font-face {
   font-family: 'Inter';
@@ -168,6 +124,7 @@ label,
     --terracotta-800
   ); /* Main button when clicked/pressed */
   --action-tint: var(--terracotta-50); /* Badge fill, selection highlight */
+  --action-tint-strong: var(--terracotta-100); /* Active selected tab */
   --action-border: var(--terracotta-200); /* Highlighted container border */
   --action-border-strong: var(--terracotta-500); /* Underline, selected tab  */
   --action-active-text: var(--terracotta-800);
@@ -193,6 +150,7 @@ label,
   /* Media Overlays (Gallery controls, badges, scrims) */
   --overlay-bg: rgb(24 24 27 / 0.65); /* --zinc-900 @ 65% */
   --overlay-bg-hover: rgb(24 24 27 / 0.85); /* --zinc-900 @ 85% */
+  --overlay-bg-active: rgb(24 24 27 / 0.95);
   --overlay-text: var(--color-white);
   --overlay-border: rgb(255 255 255 / 0.16);
 
@@ -221,26 +179,144 @@ label,
   --shadow-l: 0 10px 25px rgba(0, 0, 0, 0.25);
 }
 
-img,
-picture,
-video,
-canvas,
-svg {
-  display: block;
-  max-width: 100%;
-  height: auto;
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  img,
+  picture,
+  video,
+  canvas,
+  svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  ul,
+  ol {
+    list-style: none;
+  }
+
+  a {
+    text-decoration: none;
+    color: unset;
+    /* Removes blue rectangle when link is pressed */
+    -webkit-tap-highlight-color: transparent;
+    outline: 1px solid transparent;
+  }
 }
 
-ul {
-  list-style: none;
-}
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
 
-a {
-  text-decoration: none;
-  color: unset;
-  /* Removes blue rectangle when link is pressed */
-  -webkit-tap-highlight-color: transparent;
-  outline: 1px solid transparent;
+  body {
+    font-family: var(--font-ui);
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    /* Forces numbers to be uniform height and equal width */
+    font-variant-numeric: lining-nums tabular-nums;
+    /* Fallback for older fonts/browsers */
+    font-feature-settings:
+      'lnum' 1,
+      'tnum' 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  #root {
+    scrollbar-color: var(--zinc-400) transparent;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+    font-size: 1rem;
+    color: inherit;
+  }
+
+  label {
+    font-size: 0.85rem;
+    /* color: var(--color-white); */
+  }
+
+  select {
+    border: none;
+  }
+
+  input,
+  textarea {
+    padding: var(--space-s);
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+  }
+
+  button {
+    display: inline-grid;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    /* Removes blue rectangle when button is pressed */
+    -webkit-tap-highlight-color: transparent;
+    padding: var(--space-s);
+    border: none;
+    border-radius: var(--space-s);
+    background-color: var(--btn-bg, var(--bg-button));
+  }
+
+  button:disabled {
+    color: var(--text-muted);
+    cursor: unset;
+  }
+
+  @media (hover: hover) {
+    button:where(:hover:not(:active):not(:disabled)) {
+      background-color: var(--btn-bg-hover, var(--bg-button-hover));
+    }
+  }
+
+  button:where(:active:not(:disabled)) {
+    background-color: var(--btn-bg-active, var(--bg-button-active));
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  input:focus-visible,
+  /* input:active, */
+  textarea:focus-visible
+  /* textarea:active  */ {
+    /* outline: 2px solid var(--focus-ring); */
+    outline: none;
+    border-color: var(--focus-ring);
+  }
+
+  /* tabindex elements, custom scroll containers, Radix primitives */
+  [tabindex]:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+  }
 }
 
 .flex-row {
@@ -272,37 +348,13 @@ a {
   justify-content: center;
 }
 
-button {
-  display: inline-grid;
-  align-items: center;
+.empty-state {
+  display: flex;
+  flex: 1;
   justify-content: center;
-  cursor: pointer;
-  /* Removes blue rectangle when button is pressed */
-  -webkit-tap-highlight-color: transparent;
-
-  padding: var(--space-s);
-  background-color: unset;
-  border: none;
-}
-
-select {
-  border: none;
-}
-
-button:focus-visible,
-a:focus-visible,
-select:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-input:focus-visible,
-/* input:active, */
-textarea:focus-visible
-/* textarea:active  */ {
-  /* outline: 2px solid var(--focus-ring); */
-  outline: none;
-  border-color: var(--focus-ring);
+  align-items: center;
+  color: var(--text-muted);
+  font-size: 1.5rem;
 }
 
 .modal:focus,
@@ -312,41 +364,11 @@ textarea:focus-visible
   outline: 2px solid var(--focus-ring);
 }
 
-/* tabindex elements, custom scroll containers, Radix primitives */
-[tabindex]:focus:not(:focus-visible) {
-  outline: none;
-}
-
-[tabindex]:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -2px;
-}
-
-input,
-textarea {
-  padding: var(--space-s);
-  background-color: var(--bg-input);
-  border: 1px solid var(--border-default);
-  border-radius: 8px;
-}
-/* 
-@media (hover: hover) {
-  button:hover:not(:active):not(:disabled) {
-    background-color: var(--bg-button-hover);
-  }
-}
-
-button:active:not(:disabled) {
-  background-color: var(--bg-button-active);
-} */
-
-button:disabled {
-  color: var(--text-muted);
-}
-
 .error-message {
   color: var(--danger-text);
+  /* color: var(--color-white); */
   font-size: 0.75rem;
+  /* font-size: 0.85rem; */
 }
 
 .error-box {

@@ -49,14 +49,10 @@
   top: var(--space-s);
   right: var(--space-s);
   border-radius: 80px;
-  background-color: var(--overlay-bg);
+  --btn-bg: var(--overlay-bg);
+  --btn-bg-hover: var(--overlay-bg-hover);
+  --btn-bg-active: var(--overlay-bg-active);
   color: var(--color-white);
-}
-
-@media (hover: hover) {
-  .closeButton:hover {
-    background-color: var(--overlay-bg-hover);
-  }
 }
 
 @media (min-width: 1024px) {

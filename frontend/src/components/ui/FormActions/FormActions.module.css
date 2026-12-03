@@ -8,15 +8,7 @@
   padding: var(--space-s) var(--space-m);
   border-radius: var(--space-m);
   color: var(--text-inverse);
-  background-color: var(--action-bg);
-}
-
-.submitButton:active {
-  background-color: var(--action-bg-active);
-}
-
-@media (hover: hover) {
-  .submitButton:hover:not(:active):not(:disabled) {
-    background-color: var(--action-bg-hover);
-  }
+  --btn-bg: var(--action-bg);
+  --btn-bg-hover: var(--action-bg-hover);
+  --btn-bg-active: var(--action-bg-active);
 }

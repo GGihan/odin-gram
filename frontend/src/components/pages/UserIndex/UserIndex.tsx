@@ -58,6 +58,8 @@ export default function UserIndex() {
           </div>
         ) : usersError ? (
           <div className="fetch-error-container">Failed to load users</div>
+        ) : users.length <= 0 ? (
+          <div className="empty-state">No results yet...</div>
         ) : (
           <>
             {users.map((user) => {

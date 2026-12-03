@@ -34,33 +34,19 @@
 }
 
 .actionButton {
-  border-radius: var(--space-s);
   flex-shrink: 0;
 }
 
 .sendButton {
   align-self: center;
-  background-color: var(--action-bg);
   padding: var(--space-xs);
   border-radius: var(--space-s);
+  --btn-bg: var(--action-bg);
+  --btn-bg-hover: var(--action-bg-hover);
+  --btn-bg-active: var(--action-bg-active);
   min-width: 3rem;
   flex-shrink: 0;
   transition: background-color 0.15s ease;
-}
-
-.popoverContainer {
-  z-index: var(--z-popover);
-  border-radius: var(--space-s);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
-  animation: fadeIn 0.12s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.actionButton:active:not(:disabled) {
-  background-color: var(--bg-button-active);
-}
-
-.sendButton:active:not(:disabled) {
-  background-color: var(--action-bg-active);
 }
 
 .sendButton:disabled {
@@ -68,14 +54,11 @@
   cursor: unset;
 }
 
-@media (hover: hover) {
-  .actionButton:hover:not(:active):not(:disabled) {
-    background-color: var(--bg-button-hover);
-  }
-
-  .sendButton:hover:not(:active):not(:disabled) {
-    background-color: var(--action-bg-hover);
-  }
+.popoverContainer {
+  z-index: var(--z-popover);
+  border-radius: var(--space-s);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+  animation: fadeIn 0.12s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes fadeIn {

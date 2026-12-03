@@ -9,7 +9,7 @@ export default function ErrorPage() {
       <Link
         to="/"
         replace
-        className={`${styles.link} flex-row`}
+        className={`${styles.linkButton} flex-row`}
         aria-label="Return to home"
       >
         <img

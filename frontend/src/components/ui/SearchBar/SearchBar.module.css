@@ -4,6 +4,7 @@
   padding: 0 var(--space-xs);
   border: 1px solid var(--border-default);
   border-radius: var(--space-s);
+  background-color: var(--bg-input);
 }
 
 .searchWrapper:focus-within {
@@ -33,11 +34,4 @@
 
 .clearButton {
   padding: var(--space-xs);
-  border-radius: var(--space-s);
-}
-
-@media (hover: hover) {
-  /* .clearButton:hover {
-    background-color: var(--color-gray-light);
-  } */
 }
