@@ -33,9 +33,9 @@ export default function PostCard({
   const [isCommentsOpen, setIsCommentsOpen] = useState(false);
   const { createComment } = usePostComments(post.id, isCommentsOpen);
 
-  // const { user } = useAuth();
-  // const isPostAuthor = user?.id === post.authorId;
-  const isPostAuthor = true;
+  const { user } = useAuth();
+  const isPostAuthor = user?.id === post.authorId;
+  // const isPostAuthor = true;
   const isPostLiked = useViewerSelector(
     (state) => state.posts?.[post.id]?.isLiked ?? false,
   );
@@ -64,9 +64,9 @@ export default function PostCard({
           width="40"
           height="40"
         />
-        <span className={styles.author}>
+        <Link className={styles.author} to={`/users/${post.author.id}`}>
           {post.author.profile?.displayName}
-        </span>
+        </Link>
         <time
           className={styles.timestamp}
           dateTime={post.createdAt}

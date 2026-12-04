@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import styles from './UserCard.module.css';
 import { useViewerSelector } from '@/hooks/useViewerContext';
+import { Link } from 'react-router';
 
 interface UserCardUser {
   id: string;
@@ -43,7 +44,9 @@ export function UserCard({ user, actions }: UserCardProps) {
         height="40"
       />
 
-      <span className={styles.name}>{user.profile?.displayName}</span>
+      <Link className={styles.name} to={`/users/${user.id}`}>
+        {user.profile?.displayName}
+      </Link>
 
       {renderedActions && (
         <div className={styles.actions}>{renderedActions}</div>

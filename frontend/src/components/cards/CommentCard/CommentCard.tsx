@@ -8,6 +8,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useState, type KeyboardEvent } from 'react';
 import type { CommentUpdateData } from '@/hooks/usePostComments';
 import TextareaAutosize from 'react-textarea-autosize';
+import { Link } from 'react-router';
 
 interface CommentCardProps {
   comment: CommentCardDto;
@@ -102,9 +103,9 @@ export default function CommentCard({
             width="40"
             height="40"
           />
-          <span className={styles.author}>
+          <Link className={styles.author} to={`/users/${comment.author.id}`}>
             {comment.author.profile?.displayName}
-          </span>
+          </Link>
           <time
             className={styles.timestamp}
             dateTime={comment.createdAt}

@@ -5,6 +5,7 @@
 .trigger {
   flex: 1;
   color: var(--text-secondary);
+  --btn-bg: transparent;
   border-radius: unset;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px; /* Overlap .tabList border */

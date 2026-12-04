@@ -8,7 +8,7 @@ import { setFormApiErrors } from '@/utils/formErrors';
 import { FormActions } from '@/components/ui/FormActions/FormActions';
 import { formatCompactDate, formatFullDate } from '@/utils/formatDate';
 import AttachmentCarousel from '@/components/ui/AttachmentCarousel/AttachmentCarousel';
-import { useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 
 interface PostUpdateFormValues {
   title: string;
@@ -17,7 +17,7 @@ interface PostUpdateFormValues {
 
 export default function EditPost() {
   const { postId } = useParams<{ postId: string }>();
-  // const navigate = useNavigate();
+  const navigate = useNavigate();
 
   const { post, postError, isLoadingPost, editPost } = usePost(postId);
 
@@ -53,7 +53,7 @@ export default function EditPost() {
     try {
       await editPost(formData);
 
-      // await navigate('/', { replace: true });
+      await navigate(`/users/${post?.authorId}`, { replace: true });
     } catch (error: unknown) {
       if (error instanceof ApiError) {
         setFormApiErrors(error, setError);

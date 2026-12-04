@@ -172,7 +172,7 @@ export function useFollowIncomingRequests(enabled = true) {
 
     try {
       await apiClient<FollowerRecordResponse>(
-        `/follows/requests/${sourceId}/accepts`,
+        `/follows/requests/${sourceId}/accept`,
         {
           method: 'POST',
         },

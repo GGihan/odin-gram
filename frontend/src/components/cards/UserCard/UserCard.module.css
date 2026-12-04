@@ -22,3 +22,9 @@
 .actions {
   margin-left: auto;
 }
+
+@media (hover: hover) {
+  .name:hover {
+    text-decoration: underline;
+  }
+}

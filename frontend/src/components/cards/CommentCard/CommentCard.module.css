@@ -91,3 +91,9 @@
   --btn-bg-hover: var(--action-bg-hover);
   --btn-bg-active: var(--action-bg-active);
 }
+
+@media (hover: hover) {
+  .author:hover {
+    text-decoration: underline;
+  }
+}

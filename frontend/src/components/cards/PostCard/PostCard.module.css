@@ -94,6 +94,10 @@
   .editLink:hover:not(:active):not(:disabled) {
     background-color: var(--bg-button-hover);
   }
+
+  .author:hover {
+    text-decoration: underline;
+  }
 }
 
 @media (min-width: 720px) {

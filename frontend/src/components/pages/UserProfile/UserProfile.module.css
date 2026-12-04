@@ -7,95 +7,6 @@
   scrollbar-gutter: stable;
 }
 
-.profileContainer {
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-template-areas:
-    'avatar'
-    'name'
-    'stats'
-    'bio'
-    'actions';
-  gap: var(--space-s);
-  padding: var(--space-m);
-}
-
-.avatar {
-  grid-area: avatar;
-  width: 100px;
-  height: 100px;
-  border: 3px solid var(--border-default);
-  border-radius: 8px;
-  background-color: var(--bg-avatar);
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-}
-
-.displayName {
-  grid-area: name;
-  font-family: var(--font-brand);
-}
-
-.stats {
-  grid-area: stats;
-  display: grid;
-  grid-template-columns: repeat(2, max-content);
-  gap: 8px 32px;
-}
-
-.statItem {
-  gap: var(--space-s);
-}
-
-.followModalBody {
-  scrollbar-gutter: stable;
-}
-
-.count {
-  font-variant-numeric: tabular-nums;
-}
-
-.bio {
-  grid-area: bio;
-  max-width: 50ch;
-}
-
-.profileActions {
-  grid-area: actions;
-  gap: var(--space-s);
-}
-
-.statButton {
-  padding: 0;
-  --btn-bg: transparent;
-  --btn-bg-hover: transparent;
-  --btn-bg-active: transparent;
-}
-
-.editButton,
-.followButton {
-  width: 150px;
-  color: var(--text-inverse);
-  border-radius: var(--space-sm);
-  --btn-bg: var(--action-bg);
-  --btn-bg-hover: var(--action-bg-hover);
-  --btn-bg-active: var(--action-bg-active);
-}
-
-.logoutButton {
-  width: 150px;
-  border-radius: var(--space-sm);
-  border: 1px solid var(--border-default);
-  --btn-gap: var(--space-m);
-}
-
-.displayName,
-.bio {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
 .postsSection {
   flex: 1;
   align-self: center;
@@ -127,18 +38,6 @@
     padding-inline: 24px;
   }
 
-  .profileContainer {
-    grid-template-columns: 120px 1fr;
-    grid-template-areas:
-      'avatar name'
-      'avatar stats'
-      'avatar bio'
-      'avatar actions';
-    column-gap: 32px;
-    row-gap: 12px;
-    align-self: center;
-  }
-
   .avatar {
     width: 120px;
     height: 120px;
@@ -152,11 +51,5 @@
 
   .sectionTitle {
     padding-left: 0;
-  }
-}
-
-@media (hover: hover) {
-  .statButton:hover {
-    text-decoration: underline;
   }
 }
