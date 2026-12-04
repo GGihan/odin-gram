@@ -1,18 +1,18 @@
 import type { ReactNode } from 'react';
 import styles from './AuthLayout.module.css';
-import background from '@/assets/images/background-filler.webp';
+// import background from '@/assets/images/background-filler.webp';
 
 interface AuthLayoutProps {
   title?: string;
   subtitle?: string;
-  bgImage?: string;
+  // bgImage?: string;
   children: ReactNode;
 }
 
 export default function AuthLayout({
   title = 'Welcome back',
   subtitle = 'Log in to start sharing',
-  bgImage = background,
+  // bgImage = background,
   children,
 }: AuthLayoutProps) {
   return (

@@ -1,6 +1,5 @@
 import { apiClient } from '@/config/api';
 import type { UserListResponse } from '@backend/api';
-import { useEffect } from 'react';
 import useSWRInfinite from 'swr/infinite';
 
 interface UserQuery {
@@ -41,7 +40,7 @@ export function useUsers(query: UserQuery, enabled = true) {
     isValidating: isValidatingUsers,
     size,
     setSize,
-    mutate: refetchUsers,
+    // mutate: refetchUsers,
   } = useSWRInfinite(getKey, usersFetcher, {
     revalidateOnFocus: false,
     revalidateFirstPage: false,
