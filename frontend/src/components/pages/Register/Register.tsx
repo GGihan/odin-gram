@@ -8,7 +8,6 @@ import AuthLayout from '@/components/layout/AuthLayout/AuthLayout';
 import { FormErrors } from '@/components/ui/FormErrors/FormErrors';
 import { FormActions } from '@/components/ui/FormActions/FormActions';
 import Logo from '@/components/ui/Logo/Logo';
-// import Logo from "../ui/Logo/Logo";
 
 interface RegisterFormValues {
   username: string;

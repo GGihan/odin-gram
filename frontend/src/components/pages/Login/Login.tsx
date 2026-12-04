@@ -7,7 +7,6 @@ import { FormErrors } from '@/components/ui/FormErrors/FormErrors';
 import { FormActions } from '@/components/ui/FormActions/FormActions';
 import { apiClient, ApiError } from '@/config/api';
 import { handleApiFormErrors } from '@/utils/formErrors';
-// import Logo from '../ui/Logo/Logo';
 import AuthLayout from '@/components/layout/AuthLayout/AuthLayout';
 import type { UserSummaryResponse } from '@backend/api';
 import Logo from '@/components/ui/Logo/Logo';

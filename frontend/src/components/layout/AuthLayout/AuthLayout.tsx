@@ -11,7 +11,7 @@ interface AuthLayoutProps {
 
 export default function AuthLayout({
   title = 'Welcome back',
-  subtitle = 'Log in to start chatting',
+  subtitle = 'Log in to start sharing',
   bgImage = background,
   children,
 }: AuthLayoutProps) {
@@ -19,12 +19,12 @@ export default function AuthLayout({
     <div className={styles.fullDisplay}>
       <div className={styles.heroPanel}>
         <div className={styles.bgWrapper}>
-          <img
+          {/* <img
             src={bgImage}
             alt=""
             className={styles.bgImage}
             role="presentation"
-          />
+          /> */}
           <div className={styles.overlay} />
         </div>
 

@@ -8,7 +8,6 @@
 
 .title {
   margin-top: var(--space-l);
-  /* color: var(--color-black); */
 }
 
 .form {
@@ -21,10 +20,6 @@
   gap: var(--space-s);
 }
 
-.formGroup label {
-  /* color: var(--color-black); */
-}
-
 .authFooter {
   justify-content: flex-end;
   font-family: var(--font-ui);
@@ -32,17 +27,17 @@
 }
 
 .prompt {
-  /* color: var(--color-white); */
+  color: var(--text-secondary);
 }
 
 .actionLink {
-  /* color: var(--link-dark); */
+  color: var(--action-active-text);
 }
 
 @media (hover: hover) {
-  /* .actionLink:hover {
-    color: var(--link-hover-light);
-  } */
+  .actionLink:hover {
+    text-decoration: underline;
+  }
 }
 
 @media (min-width: 1024px) {
