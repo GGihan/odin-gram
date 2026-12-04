@@ -127,7 +127,9 @@
   --action-tint-strong: var(--terracotta-100); /* Active selected tab */
   --action-border: var(--terracotta-200); /* Highlighted container border */
   --action-border-strong: var(--terracotta-500); /* Underline, selected tab  */
-  --action-active-text: var(--terracotta-800);
+  --action-active-text: var(
+    --terracotta-800
+  ); /* selected tab or nav with tint background, link text */
 
   /* Destructive Action (Red) */
   --danger: var(--red-500);

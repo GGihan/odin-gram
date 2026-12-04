@@ -38,6 +38,11 @@
   gap: var(--space-s);
 }
 
+.statButtonLabel {
+  font-weight: 600;
+  color: var(--action-active-text);
+}
+
 .followModalBody {
   scrollbar-gutter: stable;
 }
@@ -62,20 +67,27 @@
   --btn-bg-hover: transparent;
   --btn-bg-active: transparent;
 }
+.editButton,
+.followButton,
+.cancelButton,
+.logoutButton {
+  width: 150px;
+  border-radius: var(--space-sm);
+}
 
 .editButton,
 .followButton {
-  width: 150px;
   color: var(--text-inverse);
-  border-radius: var(--space-sm);
   --btn-bg: var(--action-bg);
   --btn-bg-hover: var(--action-bg-hover);
   --btn-bg-active: var(--action-bg-active);
 }
 
+.cancelButton {
+  border: 1px solid var(--border-default);
+}
+
 .logoutButton {
-  width: 150px;
-  border-radius: var(--space-sm);
   border: 1px solid var(--border-default);
   --btn-gap: var(--space-m);
 }
@@ -89,7 +101,9 @@
 
 @media (hover: hover) {
   .statButton:hover {
-    text-decoration: underline;
+    .statButtonLabel {
+      text-decoration: underline;
+    }
   }
 }
 

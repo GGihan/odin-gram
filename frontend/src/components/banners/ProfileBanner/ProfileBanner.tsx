@@ -105,7 +105,7 @@ export default function ProfileBanner({
                 <strong className={styles.count}>
                   {user._count.incomingFollows}
                 </strong>
-                <span>followers</span>
+                <span className={styles.statButtonLabel}>followers</span>
               </Button>
             }
           >
@@ -123,7 +123,7 @@ export default function ProfileBanner({
                 <strong className={styles.count}>
                   {user._count.outgoingFollows}
                 </strong>
-                <span>following</span>
+                <span className={styles.statButtonLabel}>following</span>
               </Button>
             }
           >
@@ -168,7 +168,11 @@ export default function ProfileBanner({
           </>
         ) : (
           <Button
-            className={styles.followButton}
+            className={
+              hasPendingRequest
+                ? `${styles.cancelButton}`
+                : `${styles.followButton}`
+            }
             onClick={handleFollow}
             isLoading={isSubmittingRequest}
           >
