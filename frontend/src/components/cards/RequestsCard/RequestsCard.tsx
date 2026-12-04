@@ -97,6 +97,8 @@ export default function RequestsCard() {
             </div>
           ) : incomingError ? (
             <div className="fetch-error-container">Could not load requests</div>
+          ) : incomingFollows.length === 0 ? (
+            <div className="empty-state">No requests yet...</div>
           ) : (
             <>
               {incomingFollows.map((follow) => {

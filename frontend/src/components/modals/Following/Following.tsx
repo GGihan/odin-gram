@@ -70,54 +70,58 @@ export default function Following({ userId }: FollowingProps) {
         debounceMs={300}
       />
 
-      <ul className={`${styles.followingList} flex-column`}>
-        {filteredFollows.map((follow) => {
-          const isPending = pendingUserIds.has(follow.targetId);
+      {filteredFollows.length === 0 ? (
+        <div className="empty-state">No results yet...</div>
+      ) : (
+        <ul className={`${styles.followingList} flex-column`}>
+          {filteredFollows.map((follow) => {
+            const isPending = pendingUserIds.has(follow.targetId);
 
-          return (
-            <UserCard
-              key={follow.targetId}
-              user={follow.target}
-              actions={({ isFollowedByMe, hasPendingRequest }) =>
-                isFollowedByMe ? (
-                  <Button
-                    className={styles.removeFollowButton}
-                    onClick={() => runAction(follow.targetId, removeFollow)}
-                    isLoading={isPending}
-                  >
-                    Unfollow
-                  </Button>
-                ) : hasPendingRequest ? (
-                  <Button
-                    className={styles.cancelRequestButton}
-                    onClick={() => runAction(follow.targetId, cancelRequest)}
-                    isLoading={isPending}
-                  >
-                    Cancel
-                  </Button>
-                ) : (
-                  <Button
-                    className={styles.createRequestButton}
-                    onClick={() => runAction(follow.targetId, createRequest)}
-                    isLoading={isPending}
-                  >
-                    Follow
-                  </Button>
-                )
-              }
-            />
-          );
-        })}
-      </ul>
+            return (
+              <UserCard
+                key={follow.targetId}
+                user={follow.target}
+                actions={({ isFollowedByMe, hasPendingRequest }) =>
+                  isFollowedByMe ? (
+                    <Button
+                      className={styles.removeFollowButton}
+                      onClick={() => runAction(follow.targetId, removeFollow)}
+                      isLoading={isPending}
+                    >
+                      Unfollow
+                    </Button>
+                  ) : hasPendingRequest ? (
+                    <Button
+                      className={styles.cancelRequestButton}
+                      onClick={() => runAction(follow.targetId, cancelRequest)}
+                      isLoading={isPending}
+                    >
+                      Cancel
+                    </Button>
+                  ) : (
+                    <Button
+                      className={styles.createRequestButton}
+                      onClick={() => runAction(follow.targetId, createRequest)}
+                      isLoading={isPending}
+                    >
+                      Follow
+                    </Button>
+                  )
+                }
+              />
+            );
+          })}
 
-      {hasMore && (
-        <Button
-          className={styles.loadMoreButton}
-          isLoading={isLoadingMore}
-          onClick={loadMore}
-        >
-          Load more
-        </Button>
+          {hasMore && (
+            <Button
+              className={styles.loadMoreButton}
+              isLoading={isLoadingMore}
+              onClick={loadMore}
+            >
+              Load more
+            </Button>
+          )}
+        </ul>
       )}
     </div>
   );

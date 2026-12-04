@@ -36,6 +36,10 @@ export default function PostComments({
     );
   }
 
+  if (comments.length === 0) {
+    return <div className="empty-state">No comments yet...</div>;
+  }
+
   return (
     <>
       <ul className={`${styles.commentList} flex-column`}>

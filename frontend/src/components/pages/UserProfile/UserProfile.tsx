@@ -62,6 +62,8 @@ export default function UserProfile() {
           <div className="loading-container">
             <LoadingSpinner size="2rem" />
           </div>
+        ) : posts.length === 0 ? (
+          <div className="empty-state">No posts yet...</div>
         ) : (
           <>
             <div className={`${styles.postList} flex-column`}>
