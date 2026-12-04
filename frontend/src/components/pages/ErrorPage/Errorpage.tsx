@@ -1,6 +1,6 @@
 import styles from './ErrorPage.module.css';
 import { Link } from 'react-router';
-import arrowLeftIcon from '@/assets/icons/arrow-left.svg';
+import { ArrowLeftIcon } from 'lucide-react';
 
 export default function ErrorPage() {
   return (
@@ -11,13 +11,12 @@ export default function ErrorPage() {
         replace
         className={`${styles.linkButton} flex-row`}
         aria-label="Return to home"
+        title="Return to home"
       >
-        <img
-          className={styles.returnImage}
-          src={arrowLeftIcon}
-          alt=""
-          width="24"
-          height="24"
+        <ArrowLeftIcon
+          className={styles.returnIcon}
+          size={32}
+          aria-hidden="true"
         />
       </Link>
     </div>

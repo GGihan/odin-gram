@@ -1,0 +1,44 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--logo-gap, var(--space-s));
+  user-select: none;
+}
+
+.icon {
+  width: var(--logo-icon-size, 2.25rem);
+  height: var(--logo-icon-size, 2.25rem);
+  flex-shrink: 0;
+}
+
+.text {
+  font-family: var(--font-brand);
+  font-size: var(--logo-font-size, 1.5rem);
+  font-weight: bold;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+/* Size variants */
+.s {
+  --logo-icon-size: 1.75rem;
+  --logo-font-size: 1.25rem;
+  --logo-gap: var(--space-xs);
+}
+
+.m {
+  --logo-icon-size: 2.25rem;
+  --logo-font-size: 1.5rem;
+}
+
+.ml {
+  --logo-icon-size: 2.75rem;
+  --logo-font-size: 2rem;
+  --logo-gap: var(--space-sm);
+}
+
+.l {
+  --logo-icon-size: 3.5rem;
+  --logo-font-size: 2.25rem;
+  --logo-gap: var(--space-m);
+}

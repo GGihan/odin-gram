@@ -1,4 +1,4 @@
-// import Logo from "../ui/Logo/Logo";
+import Logo from '../Logo/Logo';
 import styles from './Header.module.css';
 
 interface HeaderProps {
@@ -12,8 +12,7 @@ export default function Header({ className }: HeaderProps) {
 
   return (
     <header className={combinedClassName}>
-      {/* <Logo fontSize={"1rem"} logoSize={"25"} /> */}
-      <h1>Odin-Gram</h1>
+      <Logo size="ml" />
     </header>
   );
 }

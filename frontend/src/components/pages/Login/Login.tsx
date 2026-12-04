@@ -10,6 +10,7 @@ import { handleApiFormErrors } from '@/utils/formErrors';
 // import Logo from '../ui/Logo/Logo';
 import AuthLayout from '@/components/layout/AuthLayout/AuthLayout';
 import type { UserSummaryResponse } from '@backend/api';
+import Logo from '@/components/ui/Logo/Logo';
 
 interface LoginFormValues {
   username: string;
@@ -49,8 +50,7 @@ export default function Login() {
     <AuthLayout>
       <div className={`${styles.loginContainer} flex-column`}>
         <div className={`${styles.header} flex-row`}>
-          {/* <Logo /> */}
-          <p>Header Filler</p>
+          <Logo size="l" />
         </div>
         <h1 className={styles.title}>Login</h1>
         <FormErrors errors={serverErrors} />

@@ -1,4 +1,4 @@
 .headerContainer {
-  font-family: var(--font-brand);
   padding: var(--space-s);
+  padding-left: var(--space-m);
 }

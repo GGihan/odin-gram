@@ -7,6 +7,7 @@ import { useState } from 'react';
 import AuthLayout from '@/components/layout/AuthLayout/AuthLayout';
 import { FormErrors } from '@/components/ui/FormErrors/FormErrors';
 import { FormActions } from '@/components/ui/FormActions/FormActions';
+import Logo from '@/components/ui/Logo/Logo';
 // import Logo from "../ui/Logo/Logo";
 
 interface RegisterFormValues {
@@ -49,8 +50,7 @@ export default function Register() {
     >
       <div className={`${styles.registerContainer} flex-column`}>
         <div className={`${styles.header} flex-row`}>
-          {/* <Logo /> */}
-          <p>Header Filler</p>
+          <Logo size="l" />
         </div>
         <h1 className={styles.title}>Register</h1>
         <FormErrors errors={serverErrors} />
