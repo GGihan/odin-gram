@@ -8,7 +8,9 @@ import { Prisma, RequestStatus } from '../../generated/prisma/client';
 export const userSummarySelect = {
   id: true,
   username: true,
+  role: true,
   createdAt: true,
+  updatedAt: true,
   profile: true,
 } as const satisfies Prisma.UserSelect;
 

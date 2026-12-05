@@ -23,6 +23,7 @@ model User {
   id        String   @id @default(uuid())
   username  String   @unique @db.VarChar(30)
   password  String   @db.VarChar(255)
+  role      Role     @default(USER)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -137,6 +138,12 @@ model Follow {
   @@index([targetId, status])
   @@index([targetId, createdAt])
   @@index([sourceId, createdAt])
+}
+
+enum Role {
+  GUEST
+  USER
+  ADMIN
 }
 
 enum RequestStatus {

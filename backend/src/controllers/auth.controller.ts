@@ -2,6 +2,7 @@ import type { RequestHandler } from 'express';
 import { authService } from '../services/auth.service';
 import configuredPassport from '../config/passport';
 import type { RegisterUserInput } from '../schemas/auth.schema';
+import { UnauthenticatedError } from '../errors/app.error';
 
 export const registerUser: RequestHandler = async (req, res) => {
   const { username, password } = req.body as RegisterUserInput;
@@ -29,10 +30,9 @@ export const loginUser: RequestHandler = (req, res, next) => {
       }
       // Credentials failed! (Triggered by done(null, false, { message }) in LocalStrategy)
       if (!user) {
-        return res.status(401).json({
-          success: false,
-          message: info?.message || 'Invalid username or password.',
-        });
+        throw new UnauthenticatedError(
+          info?.message || 'Invalid username or password',
+        );
       }
 
       req.login(user, (err) => {
@@ -46,6 +46,7 @@ export const loginUser: RequestHandler = (req, res, next) => {
           data: {
             id: user.id,
             username: user.username,
+            role: user.role,
             createdAt: user.createdAt,
             updatedAt: user.updatedAt,
             profile: user.profile,
@@ -82,5 +83,22 @@ export const getMe: RequestHandler = (req, res) => {
     success: true,
     message: 'Current user found.',
     data: req.user || null,
+  });
+};
+
+export const createGuestLogin: RequestHandler = async (req, res, next) => {
+  const result = await authService.createGuest();
+  const guestUser = result.data;
+
+  req.login(guestUser, (err) => {
+    if (err) {
+      return next(err);
+    }
+
+    return res.status(201).json({
+      success: true,
+      message: 'Guest login successful.',
+      data: guestUser,
+    });
   });
 };

@@ -1,6 +1,6 @@
 import { faker } from '@faker-js/faker/locale/en';
 import { prisma } from '../src/lib/prisma';
-import { runStandardScenario } from './seed/scenarios/standard.scenario';
+import { runStandardScenario } from '../src/seed/scenarios/standard.scenario';
 
 async function main() {
   console.log('Start seeding...');

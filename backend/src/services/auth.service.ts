@@ -7,6 +7,8 @@ import {
   type UserSummary,
 } from '../projections/user.projections';
 import type { ServiceResult } from '../types/service.types';
+import { randomBytes } from 'node:crypto';
+import { seedGuestScenario } from '../seed/scenarios/guest.scenario';
 
 export const authService = {
   async createUser(
@@ -40,5 +42,37 @@ export const authService = {
     });
 
     return { data: newUser };
+  },
+
+  async createGuest(): Promise<ServiceResult<UserSummary>> {
+    const suffix = randomBytes(8).toString('hex');
+    const username = `guest_${suffix}`;
+    const unmatchablePassword = randomBytes(32).toString('hex');
+    const displayName = `Guest ${suffix.slice(0, 6).toUpperCase()}`;
+    const avatarUrl = profileService.getDefaultAvatarUrl(username);
+    const bio = 'Exploring Odin-Gram as a Guest';
+
+    const newGuest = await prisma.$transaction(async (tx) => {
+      const guest = await tx.user.create({
+        data: {
+          username,
+          password: unmatchablePassword,
+          role: 'GUEST',
+          profile: {
+            create: {
+              displayName,
+              avatarUrl,
+              bio,
+            },
+          },
+        },
+        select: userSummarySelect,
+      });
+
+      await seedGuestScenario(tx, guest.id);
+      return guest;
+    });
+
+    return { data: newGuest };
   },
 };

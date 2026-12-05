@@ -38,6 +38,7 @@ passport.deserializeUser(async (id: string, done) => {
       select: {
         id: true,
         username: true,
+        role: true,
         createdAt: true,
         updatedAt: true,
         profile: true,

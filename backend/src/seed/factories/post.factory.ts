@@ -12,7 +12,7 @@ export function makePostCreateInput(
   const title = faker.company.catchPhrase().slice(0, 50);
   const content = faker.lorem.paragraphs({ min: 1, max: 3 }).slice(0, 1000);
   const attachmentsCount =
-    options?.attachmentsCount ?? faker.number.int({ min: 0, max: 3 });
+    options?.attachmentsCount ?? faker.number.int({ min: 0, max: 4 });
 
   return {
     title,

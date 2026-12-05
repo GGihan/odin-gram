@@ -7,7 +7,6 @@ import {
   makeFollowInput,
   makePostLikeInput,
 } from '../factories/engagement.factory';
-import { RequestStatus } from '../../../generated/prisma/enums';
 import type { PrismaClient } from '../../../generated/prisma/client';
 
 export async function runStandardScenario(prisma: PrismaClient) {
@@ -78,9 +77,7 @@ export async function runStandardScenario(prisma: PrismaClient) {
       max: 20,
     });
     for (const targetId of targets) {
-      followPayloads.push(
-        makeFollowInput(sourceId, targetId, RequestStatus.ACCEPTED),
-      );
+      followPayloads.push(makeFollowInput(sourceId, targetId, 'ACCEPTED'));
     }
   }
   await prisma.follow.createMany({ data: followPayloads });

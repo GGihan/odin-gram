@@ -1,5 +1,5 @@
 import { faker } from '@faker-js/faker/locale/en';
-import { RequestStatus, type Prisma } from '../../../generated/prisma/client';
+import type { Prisma, RequestStatus } from '../../../generated/prisma/client';
 
 export function makePostLikeInput(
   userId: string,
@@ -26,7 +26,7 @@ export function makeCommentLikeInput(
 export function makeFollowInput(
   sourceId: string,
   targetId: string,
-  status: RequestStatus = RequestStatus.ACCEPTED,
+  status: RequestStatus = 'ACCEPTED',
 ): Prisma.FollowUncheckedCreateInput {
   return {
     sourceId,
