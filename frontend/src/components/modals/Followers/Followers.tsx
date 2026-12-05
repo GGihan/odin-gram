@@ -86,13 +86,14 @@ export default function Followers({ userId }: FollowersProps) {
         <ul className={`${styles.followerList} flex-column`}>
           {filteredFollows.map((follow) => {
             const isPending = pendingUserIds.has(follow.sourceId);
+            const isMe = user?.id === follow.sourceId;
 
             return (
               <UserCard
                 key={follow.sourceId}
                 user={follow.source}
                 actions={
-                  isMyFollowers ? (
+                  isMe ? undefined : isMyFollowers ? (
                     <Button
                       className={styles.removeFollowerButton}
                       onClick={() => runAction(follow.sourceId, removeFollower)}

@@ -14,7 +14,7 @@ export async function seedGuestScenario(
 ) {
   // Grab a subset of existing non-guest users to interact with
   const existingUsers = await tx.user.findMany({
-    where: { role: 'USER' },
+    where: { role: 'SEED' },
     take: 12,
     select: { id: true },
   });

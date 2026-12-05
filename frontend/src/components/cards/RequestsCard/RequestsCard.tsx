@@ -157,6 +157,8 @@ export default function RequestsCard() {
             </div>
           ) : outgoingError ? (
             <div>Could not load requests</div>
+          ) : outgoingFollows.length === 0 ? (
+            <div className="empty-state">No requests yet...</div>
           ) : (
             <>
               {outgoingFollows.map((follow) => {

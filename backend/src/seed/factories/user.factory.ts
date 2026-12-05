@@ -24,6 +24,7 @@ export function makeUserWithProfileInput(
   return {
     username,
     password: '$2b$10$EpRnTzVlqHNP0.fUbXUwSOyuiXe/QLSUG6x8ecJGSKkbp1c3.12ea',
+    role: 'SEED',
     profile: {
       create: {
         displayName,

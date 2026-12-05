@@ -12,12 +12,27 @@
   gap: var(--space-xxl);
 }
 
+.emptyText {
+  padding: var(--space-m);
+}
+
 .loadMoreButton {
   align-self: center;
   width: 100%;
   max-width: 96%;
   border-radius: var(--space-sm);
   border: 1px solid var(--border-default);
+}
+
+.linkButton {
+  font-weight: 600;
+  color: var(--action-active-text);
+}
+
+@media (hover: hover) {
+  .linkButton:hover {
+    text-decoration: underline;
+  }
 }
 
 @media (min-width: 600px) {

@@ -5,6 +5,7 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner/LoadingSpinner';
 import Button from '@/components/ui/Button/Button';
 import { UserCard } from '@/components/cards/UserCard/UserCard';
 import SearchBar from '@/components/ui/SearchBar/SearchBar';
+import { useAuth } from '@/hooks/useAuth';
 
 interface FollowingProps {
   userId: string | undefined;
@@ -13,6 +14,7 @@ interface FollowingProps {
 export default function Following({ userId }: FollowingProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [pendingUserIds, setPendingUserIds] = useState<Set<string>>(new Set());
+  const { user } = useAuth();
 
   const {
     follows,
@@ -76,37 +78,47 @@ export default function Following({ userId }: FollowingProps) {
         <ul className={`${styles.followingList} flex-column`}>
           {filteredFollows.map((follow) => {
             const isPending = pendingUserIds.has(follow.targetId);
+            const isMe = user?.id === follow.targetId;
 
             return (
               <UserCard
                 key={follow.targetId}
                 user={follow.target}
-                actions={({ isFollowedByMe, hasPendingRequest }) =>
-                  isFollowedByMe ? (
-                    <Button
-                      className={styles.removeFollowButton}
-                      onClick={() => runAction(follow.targetId, removeFollow)}
-                      isLoading={isPending}
-                    >
-                      Unfollow
-                    </Button>
-                  ) : hasPendingRequest ? (
-                    <Button
-                      className={styles.cancelRequestButton}
-                      onClick={() => runAction(follow.targetId, cancelRequest)}
-                      isLoading={isPending}
-                    >
-                      Cancel
-                    </Button>
-                  ) : (
-                    <Button
-                      className={styles.createRequestButton}
-                      onClick={() => runAction(follow.targetId, createRequest)}
-                      isLoading={isPending}
-                    >
-                      Follow
-                    </Button>
-                  )
+                actions={
+                  isMe
+                    ? undefined
+                    : ({ isFollowedByMe, hasPendingRequest }) =>
+                        isFollowedByMe ? (
+                          <Button
+                            className={styles.removeFollowButton}
+                            onClick={() =>
+                              runAction(follow.targetId, removeFollow)
+                            }
+                            isLoading={isPending}
+                          >
+                            Unfollow
+                          </Button>
+                        ) : hasPendingRequest ? (
+                          <Button
+                            className={styles.cancelRequestButton}
+                            onClick={() =>
+                              runAction(follow.targetId, cancelRequest)
+                            }
+                            isLoading={isPending}
+                          >
+                            Cancel
+                          </Button>
+                        ) : !isPending ? (
+                          <Button
+                            className={styles.createRequestButton}
+                            onClick={() =>
+                              runAction(follow.targetId, createRequest)
+                            }
+                            isLoading={isPending}
+                          >
+                            Follow
+                          </Button>
+                        ) : undefined
                 }
               />
             );

@@ -141,6 +141,7 @@ model Follow {
 }
 
 enum Role {
+  SEED
   GUEST
   USER
   ADMIN

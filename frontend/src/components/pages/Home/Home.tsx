@@ -3,6 +3,7 @@ import PostCard from '@/components/cards/PostCard/PostCard';
 import Button from '@/components/ui/Button/Button';
 import LoadingSpinner from '@/components/ui/LoadingSpinner/LoadingSpinner';
 import { usePosts } from '@/hooks/usePosts';
+import { Link } from 'react-router';
 
 export default function Home() {
   const {
@@ -15,9 +16,7 @@ export default function Home() {
     likePost,
     deletePost,
   } = usePosts({
-    type: 'user',
-    userId: '04b712a2-98ec-4c08-974b-87226a0072f2',
-    // userId: '68c2658a-e155-40f3-8185-71621fc48a16',
+    type: 'feed',
   });
 
   if (postsError) return <div>{'Failed to load posts'}</div>;
@@ -26,6 +25,24 @@ export default function Home() {
     return (
       <div className="loading-container">
         <LoadingSpinner size="4rem" />
+      </div>
+    );
+  }
+
+  if (posts.length === 0) {
+    return (
+      <div className="empty-state">
+        <p className={styles.emptyText}>
+          No posts yet.{' '}
+          <Link className={styles.linkButton} to="/user-index">
+            Follow users
+          </Link>{' '}
+          or{' '}
+          <Link className={styles.linkButton} to="/posts/new">
+            share something
+          </Link>{' '}
+          to fill your feed.
+        </p>
       </div>
     );
   }
