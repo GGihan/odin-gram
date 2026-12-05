@@ -20,6 +20,30 @@
   gap: var(--space-s);
 }
 
+.formActions.formActions {
+  padding-bottom: 0;
+}
+
+.plainDivider {
+  border: 0;
+  height: 1px;
+  width: 100%;
+  margin: var(--space-m) 0;
+  background-color: var(--border-default);
+}
+
+.guestButton {
+  align-self: flex-end;
+  width: 120px;
+  padding: var(--space-s) var(--space-m);
+  border-radius: var(--space-m);
+  border: 1px solid var(--border-default);
+  /* color: var(--text-inverse);
+  --btn-bg: var(--action-bg);
+  --btn-bg-hover: var(--action-bg-hover);
+  --btn-bg-active: var(--action-bg-active); */
+}
+
 .authFooter {
   justify-content: flex-end;
   font-family: var(--font-ui);

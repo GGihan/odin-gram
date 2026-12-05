@@ -73,6 +73,7 @@
 .logoutButton {
   width: 150px;
   border-radius: var(--space-sm);
+  border: 1px solid var(--border-default);
 }
 
 .editButton,
@@ -83,12 +84,7 @@
   --btn-bg-active: var(--action-bg-active);
 }
 
-.cancelButton {
-  border: 1px solid var(--border-default);
-}
-
 .logoutButton {
-  border: 1px solid var(--border-default);
   --btn-gap: var(--space-m);
 }
 

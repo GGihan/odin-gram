@@ -3,6 +3,7 @@ import Button from '../Button/Button';
 
 interface FormActionsProps {
   submitClassName?: string;
+  actionsClassName?: string;
   submitText: string;
   isSubmitting: boolean;
   disabled?: boolean;
@@ -10,14 +11,15 @@ interface FormActionsProps {
 
 export const FormActions = ({
   submitClassName,
+  actionsClassName,
   submitText,
   isSubmitting,
   disabled = false,
 }: FormActionsProps) => {
   return (
-    <div className={`${styles.formActions} flex-row`}>
+    <div className={`${styles.formActions} ${actionsClassName ?? ''} flex-row`}>
       <Button
-        className={`${styles.submitButton}  ${submitClassName ?? ''} `}
+        className={`${styles.submitButton} ${submitClassName ?? ''} `}
         type="submit"
         isLoading={isSubmitting}
         disabled={disabled}

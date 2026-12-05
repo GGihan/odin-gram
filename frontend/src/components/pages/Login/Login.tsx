@@ -10,6 +10,8 @@ import { handleApiFormErrors } from '@/utils/formErrors';
 import AuthLayout from '@/components/layout/AuthLayout/AuthLayout';
 import type { UserSummaryResponse } from '@backend/api';
 import Logo from '@/components/ui/Logo/Logo';
+import toast from 'react-hot-toast';
+import Button from '@/components/ui/Button/Button';
 
 interface LoginFormValues {
   username: string;
@@ -18,6 +20,7 @@ interface LoginFormValues {
 
 export default function Login() {
   const [serverErrors, setServerErrors] = useState<string[]>([]);
+  const [isLoadingGuestLogin, setIsLoadingGuestLogin] = useState(false);
   const {
     register,
     handleSubmit,
@@ -42,6 +45,34 @@ export default function Login() {
       if (error instanceof ApiError) {
         handleApiFormErrors(error, setServerErrors);
       }
+    }
+  };
+
+  const handleGuestLogin = async () => {
+    if (isLoadingGuestLogin) return;
+
+    setIsLoadingGuestLogin(true);
+
+    try {
+      const response = await apiClient<UserSummaryResponse>(`/auth/guest`, {
+        method: 'POST',
+      });
+
+      await login(response.data);
+      await navigate('/', { replace: true });
+    } catch (error: unknown) {
+      if (
+        error instanceof ApiError &&
+        error.status >= 401 &&
+        error.status < 500
+      ) {
+        toast.error(error.message);
+      } else {
+        toast.error('Could not log in as a guest');
+      }
+      throw error;
+    } finally {
+      setIsLoadingGuestLogin(false);
     }
   };
 
@@ -76,8 +107,29 @@ export default function Login() {
               placeholder="Enter password"
             />
           </div>
-          <FormActions submitText="Login" isSubmitting={isSubmitting} />
+
+          <div className={`${styles.loginActions} flex-column`}>
+            <FormActions
+              actionsClassName={styles.formActions}
+              submitText="Login"
+              isSubmitting={isSubmitting}
+              disabled={isLoadingGuestLogin}
+            />
+
+            <hr className={styles.plainDivider} />
+
+            <Button
+              className={styles.guestButton}
+              type="button"
+              onClick={handleGuestLogin}
+              isLoading={isLoadingGuestLogin}
+              disabled={isSubmitting}
+            >
+              Try Demo
+            </Button>
+          </div>
         </form>
+
         <div className={`${styles.authFooter} flex-row`}>
           <p className={styles.prompt}>Don't have an account?</p>
           <Link to="/register" className={styles.actionLink}>
