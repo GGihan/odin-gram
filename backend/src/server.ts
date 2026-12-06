@@ -1,12 +1,12 @@
 import app from './app';
 import { createServer } from 'node:http';
 import { env } from './config/env';
-// import { initSocketServer } from './sockets/socket.js';
+import { initSocketServer } from './sockets/socket';
 
 const server = createServer(app);
 
 // Initialize Socket.IO
-// initSocketServer(server);
+initSocketServer(server);
 
 server.listen(env.PORT, () => {
   console.log(`Server is running at http://localhost:${env.PORT}/`);
