@@ -1,31 +1,30 @@
 import { Server, Socket, type DefaultEventsMap } from 'socket.io';
 import type { Server as HttpServer } from 'node:http';
 import { corsOptions } from '../config/cors';
-import type { UserSummary } from '../projections/user.projections';
-import { registerSocketAuth } from './middleware/auth';
+import { registerSocketAuth } from './middleware/socket.auth';
+import { getUserRoom } from './rooms';
+import type { ServerToClientEvents, SocketData } from './event.types';
 
-export interface SocketData {
-  user: UserSummary;
-}
-
-export type IoServer = Server<
+export type IOServer = Server<
   DefaultEventsMap,
-  DefaultEventsMap,
+  // ClientToServerEvents
+  ServerToClientEvents,
   DefaultEventsMap,
   SocketData
 >;
 
-export type IoSocket = Socket<
+export type IOSocket = Socket<
   DefaultEventsMap,
-  DefaultEventsMap,
+  // ClientToServerEvents
+  ServerToClientEvents,
   DefaultEventsMap,
   SocketData
 >;
 
-let io: IoServer | null = null;
+let io: IOServer | null = null;
 
 export const initSocketServer = (server: HttpServer) => {
-  io = new Server<IoServer>(server, {
+  io = new Server<IOServer>(server, {
     cors: corsOptions,
     transports: ['websocket'],
   });
@@ -34,9 +33,16 @@ export const initSocketServer = (server: HttpServer) => {
   registerSocketAuth(io);
 
   // Bind handlers on successful connection
-  io.on('connection', (socket: IoSocket) => {
+  io.on('connection', async (socket: IOSocket) => {
     // registerPresenceHandlers(io, socket);
     // registerChatHandlers(io, socket);
+    try {
+      const userId = socket.data.user.id;
+      await socket.join(getUserRoom(userId));
+    } catch (err) {
+      console.error('Failed to join user room:', err);
+      socket.disconnect(true);
+    }
   });
 
   return io;

@@ -1,16 +1,16 @@
 import { sessionMiddleware } from '../../config/session';
 import configuredPassport from '../../config/passport';
-import type { IoServer, IoSocket } from '../socket';
+import type { IOServer, IOSocket } from '../socket';
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
 
 type SocketNext = (err?: Error) => void;
 
 // Bridge standard Express middleware to Socket.IO's internal request
 const wrap =
-  (middleware: RequestHandler) => (socket: IoSocket, next: SocketNext) =>
+  (middleware: RequestHandler) => (socket: IOSocket, next: SocketNext) =>
     middleware(socket.request as Request, {} as Response, next as NextFunction);
 
-export const registerSocketAuth = (io: IoServer) => {
+export const registerSocketAuth = (io: IOServer) => {
   io.use(wrap(sessionMiddleware));
 
   io.use(wrap(configuredPassport.initialize()));

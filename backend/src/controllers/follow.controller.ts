@@ -10,12 +10,16 @@ import type {
 } from '../schemas/follow.schema';
 import { followService } from '../services/follow.service';
 import type { RequestHandler } from 'express';
+import { followEmitter } from '../sockets/emitters/follow.emitter';
 
 export const createFollowRequest: RequestHandler = async (req, res) => {
+  const user = req.user;
   const userId = req.user!.id;
   const { targetId } = req.body as CreateFollowRequestInput;
 
   const { data } = await followService.createFollowRequest(userId, targetId);
+
+  followEmitter.requestCreated(targetId, { sender: user! });
 
   return res.status(201).json({
     success: true,
