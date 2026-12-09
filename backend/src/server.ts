@@ -8,8 +8,10 @@ const server = createServer(app);
 // Initialize Socket.IO
 initSocketServer(server);
 
+console.log('2. Socket.IO initialized');
+
 server.listen(env.PORT, () => {
-  if (!env.isProduction) {
+  if (env.isProduction) {
     console.log(`Server is running at http://localhost:${env.PORT}/`);
   }
 });
