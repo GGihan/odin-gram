@@ -6,7 +6,7 @@ const envSchema = z
     NODE_ENV: z
       .enum(['development', 'test', 'production'])
       .default('development'),
-    PORT: z.coerce.number().default(8080),
+    PORT: z.coerce.number(),
     DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
     DIRECT_URL: z.string().min(1).optional(),
     SESSION_SECRET: z.string().min(1, 'SESSION_SECRET is required'),
