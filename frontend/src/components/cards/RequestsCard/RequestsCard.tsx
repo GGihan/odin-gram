@@ -1,5 +1,5 @@
 import styles from './RequestsCard.module.css';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   Tabs,
   TabsContent,
@@ -24,7 +24,7 @@ export default function RequestsCard() {
     hasMore: hasMoreIncoming,
     isLoadingMore: isLoadingMoreIncoming,
     loadMore: loadMoreIncoming,
-    mutate: refetchIncoming,
+    // mutate: refetchIncoming,
     acceptRequest,
     declineRequest,
   } = useFollowIncomingRequests();
@@ -36,7 +36,7 @@ export default function RequestsCard() {
     hasMore: hasMoreOutgoing,
     isLoadingMore: isLoadingMoreOutgoing,
     loadMore: loadMoreOutgoing,
-    mutate: refetchOutgoing,
+    // mutate: refetchOutgoing,
     cancelRequest,
   } = useFollowOutgoingRequests();
 

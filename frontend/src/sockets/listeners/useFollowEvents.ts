@@ -20,7 +20,7 @@ export function useFollowEvents(
     void mutate(cacheKey);
   });
 
-  useSocketEvent(socket, 'follow:request_canceled', (payload) => {
+  useSocketEvent(socket, 'follow:request_canceled', () => {
     const cacheKey = unstable_serialize(
       createFollowsKey('/follows/requests/incoming'),
     );
