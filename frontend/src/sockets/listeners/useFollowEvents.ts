@@ -8,7 +8,7 @@ import type { UserSummaryDto } from '@backend/api';
 
 export function useFollowEvents(
   socket: ClientSocket,
-  currentUser: UserSummaryDto,
+  currentUser: UserSummaryDto | null | undefined,
 ) {
   useSocketEvent(socket, 'follow:request_created', (payload) => {
     toast(`Follow request from ${payload.source.profile?.displayName}!`);
@@ -45,11 +45,13 @@ export function useFollowEvents(
 
     void mutate(cacheKey);
 
-    void mutate(
-      unstable_serialize(
-        createFollowsKey(`/users/${currentUser.id}/following`),
-      ),
-    );
+    if (currentUser?.id) {
+      void mutate(
+        unstable_serialize(
+          createFollowsKey(`/users/${currentUser.id}/following`),
+        ),
+      );
+    }
   });
 
   useSocketEvent(socket, 'follow:request_declined', (payload) => {

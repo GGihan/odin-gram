@@ -27,7 +27,7 @@ export function SocketSubscriptionProvider({
   }, [user]);
 
   // Binding global socket listeners
-  useFollowEvents(socket, user!);
+  useFollowEvents(socket, user);
 
   return children;
 }
