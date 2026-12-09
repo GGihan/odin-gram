@@ -3,6 +3,13 @@ import { createServer } from 'node:http';
 import { env } from './config/env';
 import { initSocketServer } from './sockets/socket';
 
+console.log(
+  '1. Env loaded, PORT =',
+  env.PORT,
+  'isProduction =',
+  env.isProduction,
+);
+
 const server = createServer(app);
 
 // Initialize Socket.IO
@@ -10,10 +17,8 @@ initSocketServer(server);
 
 console.log('2. Socket.IO initialized');
 
-server.listen(env.PORT, () => {
-  if (env.isProduction) {
-    console.log(`Server is running at http://localhost:${env.PORT}/`);
-  }
+server.listen(env.PORT, '0.0.0.0', () => {
+  console.log(`Server is running on 0.0.0.0:${env.PORT}`);
 });
 
 // Capture startup errors (e.g., EADDRINUSE)
