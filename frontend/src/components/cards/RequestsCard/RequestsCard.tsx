@@ -40,18 +40,18 @@ export default function RequestsCard() {
     cancelRequest,
   } = useFollowOutgoingRequests();
 
-  // manuall useEffect of incoming/outgoing, because only
-  // one of both of them get refetched on page swap without it
-  useEffect(() => {
-    if (!isLoadingOutgoing) {
-      void refetchOutgoing();
-    }
-    if (!isLoadingIncoming) {
-      void refetchIncoming();
-    }
-    // eslint-disable-next-line react-compiler/react-compiler
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // // manuall useEffect of incoming/outgoing, because only
+  // // one of both of them get refetched on page swap without it
+  // useEffect(() => {
+  //   if (!isLoadingOutgoing) {
+  //     void refetchOutgoing();
+  //   }
+  //   if (!isLoadingIncoming) {
+  //     void refetchIncoming();
+  //   }
+  //  eslint-disable-next-line react-compiler/react-compiler
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, []);
 
   const runAction = async (
     targetUserId: string,

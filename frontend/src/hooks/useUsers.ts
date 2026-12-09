@@ -43,7 +43,7 @@ export function useUsers(query: UserQuery, enabled = true) {
     // mutate: refetchUsers,
   } = useSWRInfinite(getKey, usersFetcher, {
     revalidateOnFocus: false,
-    revalidateFirstPage: false,
+    // revalidateFirstPage: false,
     keepPreviousData: true,
   });
 

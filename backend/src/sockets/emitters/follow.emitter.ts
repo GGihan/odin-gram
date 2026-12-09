@@ -3,9 +3,27 @@ import { getUserRoom } from '../rooms';
 import { getIO } from '../socket';
 
 export const followEmitter = {
-  requestCreated(receiverId: string, payload: FollowRequestPayload) {
+  requestCreated(targetUserId: string, payload: FollowRequestPayload) {
     getIO()
-      .to(getUserRoom(receiverId))
-      .emit('follow:request_received', payload);
+      .to(getUserRoom(targetUserId))
+      .emit('follow:request_created', payload);
+  },
+
+  requestCanceled(targetUserId: string, payload: FollowRequestPayload) {
+    getIO()
+      .to(getUserRoom(targetUserId))
+      .emit('follow:request_canceled', payload);
+  },
+
+  requestAccepted(targetUserId: string, payload: FollowRequestPayload) {
+    getIO()
+      .to(getUserRoom(targetUserId))
+      .emit('follow:request_accepted', payload);
+  },
+
+  requestDeclined(targetUserId: string, payload: FollowRequestPayload) {
+    getIO()
+      .to(getUserRoom(targetUserId))
+      .emit('follow:request_declined', payload);
   },
 };

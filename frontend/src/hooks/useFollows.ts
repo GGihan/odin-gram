@@ -12,10 +12,10 @@ import { useEffect } from 'react';
 
 const FOLLOW_LIMIT = 10;
 
-function useFollows<TItem>(baseUrl: string | null, enabled: boolean) {
-  const getKey = (
+export function createFollowsKey(baseUrl: string | null, enabled = true) {
+  return (
     pageIndex: number,
-    previousPageData: ApiResponse<TItem[]> | null,
+    previousPageData: ApiResponse<unknown[]> | null,
   ) => {
     if (!enabled || !baseUrl) return null;
 
@@ -30,6 +30,10 @@ function useFollows<TItem>(baseUrl: string | null, enabled: boolean) {
 
     return `${baseUrl}?limit=${FOLLOW_LIMIT}&cursor=${encodeURIComponent(nextCursor)}`;
   };
+}
+
+function useFollows<TItem>(baseUrl: string | null, enabled: boolean) {
+  const getKey = createFollowsKey(baseUrl, enabled);
 
   const {
     data: followsPages,
@@ -44,7 +48,7 @@ function useFollows<TItem>(baseUrl: string | null, enabled: boolean) {
     (url: string) => apiClient<ApiResponse<TItem[]>>(url),
     {
       revalidateOnFocus: false,
-      revalidateFirstPage: false,
+      // revalidateFirstPage: false,
       revalidateOnMount: true,
     },
   );

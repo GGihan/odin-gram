@@ -13,13 +13,12 @@ import type { RequestHandler } from 'express';
 import { followEmitter } from '../sockets/emitters/follow.emitter';
 
 export const createFollowRequest: RequestHandler = async (req, res) => {
-  const user = req.user;
-  const userId = req.user!.id;
+  const user = req.user!;
   const { targetId } = req.body as CreateFollowRequestInput;
 
-  const { data } = await followService.createFollowRequest(userId, targetId);
+  const { data } = await followService.createFollowRequest(user.id, targetId);
 
-  followEmitter.requestCreated(targetId, { sender: user! });
+  followEmitter.requestCreated(targetId, { source: user });
 
   return res.status(201).json({
     success: true,
@@ -58,10 +57,12 @@ export const getOutgoingFollowRequests: RequestHandler = async (req, res) => {
 };
 
 export const cancelFollowRequest: RequestHandler = async (req, res) => {
-  const userId = req.user!.id;
+  const user = req.user!;
   const { targetId } = req.params as CancelFollowRequestParams;
 
-  await followService.cancelFollowRequest(userId, targetId);
+  await followService.cancelFollowRequest(user.id, targetId);
+
+  followEmitter.requestCanceled(targetId, { source: user });
 
   return res.json({
     success: true,
@@ -70,10 +71,12 @@ export const cancelFollowRequest: RequestHandler = async (req, res) => {
 };
 
 export const acceptFollowRequest: RequestHandler = async (req, res) => {
-  const userId = req.user!.id;
+  const user = req.user!;
   const { sourceId } = req.params as AcceptFollowRequestParams;
 
-  const { data } = await followService.acceptFollowRequest(sourceId, userId);
+  const { data } = await followService.acceptFollowRequest(sourceId, user.id);
+
+  followEmitter.requestAccepted(sourceId, { source: user });
 
   return res.json({
     success: true,
@@ -82,10 +85,12 @@ export const acceptFollowRequest: RequestHandler = async (req, res) => {
 };
 
 export const declineFollowRequest: RequestHandler = async (req, res) => {
-  const userId = req.user!.id;
+  const user = req.user!;
   const { sourceId } = req.params as DeclineFollowRequestParams;
 
-  await followService.declineFollowRequest(sourceId, userId);
+  await followService.declineFollowRequest(sourceId, user.id);
+
+  followEmitter.requestDeclined(sourceId, { source: user });
 
   return res.json({
     success: true,
@@ -94,10 +99,10 @@ export const declineFollowRequest: RequestHandler = async (req, res) => {
 };
 
 export const removeFollower: RequestHandler = async (req, res) => {
-  const userId = req.user!.id;
+  const user = req.user!;
   const { sourceId } = req.params as RemoveFollowerParams;
 
-  await followService.removeFollower(sourceId, userId);
+  await followService.removeFollower(sourceId, user.id);
 
   return res.json({
     success: true,
@@ -106,10 +111,10 @@ export const removeFollower: RequestHandler = async (req, res) => {
 };
 
 export const removeFollow: RequestHandler = async (req, res) => {
-  const userId = req.user!.id;
+  const user = req.user!;
   const { targetId } = req.params as RemoveFollowParams;
 
-  await followService.removeFollow(userId, targetId);
+  await followService.removeFollow(user.id, targetId);
 
   return res.json({
     success: true,

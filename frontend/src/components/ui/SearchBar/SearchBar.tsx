@@ -7,6 +7,7 @@ interface SearchBarProps {
   placeholder?: string;
   onSearch: (search: string) => void;
   debounceMs?: number;
+  maxInputSize?: number;
   className?: string;
 }
 
@@ -14,6 +15,7 @@ export default function SearchBar({
   placeholder = 'Search...',
   onSearch,
   debounceMs = 300,
+  maxInputSize = 30,
   className = '',
 }: SearchBarProps) {
   const [searchTerm, setSearchTerm] = useState('');
@@ -38,6 +40,7 @@ export default function SearchBar({
         className={styles.input}
         type="text"
         value={searchTerm}
+        maxLength={maxInputSize}
         onChange={(e) => setSearchTerm(e.target.value)}
         placeholder={placeholder}
       />
