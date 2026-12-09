@@ -9,7 +9,9 @@ const server = createServer(app);
 initSocketServer(server);
 
 server.listen(env.PORT, () => {
-  console.log(`Server is running at http://localhost:${env.PORT}/`);
+  if (!env.isProduction) {
+    console.log(`Server is running at http://localhost:${env.PORT}/`);
+  }
 });
 
 // Capture startup errors (e.g., EADDRINUSE)
