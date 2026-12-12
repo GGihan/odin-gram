@@ -4,6 +4,7 @@ A full-stack Instagram inspired social media web application built with React, N
 Users can create accounts, share posts with images, follow other users, interact via likes and comments, and edit their profile/posts.
 
 **Live Demo:** [https://your-live-demo-link.vercel.app](https://odin-gram.vercel.app)
+
 *(Note: The backend runs on a free hosting tier and may take ~30–50 seconds to wake up on the initial request.
 Use the **Try demo** button on the sign-in page to explore the website as a auto generated guest user immediately.)*
 
