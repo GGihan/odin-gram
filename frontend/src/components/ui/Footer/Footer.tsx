@@ -12,7 +12,7 @@ const SOCIAL_LINKS = [
   },
   {
     name: 'LinkedIn',
-    url: 'https://www.linkedin.com/',
+    url: 'https://www.linkedin.com/in/cihan-isikli',
     icon: linkedin,
     label: 'LinkedIn homepage (opens in a new tab)',
   },
