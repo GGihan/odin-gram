@@ -126,8 +126,8 @@ Create `.env` files in both `backend/` and `frontend/` based on their `.env.exam
 ### 1. Clone & Install Dependencies
 
 ```bash
-git clone <your-repo-url>
-cd <repo-folder>
+git clone [https://github.com/GGihan/odin-gram.git](https://github.com/GGihan/odin-gram.git)
+cd odin-gram
 
 # Install root, backend, and frontend dependencies
 npm install
