@@ -9,8 +9,6 @@ export default defineConfig({
     path: 'prisma/migrations',
   },
   datasource: {
-    // Change to DIRECT_URL when using cloud db
-    // url: process.env["DIRECT_URL"],
     url: process.env['DIRECT_URL'],
   },
 });

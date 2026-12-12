@@ -8,10 +8,9 @@ const envSchema = z
       .default('development'),
     PORT: z.coerce.number(),
     DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
-    DIRECT_URL: z.string().min(1).optional(),
+    DIRECT_URL: z.string().min(1, 'DIRECT_URL is required'),
     SESSION_SECRET: z.string().min(1, 'SESSION_SECRET is required'),
     FRONTEND_URL: z.url().optional(),
-
     CLOUDINARY_CLOUD_NAME: z
       .string()
       .min(1, 'CLOUDINARY_CLOUD_NAME is required'),
@@ -19,7 +18,6 @@ const envSchema = z
     CLOUDINARY_API_SECRET: z
       .string()
       .min(1, 'CLOUDINARY_CLOUD_NAME is required'),
-    CLOUDINARY_URL: z.string().min(1, 'CLOUDINARY_URL is required'),
   })
   .transform((data) => ({
     ...data,
