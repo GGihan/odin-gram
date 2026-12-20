@@ -11,6 +11,7 @@ const envSchema = z
     DIRECT_URL: z.string().min(1, 'DIRECT_URL is required'),
     SESSION_SECRET: z.string().min(1, 'SESSION_SECRET is required'),
     FRONTEND_URL: z.url().optional(),
+    PORTFOLIO_URL: z.url().optional(),
     CLOUDINARY_CLOUD_NAME: z
       .string()
       .min(1, 'CLOUDINARY_CLOUD_NAME is required'),
