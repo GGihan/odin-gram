@@ -1,6 +1,7 @@
 import { Router, type RequestHandler } from 'express';
 import { prisma } from '../lib/prisma';
 import { ServiceUnavailableError } from '../errors/app.error';
+import { healthLimiter } from '../config/rate-limiter';
 
 const getHealthCheck: RequestHandler = async (req, res) => {
   try {
@@ -20,4 +21,4 @@ const getHealthCheck: RequestHandler = async (req, res) => {
 
 export const healthRouter = Router();
 
-healthRouter.get('/', getHealthCheck);
+healthRouter.get('/', healthLimiter, getHealthCheck);
