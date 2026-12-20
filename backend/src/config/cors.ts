@@ -5,7 +5,7 @@ import { env } from './env';
 const allowedOrigins: string[] = [];
 
 if (env.FRONTEND_URL) {
-  allowedOrigins.push(env.FRONTEND_URL);
+  allowedOrigins.push(env.FRONTEND_URL, 'http://localhost:5173');
 }
 
 // Add local origins ONLY when not in production

@@ -36,6 +36,13 @@ export interface ApiResponse<T> {
 
 export type ViewerContextData = ViewerContext;
 
+// Health Data
+export interface HealthCheckData {
+  status: 'ok';
+  timestamp: string;
+  uptime: number;
+}
+
 // Single Data
 export type UserPageDataDto = Prettify<UserPageData>;
 export type UserSummaryDto = Prettify<UserSummary>;

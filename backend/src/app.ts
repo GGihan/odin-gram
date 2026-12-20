@@ -12,6 +12,7 @@ import postRouter from './routes/post.router';
 import { commentRouter } from './routes/comment.router';
 import followRouter from './routes/follow.router';
 import attachmentRouter from './routes/attachment.router';
+import { healthRouter } from './routes/health.router';
 
 const app = express();
 
@@ -41,6 +42,7 @@ app.use('/api/posts', postRouter);
 app.use('/api/comments', commentRouter);
 app.use('/api/follows', followRouter);
 app.use('/api/attachments', attachmentRouter);
+app.use('/api/health', healthRouter);
 app.use('/api/test', testRouter);
 
 // All none existing paths here

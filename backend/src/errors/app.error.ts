@@ -45,3 +45,9 @@ export class BadGatewayError extends AppError {
     super(message, 502);
   }
 }
+
+export class ServiceUnavailableError extends AppError {
+  constructor(message = 'Service temporarily unavailable') {
+    super(message, 503);
+  }
+}
