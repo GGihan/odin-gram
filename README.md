@@ -207,7 +207,3 @@ Inter, designed by Rasmus Andersson.
 https://fonts.google.com/icons
 
 https://pictogrammers.com/library/mdi/
-
-- **images**:
-
-background_filler = www.magnific.com, Designed by Magnific.
